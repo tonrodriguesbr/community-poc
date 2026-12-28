@@ -1,3 +1,3 @@
-<%# locals: (label:, variant: :primary, name: nil, value: nil, autofocus: false) -%>
-<%# :primary é o dourado, no máximo um por tela. -%>
-<%= tag.button label, type: "submit", name:, value:, autofocus:, class: [ "button", "button--#{variant}" ] %>
+<%# locals: (label:, variant: :primary, name: nil, value: nil, autofocus: false, type: "submit", data: {}) -%>
+<%# :primary é o dourado, no máximo um por tela. type "button" é para o que só o JavaScript faz. -%>
+<%= tag.button label, type:, name:, value:, autofocus:, data:, class: [ "button", "button--#{variant}" ] %>

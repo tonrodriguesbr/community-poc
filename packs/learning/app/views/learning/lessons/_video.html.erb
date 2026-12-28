@@ -1,11 +1,13 @@
-<%# locals: (lesson:, position:, enrolled:) -%>
+<%# locals: (lesson:, position:, asked:, enrolled:) -%>
 <%= tag.div data: {
       controller: "learning--player",
       learning__player_video_id_value: lesson.external_video_id,
-      learning__player_start_value: position,
+      learning__player_saved_value: position,
+      learning__player_asked_value: asked,
       learning__player_save_url_value: (lesson_position_path(lesson) if enrolled),
       learning__player_complete_url_value: (lesson_completion_path(lesson) if enrolled),
-      action: "turbo:before-visit@document->learning--player#save visibilitychange@document->learning--player#save " \
+      action: "video:time@document->learning--player#tellTime video:seek@document->learning--player#seek " \
+              "turbo:before-visit@document->learning--player#save visibilitychange@document->learning--player#save " \
               "pagehide@window->learning--player#leave pageshow@window->learning--player#restore"
     } do %>
   <%# Nada pode ficar por cima do vídeo: é uma exigência dos termos do YouTube. %>
@@ -20,6 +22,17 @@
   <div class="player__message" hidden data-learning--player-target="unavailable">
     <%= render "ui/notice", message: safe_join([ "Não foi possível carregar o vídeo aqui. ",
           link_to("Ver no YouTube", lesson.video_url, target: "_blank", rel: "noopener") ]) %>
+  </div>
+
+  <%# Depois de ir a um trecho, o caminho de volta para onde a pessoa estava. %>
+  <div role="status">
+    <div class="player__message player__return" hidden data-learning--player-target="return">
+      <p>Você estava em <span data-learning--player-target="origin"></span></p>
+      <%= render "ui/button", label: "Voltar para lá", variant: :text, type: "button", data: { action: "learning--player#goBack" } %>
+    </div>
+    <p class="player__message" hidden data-learning--player-target="blocked">
+      Toque no vídeo para ver a partir de <span data-learning--player-target="blockedAt"></span>
+    </p>
   </div>
 
   <% if enrolled %>

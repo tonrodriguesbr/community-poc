@@ -169,6 +169,13 @@
   font-size: 14px;
 }
 
+.player__return:not([hidden]) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+
 .lesson__text {
   display: grid;
   gap: 16px;

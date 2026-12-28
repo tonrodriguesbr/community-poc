@@ -3,7 +3,10 @@
     aqui, porque a troca apagaria o que a pessoa está escrevendo. O foco vai para a resposta focus ou
     para o botão da resposta toggled. -%>
 <% if in_lesson? %>
-  <h3 class="conversation__title">Pergunta</h3>
+  <div class="conversation__top">
+    <h3 class="conversation__title">Pergunta</h3>
+    <%= render "community/questions/minute", question: %>
+  </div>
 <% else %>
   <h1 class="conversation__title">Conversa sobre <%= question.topic_name %></h1>
 <% end %>

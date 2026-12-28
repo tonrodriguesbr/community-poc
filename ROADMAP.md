@@ -243,9 +243,9 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 
 - [x] Módulo `Community`, com a discussão carregada na aula por Turbo Frame
 - [x] Perguntas e respostas
-- [ ] Pergunta ancorada no minuto do vídeo: clicar em `12:34` leva o player até lá
+- [x] Pergunta ancorada no minuto do vídeo: clicar em `12:34` leva o player até lá
 - [x] Respostas aparecem em tempo real para quem está na página
-- [ ] Quem perguntou marca a resposta aceita
+- [x] Quem perguntou marca a resposta aceita
 - [ ] Fórum do curso, que reúne as perguntas das suas aulas, com filtro "sem resposta"
 - [ ] Só matriculados e instrutores do curso acessam a discussão e o fórum; o admin também, quando o papel existir (M4)
 - [ ] A página do curso mostra duas conversas do fórum, com o link para abri-lo
@@ -433,6 +433,8 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | O aviso de sessão encerrada passa de `Community` para `Identity`, como parte do contrato de autenticação, porque a aula também o usa |
 | 2026-12-28 | O selo Instrutor aparece também nas perguntas, e não só nas respostas: quem ensina também pergunta. É calculado a cada exibição, e não gravado |
 | 2026-12-28 | Editar uma pergunta de aula muda só o texto, e não o minuto: as respostas falam daquele trecho |
+| 2026-12-28 | Clicar em `12:34` conta como avançar à mão: a posição é salva dali, com um atalho para voltar enquanto a página está aberta. Quem sai sem usar o atalho perde o ponto anterior |
+| 2026-12-28 | Com menos de 1 minuto assistido depois de um salto, o fim do vídeo não conclui a aula: um clique em uma pergunta dos últimos segundos concluiria o curso de quem só foi ver o trecho |
 
 ## Em aberto
 

@@ -36,6 +36,13 @@ module Learning
   # As aulas que existem, com o curso de cada uma, sem ordem garantida.
   def self.lessons(ids) = Lesson.where(id: ids).includes(:section).map(&:summary)
 
+  # Um segundo do vídeo, como no player: 12:34, ou 1:02:30 a partir de uma hora.
+  def self.minute(seconds)
+    hours, rest = seconds.divmod(3600)
+    minutes, seconds = rest.divmod(60)
+    hours.zero? ? format("%d:%02d", minutes, seconds) : format("%d:%02d:%02d", hours, minutes, seconds)
+  end
+
   # O curso com esse título, ou nil. Só para o seed: o ID de um curso muda de um banco para outro.
   def self.course_by_title(title) = Course.find_by(title:)&.summary
 end

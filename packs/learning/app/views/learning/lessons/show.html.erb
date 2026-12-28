@@ -13,7 +13,7 @@
     </header>
 
     <% if @lesson.video? %>
-      <%= render "learning/lessons/video", lesson: @lesson, position: @position, enrolled: @enrollment.present? %>
+      <%= render "learning/lessons/video", lesson: @lesson, position: @position, asked: @asked, enrolled: @enrollment.present? %>
     <% else %>
       <%= render "learning/lessons/text", lesson: @lesson %>
     <% end %>

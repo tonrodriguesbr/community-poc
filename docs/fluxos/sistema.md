@@ -55,6 +55,7 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 | `Learning` | `course_by_title(title)` | O curso com esse título, ou nulo. Usada só pelo seed, porque o ID de um curso muda de um banco para outro |
 | `Learning` | `course_accessible?(user_id:, course_id:)` | Regra única de acesso a aulas, decisões no vídeo, discussões e fórum: matriculados, instrutores do curso e admin. Não vale para o espaço geral, que só exige login |
 | `Learning` | `instructor_ids(course_id)` | Selo Instrutor nas respostas |
+| `Learning` | `minute(seconds)` | O segundo do vídeo como texto: `12:34` ou `1:02:30` |
 | `Learning` | `course_ids_of(user_id)` | Todos os cursos a que a pessoa tem acesso, pela mesma regra de `course_accessible?` |
 | `Learning` | `continue_watching(user_id)` | Sua semana: a aula onde a pessoa parou e o segundo salvo, no curso em andamento com a atividade mais recente. Nulo se não houver |
 | `Learning` | `suggested_courses(user_id)` | Sua semana: até 2 cursos publicados, primeiro os dos assuntos que a pessoa quer aprender e, em cada grupo, na ordem do catálogo. Sem os que ela já fez, faz ou ensina |
@@ -384,7 +385,7 @@ No espaço geral, a página é de `Community`, sem Turbo Frame nem chamada a `co
 - **Cookies trocados com a página aberta:** com sessão válida, um envio recusado pelo código do formulário volta com um código novo, e a página envia de novo, sem perder o texto.
 - **Um só processo:** o adaptador é o `async`, em memória.
 
-Ao clicar em `12:34`, a discussão dispara o evento `video:seek` no navegador e o player de `Learning` escuta. No fórum do curso não há player, então a etiqueta é um link para a aula naquele minuto. `Community` pode apontar para uma rota de `Learning`, porque já depende dele.
+Ao clicar em `12:34`, a discussão dispara o evento `video:seek` no navegador e o player de `Learning` escuta. O caminho contrário é `video:time`: o player o responde na hora, com `detail.seconds` e `detail.label`, e avisa por `video:availability` quando a resposta pode ter mudado. Sem vídeo, ninguém responde, e a página não oferece a marcação. No fórum do curso não há player, então a etiqueta é um link para a aula naquele minuto, com `?segundo=754`. `Community` pode apontar para uma rota de `Learning`, porque já depende dele.
 
 ## 6. Incidente da semana (M2)
 

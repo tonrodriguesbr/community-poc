@@ -51,6 +51,13 @@ class Learning::LessonProgressTest < ActiveSupport::TestCase
     assert_equal 20, position
   end
 
+  test "reads the second of an address, and ignores what is not a position" do
+    assert_equal [ 0, 754, 86_400 ], [ "0", "754", "86400" ].map { Learning::LessonProgress.parse_position(it) }
+    [ nil, "", "-1", "86401", "12:34", "1.5", [ "1" ], { "a" => "1" } ].each do |value|
+      assert_nil Learning::LessonProgress.parse_position(value), value.inspect
+    end
+  end
+
   # Quem pode
 
   test "refuses who is not enrolled and saves nothing" do

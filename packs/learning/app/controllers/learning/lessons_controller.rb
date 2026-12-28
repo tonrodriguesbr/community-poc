@@ -8,6 +8,8 @@ module Learning
 
       @enrollment = @course.enrollment_of(current_user_id)
       @position = LessonProgress.position_of(user_id: current_user_id, lesson: @lesson)
+      # Quem vem de uma pergunta começa no trecho dela. O ponto salvo só muda quando o vídeo tocar.
+      @asked = LessonProgress.parse_position(params[:segundo])
     end
 
     private

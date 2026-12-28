@@ -10,6 +10,7 @@
       <li class="questions__item">
         <p class="label questions__meta">
           <% if question.general? %><span><%= question.topic_name %></span><% end %>
+          <%= render "community/questions/minute", question: %>
           <span><%= t("community.answers", count: question.answers_count) %><%= " · resolvida" if question.solved? %></span>
         </p>
         <%# O link cobre o item inteiro. %>

@@ -98,6 +98,7 @@ class LearningTest < ActiveSupport::TestCase
   test "shows the minute like the player, with hours only when there are any" do
     assert_equal [ "12:34", "1:02:30", "0:05", "59:59", "1:00:00", nil ],
       [ 754, 3_750, 5, 3_599, 3_600, nil ].map { minute_of(it) }
+    assert_equal [ "0:00", "12:34", "24:00:00" ], [ 0, 754, 86_400 ].map { Learning.minute(it) }
   end
 
   test "has no minute in a lesson not watched yet, nor in a text one" do

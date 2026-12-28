@@ -22,6 +22,11 @@ export default class extends Controller {
     if (this.isOurs(target) && detail.fetchResponse.response.ok) this.hideNotices()
   }
 
+  // Quem leva o vídeo até lá é o player, que é de outro módulo.
+  seek({ params: { seconds } }) {
+    this.dispatch("seek", { prefix: "video", target: document, detail: { seconds } })
+  }
+
   // Sem resposta do servidor.
   fail({ target }) {
     if (this.isOurs(target)) this.show(this.unavailableTarget)
