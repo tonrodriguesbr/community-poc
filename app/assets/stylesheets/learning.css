@@ -136,6 +136,11 @@
   font-size: 14px;
 }
 
+.player__message {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
 .lesson__text {
   display: grid;
   gap: 16px;

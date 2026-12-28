@@ -22,6 +22,17 @@ class Learning::ConcurrencyTest < ActiveSupport::TestCase
     assert_equal 1, @course.enrollments.count
   end
 
+  test "two first positions at once keep one record" do
+    lesson = @course.first_lesson
+    enroll(ANA, @course)
+    save = ->(seconds) { Learning::LessonProgress.record_position(user_id: ANA, lesson:, seconds:, from: 0) }
+
+    results = while_uncommitted(-> { save.(10) }) { save.(12) }
+
+    assert_equal [ :saved, :saved ], results
+    assert_equal [ 12 ], Learning::LessonProgress.where(user_id: ANA).pluck(:position_seconds)
+  end
+
   private
     # Roda o bloco enquanto first já gravou, mas ainda não confirmou. É o pior momento para ele.
     def while_uncommitted(first, &block)

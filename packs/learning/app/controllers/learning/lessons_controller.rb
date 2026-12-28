@@ -5,6 +5,9 @@ module Learning
     def show
       # Sem isto, voltar pelo navegador reabriria a aula no segundo antigo.
       no_store
+
+      @enrolled = @course.enrollment_of(current_user_id).present?
+      @position = LessonProgress.position_of(user_id: current_user_id, lesson: @lesson)
     end
 
     private

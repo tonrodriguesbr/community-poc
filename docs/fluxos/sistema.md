@@ -289,10 +289,15 @@ sequenceDiagram
     L-->>S: HTML com ID do vídeo e posição
     S->>Y: Carrega no minuto salvo
 
-    loop A cada 10 s, ou ao pausar
+    loop A cada 10 s, ao pausar ou ao sair
         S->>Y: Pergunta o tempo atual
-        S->>L: Envia a posição
-        L->>DB: Atualiza o progresso
+        S->>L: Envia a posição e a última que a página conhecia
+        alt A página partiu de um ponto a mais de 30 s do que está salvo
+            L-->>S: Recusa e devolve a posição salva
+            S->>Y: Pula para ela
+        else
+            L->>DB: Atualiza o progresso
+        end
     end
 
     Y-->>S: Vídeo terminou
@@ -302,6 +307,10 @@ sequenceDiagram
 ```
 
 Se o envio falhar, o vídeo continua e a próxima tentativa corrige. Concluir de novo não muda a data original.
+
+- **Aba esquecida:** a recusa impede que uma página aberta há dias apague o avanço feito em outro aparelho.
+- **Sessão encerrada com a aula aberta:** o vídeo continua e a página avisa que nada está sendo salvo, com o link para entrar e voltar à aula.
+- **Abrir não grava nada:** só há envio depois que o vídeo toca. As páginas com progresso saem com `Cache-Control: no-store` e fora do cache do Turbo, para voltar pelo navegador não reabrir a aula no segundo antigo.
 
 ## 5. Discussão em tempo real (M3)
 

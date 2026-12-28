@@ -4,5 +4,7 @@ scope module: :learning, format: false, constraints: { id: /\d+/ } do
     resource :enrollment, path: "matricula", only: :create
   end
 
-  resources :lessons, path: "aulas", only: :show
+  resources :lessons, path: "aulas", only: :show do
+    resource :position, path: "posicao", only: :update
+  end
 end
