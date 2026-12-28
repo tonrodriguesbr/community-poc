@@ -18,6 +18,8 @@ bin/setup             # gems, banco e servidor
 
 Um banco novo já nasce com dois cursos e três incidentes de demonstração. Para colocá-los em um banco que já existia: `bin/rails db:seed`.
 
+O incidente mais novo sai na segunda-feira da semana em que o seed roda, e rodar de novo não move as datas. Para uma demonstração com o incidente desta semana, recrie o banco com `bin/setup --reset`, que **apaga os dados locais**.
+
 O app abre em <http://localhost:3000>. Nas próximas vezes, `docker compose up -d` e `bin/dev` bastam.
 
 ## Verificar

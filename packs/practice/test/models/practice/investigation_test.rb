@@ -144,6 +144,79 @@ class Practice::InvestigationTest < ActiveSupport::TestCase
     assert_equal [ @first.id ], opened_by(ANA)
   end
 
+  # Comparação
+
+  test "counts the choices and the clues opened over everyone who finished, the person included" do
+    others = (11..17).to_a
+    others.first(2).each { diagnose(it, @incident, @wrong) }
+    others.last(5).each { diagnose(it, @incident, @actual) }
+    open_clue(ANA, @first)
+    diagnose(ANA, @incident, @wrong)
+
+    comparison = investigation_of(ANA, @incident).result.comparison
+
+    assert_equal 8, comparison.total
+    assert_equal [ 3, 5, 0, 0 ], comparison.choices.values_at(*@incident.causes.ids)
+    assert_equal [ 1, 0, 0 ], comparison.openings.values_at(*@incident.clues.ids)
+  end
+
+  test "whoever opened clues without finishing, or finished another incident, is in no count" do
+    other = create_incident(published_on: MONDAY - 7)
+    diagnose(30, other, other.causes.first)
+    open_clue(BETO, @first)
+    open_clue(20, @second)
+    diagnose(20, @incident, @actual)
+    diagnose(ANA, @incident, @wrong)
+
+    comparison = investigation_of(ANA, @incident).result.comparison
+
+    assert_equal 2, comparison.total
+    assert_equal [ 1, 1, 0, 0 ], comparison.choices.values_at(*@incident.causes.ids)
+    assert_equal [ 0, 1, 0 ], comparison.openings.values_at(*@incident.clues.ids)
+  end
+
+  test "the first person to finish has nobody to compare with" do
+    open_clue(BETO, @first)
+    diagnose(ANA, @incident, @wrong)
+    assert_nil investigation_of(ANA, @incident).result.comparison
+
+    diagnose(BETO, @incident, @wrong)
+    assert_equal 2, investigation_of(ANA, @incident).result.comparison.total
+  end
+
+  test "the result says nothing about who the others are" do
+    diagnose(987_654, @incident, @actual)
+
+    result = diagnose(ANA, @incident, @wrong).result
+
+    assert_equal %i[ total choices openings ], result.comparison.to_h.keys
+    assert_no_match(/987654/, result.inspect)
+  end
+
+  test "keeps the order in which the person opened the clues" do
+    open_clue(BETO, @second)
+    [ @third, @first ].each { open_clue(ANA, it) }
+
+    assert_equal({ @third.id => 1, @first.id => 2 }, diagnose(ANA, @incident, @wrong).result.opening_order)
+    assert_empty diagnose(20, @incident, @wrong).result.opening_order
+  end
+
+  test "points to the related course only after the diagnosis and only if it is published" do
+    courses = [ course(1, published: true), course(2, published: false) ]
+    @incident.update!(course_id: 1)
+
+    with_courses(courses) do
+      assert_nil investigation_of(ANA, @incident).related_course
+      diagnose(ANA, @incident, @wrong)
+      assert_equal courses.first, investigation_of(ANA, @incident).related_course
+
+      [ 2, 0, nil ].each do |course_id|
+        @incident.update!(course_id:)
+        assert_nil investigation_of(ANA, @incident).related_course, course_id.inspect
+      end
+    end
+  end
+
   # Banco
 
   test "the database refuses a second investigation, a second opening and half a diagnosis" do
@@ -160,6 +233,17 @@ class Practice::InvestigationTest < ActiveSupport::TestCase
   end
 
   private
+    def course(id, published:) = Learning::CourseSummary.new(id:, title: "Curso", published:)
+
+    # Os cursos são de outro módulo: aqui basta o que a API pública dele responderia.
+    def with_courses(courses)
+      original = Learning.method(:courses)
+      Learning.define_singleton_method(:courses) { |ids| courses.select { it.id.in?(ids) } }
+      yield
+    ensure
+      Learning.define_singleton_method(:courses, original)
+    end
+
     def opened_by(user_id)
       Practice::ClueOpening.joins(:investigation).where(practice_investigations: { user_id: }).pluck(:clue_id)
     end

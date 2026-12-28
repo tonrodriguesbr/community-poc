@@ -83,7 +83,7 @@ community-poc/
     │   ├── config/
     │   │   ├── routes/identity.rb
     │   │   └── locales/             # nomes dos campos em português
-    │   ├── db/seeds.rb              # contas dos instrutores de demonstração
+    │   ├── db/seeds.rb              # contas fictícias: instrutores e membros
     │   ├── lib/tasks/               # comandos de terminal: redefinir senha
     │   └── test/
     ├── learning/
@@ -211,10 +211,10 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 - [x] Um caso de produção novo toda segunda-feira, aberto a todos os membros
 - [x] Pistas (log, métrica, `EXPLAIN`, código) que a pessoa abre na ordem que quiser
 - [x] Um diagnóstico por pessoa, escolhido entre 4 a 6 causas possíveis, sem poder trocar
-- [ ] Depois do diagnóstico: a causa real, a explicação, o que os outros escolheram e que pistas abriram
+- [x] Depois do diagnóstico: a causa real, a explicação, o que os outros escolheram e que pistas abriram
 - [x] Sair no meio e retomar com as pistas já abertas
 - [ ] Incidentes anteriores continuam disponíveis
-- [ ] Seed com 3 incidentes e investigações de exemplo. As datas são relativas ao dia em que o seed roda: o mais novo sai na segunda-feira daquela semana, e os outros nas duas anteriores
+- [x] Seed com 3 incidentes e investigações de exemplo. As datas são relativas ao dia em que o seed roda: o mais novo sai na segunda-feira daquela semana, e os outros nas duas anteriores
 
 **Sua semana**
 
@@ -393,6 +393,9 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | O M2 é construído em duas partes: primeiro o incidente e Sua semana, depois o primeiro acesso |
 | 2026-12-28 | Os 3 incidentes do seed são: checkout lento por estatísticas atrasadas no PostgreSQL, cobrança em dobro por chave de idempotência gerada a cada tentativa do job, e disco cheio por um slot de replicação sem uso. O `EXPLAIN` do primeiro saiu de uma execução real no PostgreSQL 18 |
 | 2026-12-28 | O diagnóstico é confirmado em uma página feita no servidor, e não em uma caixa do navegador, para funcionar sem JavaScript. Em troca, é um clique e uma página a mais |
+| 2026-12-28 | Rodar o seed de novo em outra semana não move as datas dos incidentes: mover devolveria como "da semana" um caso que a pessoa já resolveu. Em troca, uma semana depois não há incidente novo, a não ser recriando o banco com `bin/setup --reset` |
+| 2026-12-28 | As investigações de exemplo ficam em 8 contas fictícias, criadas pelo seed de `Identity` com senha aleatória. Sem contas próprias, elas ocupariam os IDs de pessoas reais, que veriam o incidente como já feito |
+| 2026-12-28 | A contagem no resultado inclui a própria pessoa: "3 DE 8" conta com ela |
 
 ## Em aberto
 

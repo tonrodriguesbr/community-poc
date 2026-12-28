@@ -1,6 +1,9 @@
 # Os incidentes de demonstração: o mais novo sai na segunda-feira da semana em que o seed roda, e
 # os outros, nas duas anteriores. Rodar de novo só cria o que falta: datas, textos e investigações
 # ficam como estão, para um caso já resolvido não voltar como novidade.
+#
+# Em investigations, as pistas na ordem em que cada membro fictício de Identity abriu, e a causa que
+# escolheu; nil é quem ainda não concluiu. Os números são as posições nas listas do incidente.
 incidents = [
   {
     title: "O checkout ficou lento às 14h, sem deploy",
@@ -81,7 +84,16 @@ incidents = [
       "As estatísticas da tabela de cupons ficaram para trás depois da carga",
       "O gateway de pagamento ficou lento"
     ],
-    actual: 4
+    actual: 4,
+    investigations: {
+      "bruna" => [ [ 1, 3, 5 ], 4 ],
+      "caio" => [ [ 3 ], 1 ],
+      "dalva" => [ [ 1, 2, 4, 3, 5 ], 4 ],
+      "elias" => [ [ 1, 4 ], 3 ],
+      "fernanda" => [ [ 2, 4 ], 2 ],
+      "gil" => [ [ 1, 3 ], 1 ],
+      "helena" => [ [ 1, 2 ], nil ]
+    }
   },
   {
     title: "41 clientes foram cobrados duas vezes",
@@ -151,7 +163,17 @@ incidents = [
       "O gateway repetiu a notificação, e o app cobrou de novo",
       "O gateway ignorou a chave de idempotência"
     ],
-    actual: 2
+    actual: 2,
+    investigations: {
+      "bruna" => [ [ 1, 2 ], 2 ],
+      "caio" => [ [ 4, 1, 2, 5 ], 2 ],
+      "dalva" => [ [ 2 ], 2 ],
+      "elias" => [ [ 1, 3 ], 3 ],
+      "fernanda" => [ [ 5, 2 ], 2 ],
+      "gil" => [ [ 4 ], 4 ],
+      "helena" => [ [ 5 ], 5 ],
+      "igor" => [ [ 1, 5, 2 ], 2 ]
+    }
   },
   {
     title: "O disco do banco foi de 40% a 91% em quatro dias",
@@ -224,24 +246,41 @@ incidents = [
       "O arquivamento de WAL está falhando, e os arquivos se acumulam",
       "Os dados cresceram com uma campanha"
     ],
-    actual: 1
+    actual: 1,
+    investigations: {
+      "bruna" => [ [ 1, 2 ], 1 ],
+      "caio" => [ [ 1, 3 ], 4 ],
+      "dalva" => [ [ 1, 5, 2 ], 1 ],
+      "elias" => [ [ 1 ], 4 ],
+      "gil" => [ [ 1, 3, 2 ], 1 ],
+      "helena" => [ [ 4 ], 3 ],
+      "igor" => [ [ 1, 2, 3 ], 1 ]
+    }
   }
 ]
 
 Practice::Incident.transaction do
   incidents.each_with_index do |data, weeks_ago|
-    Practice::Incident.find_or_create_by!(title: data[:title]) do |incident|
-      incident.assign_attributes(
+    incident = Practice::Incident.find_or_create_by!(title: data[:title]) do |new_incident|
+      new_incident.assign_attributes(
         situation: data[:situation], explanation: data[:explanation],
         published_on: Date.current.beginning_of_week - weeks_ago.weeks,
         course_id: (Learning.course_by_title(data[:course])&.id if data[:course])
       )
       data[:clues].each.with_index(1) do |(kind, title, body), position|
-        incident.clues.build(kind:, title:, body:, position:)
+        new_incident.clues.build(kind:, title:, body:, position:)
       end
       data[:causes].each.with_index(1) do |description, position|
-        incident.causes.build(description:, position:, actual: position == data[:actual])
+        new_incident.causes.build(description:, position:, actual: position == data[:actual])
       end
+    end
+
+    data[:investigations].each do |member, (clues, cause)|
+      user_id = Identity.profile_by_email("#{member}.membro@example.com").id
+      next if incident.investigations.exists?(user_id:)
+
+      clues.each { Practice::Investigation.open_clue(incident.clues[it - 1].id, user_id:) }
+      Practice::Investigation.diagnose(incident.id, user_id:, cause_id: incident.causes[cause - 1].id) if cause
     end
   end
 end

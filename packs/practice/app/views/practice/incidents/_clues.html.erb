@@ -1,7 +1,10 @@
-<%# locals: (clues:) -%>
+<%# locals: (clues:, result: nil) -%>
 <section>
   <h2 class="incident__heading">Pistas</h2>
   <ol class="clues">
-    <%= render partial: "practice/incidents/clue", collection: clues %>
+    <% clues.each do |clue| %>
+      <%= render "practice/incidents/clue", clue:, order: result&.opening_order&.fetch(clue.id, nil),
+            opened: result&.comparison&.then { "#{it.openings[clue.id]} de #{it.total}" } %>
+    <% end %>
   </ol>
 </section>

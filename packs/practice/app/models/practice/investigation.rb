@@ -10,13 +10,21 @@ module Practice
     # Uma causa possível, sem dizer se é a real.
     Option = Data.define(:id, :description)
 
-    Result = Data.define(:actual_cause, :chosen_cause, :explanation)
+    # opening_order: em que ordem a pessoa abriu as pistas, por ID ({ 12 => 1, 9 => 2 }).
+    # comparison é nil enquanto ninguém mais concluiu.
+    Result = Data.define(:actual_cause, :chosen_cause, :explanation, :opening_order, :comparison)
+
+    # Das pessoas que concluíram, quantas escolheram cada causa e quantas abriram cada pista, por ID.
+    # Só contagens: nenhum ID de pessoa sai daqui.
+    Comparison = Data.define(:total, :choices, :openings)
 
     belongs_to :incident
     belongs_to :cause, optional: true
     has_many :clue_openings
 
     validates :user_id, presence: true
+
+    scope :diagnosed, -> { where.not(diagnosed_at: nil) }
 
     delegate :title, :situation, to: :incident
 
@@ -78,10 +86,33 @@ module Practice
       return unless diagnosed?
 
       Result.new(actual_cause: option_for(incident.actual_cause), chosen_cause: option_for(cause),
-        explanation: incident.explanation)
+        explanation: incident.explanation, opening_order:, comparison:)
+    end
+
+    # O curso para se aprofundar, ou nil. Só depois do diagnóstico, porque o assunto é uma dica, e só
+    # se estiver publicado.
+    def related_course
+      return unless diagnosed? && incident.course_id
+
+      Learning.courses([ incident.course_id ]).find(&:published)
     end
 
     private
+      def opening_order = clue_openings.order(:created_at, :id).pluck(:clue_id).each.with_index(1).to_h
+
+      # A própria pessoa conta. Quem abriu pistas e não concluiu, não.
+      def comparison
+        diagnosed = incident.investigations.diagnosed
+        choices = diagnosed.group(:cause_id).count
+        openings = ClueOpening.where(investigation: diagnosed).group(:clue_id).count
+        total = choices.values.sum
+        return if total == 1
+
+        Comparison.new(total:,
+          choices: incident.causes.to_h { [ it.id, choices.fetch(it.id, 0) ] },
+          openings: incident.clues.to_h { [ it.id, openings.fetch(it.id, 0) ] })
+      end
+
       def option_for(cause) = Option.new(id: cause.id, description: cause.description)
   end
 end

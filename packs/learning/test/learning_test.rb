@@ -28,6 +28,15 @@ class LearningTest < ActiveSupport::TestCase
     assert Learning.course_accessible?(user_id: ANA, course_id: @course.id)
   end
 
+  test "brings the courses asked for, without the ones that do not exist" do
+    draft = create_course(title: "Rails", status: "draft")
+    create_course(title: "Filas")
+
+    assert_equal [ [ "PostgreSQL", true ], [ "Rails", false ] ],
+      Learning.courses([ draft.id, 0, @course.id ]).map { [ it.title, it.published ] }.sort
+    assert_empty Learning.courses([])
+  end
+
   test "finds a course by its title, and says whether it is published" do
     assert_equal Learning::CourseSummary.new(id: @course.id, title: "PostgreSQL", published: true),
       Learning.course_by_title("PostgreSQL")
