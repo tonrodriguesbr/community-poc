@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_190001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -103,10 +103,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_190001) do
     t.datetime "completed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.boolean "completed_by_archiving", default: false, null: false
     t.index ["course_id"], name: "index_learning_enrollments_on_course_id"
     t.index ["user_id", "course_id"], name: "index_learning_enrollments_on_user_id_and_course_id", unique: true
-    t.check_constraint "NOT completed_by_archiving OR completed_at IS NOT NULL", name: "learning_enrollments_archiving_completes"
   end
 
   create_table "learning_lesson_progresses", force: :cascade do |t|

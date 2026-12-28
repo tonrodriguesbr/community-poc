@@ -39,15 +39,10 @@ module Learning
       pending.find { it.after?(lesson) } || pending.first
     end
 
-    # Só na primeira vez: uma aula nova, ou concluir de novo, não muda a data original.
-    def complete_if_finished!(by_archiving: false)
-      update!(completed_at: Time.current, completed_by_archiving: by_archiving) if completed_at.nil? && pending_lessons.none?
-    end
-
-    # Quem ensina tirou aulas do curso, e pode não ter sobrado nenhuma pendente. Guarda se foi por causa de
-    # uma arquivada que a pessoa não tinha concluído.
-    def complete_if_nothing_left!
-      complete_if_finished!(by_archiving: course.every_lesson.archived.where.not(id: completed_ids).exists?)
+    # Só na primeira vez: uma aula nova, ou concluir de novo, não muda a data original. Também quando quem ensina
+    # tira do curso as aulas que faltavam à pessoa.
+    def complete_if_finished!
+      update!(completed_at: Time.current) if completed_at.nil? && pending_lessons.none?
     end
 
     # Se o curso terminou com esta aula arquivada, e ela falta à pessoa. Uma aula nova, posta e arquivada depois
@@ -56,7 +51,7 @@ module Learning
       completed? && lesson.archived_at <= completed_at && every_progress.completed.where(lesson_id: lesson.id).none?
     end
 
-    def reopen! = update!(completed_at: nil, completed_by_archiving: false)
+    def reopen! = update!(completed_at: nil)
 
     def pending_lessons = course.lessons.where.not(id: completed_ids)
 

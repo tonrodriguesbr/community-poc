@@ -62,9 +62,9 @@ class Learning::ArchivingTest < ActiveSupport::TestCase
     study(@fourth, user_id: BETO)
 
     @course.archive_lesson(@fourth)
-    assert_equal [ true, true ], state(@enrollment)
-    assert_equal [ false, false ], state(beto)
-    assert_equal [ true, false ], state(finished)
+    assert_predicate @enrollment.reload, :completed?
+    assert_not_predicate beto.reload, :completed?
+    assert_predicate finished.reload, :completed?
     assert_equal Time.zone.local(2026, 1, 5), finished.completed_at
   end
 
@@ -199,22 +199,22 @@ class Learning::ArchivingTest < ActiveSupport::TestCase
     assert_nil Learning.continue_watching(ANA)
 
     @course.restore_lesson(@fourth)
-    assert_equal [ false, false ], state(@enrollment)
+    assert_not_predicate @enrollment.reload, :completed?
     assert_equal :in_progress, @course.stage_for(ANA)
     assert_equal @fourth.id, Learning.continue_watching(ANA).lesson_id
 
     complete(@fourth)
-    assert_equal [ true, false ], state(@enrollment)
+    assert_predicate @enrollment.reload, :completed?
   end
 
   test "restoring also reopens the course of who did the lessons that were left while it was out" do
     study(@fourth)
     @course.archive_lesson(@fourth)
     [ @first, @second, @third ].each { complete(it) }
-    assert_equal [ true, false ], state(@enrollment)
+    assert_predicate @enrollment.reload, :completed?
 
     @course.restore_lesson(@fourth)
-    assert_equal [ false, false ], state(@enrollment)
+    assert_not_predicate @enrollment.reload, :completed?
     assert_equal [ 3, 4 ], progress
     assert_equal @fourth, @enrollment.resume_lesson
   end
@@ -225,7 +225,7 @@ class Learning::ArchivingTest < ActiveSupport::TestCase
     @course.archive_lesson(@fourth)
     @course.restore_lesson(@fourth)
 
-    assert_equal [ true, false ], state(@enrollment)
+    assert_predicate @enrollment.reload, :completed?
     assert_equal done, @enrollment.completed_at
   end
 
@@ -238,15 +238,15 @@ class Learning::ArchivingTest < ActiveSupport::TestCase
     study(@fourth, user_id: BETO)
     create_lesson(create_section(@course, position: 3))
     @course.archive_section(@last_section, confirmed: [ @fourth.id ])
-    assert_equal [ false, false ], state(@enrollment)
+    assert_not_predicate @enrollment.reload, :completed?
 
     complete(@course.lessons.last)
-    assert_equal [ true, false ], state(@enrollment)
+    assert_predicate @enrollment.reload, :completed?
 
     @course.restore_lesson(@second)
-    assert_equal [ true, false ], state(@enrollment)
+    assert_predicate @enrollment.reload, :completed?
     @course.restore_lesson(@first)
-    assert_equal [ false, false ], state(@enrollment)
+    assert_not_predicate @enrollment.reload, :completed?
   end
 
   test "a new lesson reopens nobody" do
@@ -255,7 +255,7 @@ class Learning::ArchivingTest < ActiveSupport::TestCase
     @course.archive_lesson(@fourth)
     @section.add_lesson(kind: "text", title: "Nova", body: "Texto")
 
-    assert_equal [ true, true ], state(@enrollment)
+    assert_predicate @enrollment.reload, :completed?
   end
 
   test "a new lesson archived and restored reopens nobody, and the one that was missing still does" do
@@ -268,10 +268,10 @@ class Learning::ArchivingTest < ActiveSupport::TestCase
 
     assert_equal :archived, @course.archive_lesson(added)
     @course.restore_lesson(added)
-    assert_equal [ true, true ], state(@enrollment)
+    assert_predicate @enrollment.reload, :completed?
 
     @course.restore_lesson(@fourth)
-    assert_equal [ false, false ], state(@enrollment)
+    assert_not_predicate @enrollment.reload, :completed?
   end
 
   test "a removal that completes the course because another lesson is archived is undone with it" do
@@ -280,10 +280,10 @@ class Learning::ArchivingTest < ActiveSupport::TestCase
     @course.archive_lesson(@third)
     create_lesson(@section, position: 9).tap { complete(it) }
     @course.remove_lesson(@fourth)
-    assert_equal [ true, true ], state(@enrollment)
+    assert_predicate @enrollment.reload, :completed?
 
     @course.restore_lesson(@third)
-    assert_equal [ false, false ], state(@enrollment)
+    assert_not_predicate @enrollment.reload, :completed?
   end
 
   private
@@ -299,8 +299,6 @@ class Learning::ArchivingTest < ActiveSupport::TestCase
     end
 
     def progress = @enrollment.progress.then { [ it.completed, it.total ] }
-
-    def state(enrollment) = enrollment.reload.then { [ it.completed?, it.completed_by_archiving? ] }
 
     def everything_done = Learning::LessonProgress.order(:id).map(&:attributes)
 end

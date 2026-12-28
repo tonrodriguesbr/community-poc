@@ -399,7 +399,7 @@ module Learning
         return found if found
 
         yield
-        in_progress.each(&:complete_if_nothing_left!) if lessons.any?
+        in_progress.each(&:complete_if_finished!) if lessons.any?
         as
       end
   end
