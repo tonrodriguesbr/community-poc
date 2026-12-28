@@ -218,8 +218,8 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 
 **Sua semana**
 
-- [ ] Continuar de onde parei
-- [ ] Incidente da semana, com o estado da pessoa: não começou, investigando ou concluído
+- [x] Continuar de onde parei
+- [x] Incidente da semana, com o estado da pessoa: não começou, investigando ou concluído
 
 **Primeiro acesso**
 
@@ -397,6 +397,7 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | As investigações de exemplo ficam em 8 contas fictícias, criadas pelo seed de `Identity` com senha aleatória. Sem contas próprias, elas ocupariam os IDs de pessoas reais, que veriam o incidente como já feito |
 | 2026-12-28 | A contagem no resultado inclui a própria pessoa: "3 DE 8" conta com ela |
 | 2026-12-28 | Os incidentes anteriores ficam na página Incidentes, no menu de quem está logado, com o ponto em que a pessoa está em cada um |
+| 2026-12-28 | Sua semana mostra só o curso em andamento com a atividade mais recente ou, sem nenhum, até 2 sugestões, para caber em uma tela de celular sem rolar. Sem curso em andamento, o bloco dourado é o do incidente ainda não concluído |
 
 ## Em aberto
 

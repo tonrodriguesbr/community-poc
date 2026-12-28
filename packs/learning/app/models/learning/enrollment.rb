@@ -9,7 +9,13 @@ module Learning
 
     validates :user_id, presence: true
 
+    # Os cursos em andamento da pessoa, do mais recente para o mais antigo em atividade.
+    def self.in_progress_of(user_id) = where(user_id:, completed_at: nil).sort_by(&:last_activity_at).reverse
+
     def completed? = completed_at.present?
+
+    # O último sinal da pessoa no curso: a matrícula, uma posição salva ou uma aula concluída.
+    def last_activity_at = [ created_at, progresses.maximum(:updated_at) ].compact.max
 
     # Onde a pessoa parou: a aula pendente com a posição salva mais recente ou, sem nenhuma, a
     # primeira pendente. Quem já concluiu o curso recomeça da primeira aula.

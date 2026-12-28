@@ -1,5 +1,5 @@
 module Learning
-  # Onde uma pessoa está em uma aula. updated_at é o momento da última posição salva.
+  # Onde uma pessoa está em uma aula. updated_at é o momento da última posição salva ou da conclusão.
   class LessonProgress < ApplicationRecord
     POSITIONS = 0..24.hours.to_i
 

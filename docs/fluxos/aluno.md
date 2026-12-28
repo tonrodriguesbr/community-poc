@@ -110,7 +110,11 @@ As conversas são escolhidas nesta ordem, até completar três:
 
 Para quem disse ter menos de 1 hora por semana, o incidente é a ação principal. Os cursos sugeridos começam pelos assuntos que a pessoa quer aprender. Sem essas respostas, vale a ordem padrão.
 
-O incidente mostrado é o desta semana, mesmo que a pessoa já tenha concluído. Se a semana não tiver um, é o mais recente que ela ainda não concluiu.
+O incidente mostrado é o desta semana, mesmo que a pessoa já tenha concluído. Se a semana não tiver um, é o mais recente que ela ainda não concluiu, identificado como de outra semana.
+
+- **Continuar:** com vários cursos em andamento, aparece só o de atividade mais recente, seja matrícula, posição salva ou aula concluída. O minuto aparece quando há um salvo.
+- **Sugestões:** até 2 cursos, sem os que a pessoa já faz, concluiu ou ensina. Se não sobrar nenhum, aparece o link para o catálogo.
+- **Destaque:** um só bloco dourado, o de continuar. Sem curso em andamento, é o do incidente ainda não concluído.
 
 ## 3. Escolher e começar um curso (M1)
 

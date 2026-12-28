@@ -19,6 +19,8 @@ module Practice
 
     scope :newest_first, -> { order(published_on: :desc) }
 
+    def this_week? = published_on == Date.current.beginning_of_week
+
     def actual_cause = causes.find(&:actual?)
 
     private

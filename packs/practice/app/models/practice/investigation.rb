@@ -26,7 +26,7 @@ module Practice
 
     scope :diagnosed, -> { where.not(diagnosed_at: nil) }
 
-    delegate :title, :situation, :published_on, to: :incident
+    delegate :title, :situation, :published_on, :this_week?, to: :incident
 
     # A investigação da pessoa ou, se ela não começou, uma nova que não é gravada: abrir a página
     # não conta como começar. Incidente que ainda não saiu não existe para ninguém.
@@ -41,6 +41,13 @@ module Practice
       Incident.published.newest_first.map do |incident|
         (started[incident.id] || new(user_id:)).tap { it.incident = incident }
       end
+    end
+
+    # A que Sua semana mostra: a do incidente desta semana, mesmo já concluída. Se a semana não tem um,
+    # a do mais novo que a pessoa ainda não concluiu, ou nil.
+    def self.to_suggest(user_id:)
+      investigations = of_each_incident(user_id:)
+      investigations.find(&:this_week?) || investigations.find { !it.diagnosed? }
     end
 
     # Registra a abertura uma só vez. Depois do diagnóstico, tudo já está à vista e nada conta mais.

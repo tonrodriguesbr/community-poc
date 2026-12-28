@@ -55,13 +55,14 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 | `Learning` | `course_accessible?(user_id:, course_id:)` | Regra única de acesso a aulas, decisões no vídeo, discussões e fórum: matriculados, instrutores do curso e admin. Não vale para o espaço geral, que só exige login |
 | `Learning` | `instructor_ids(course_id)` | Selo Instrutor nas respostas |
 | `Learning` | `enrolled_course_ids(user_id)`, `taught_course_ids(user_id)` | De quais cursos vêm as conversas de Sua semana |
-| `Learning` | `continue_watching(user_id)`, `suggested_courses(user_id)` | Sua semana. A sugestão começa pelos assuntos que a pessoa quer aprender |
+| `Learning` | `continue_watching(user_id)` | Sua semana: a aula onde a pessoa parou e o segundo salvo, no curso em andamento com a atividade mais recente. Nulo se não houver |
+| `Learning` | `suggested_courses(user_id)` | Sua semana: até 2 cursos publicados, na ordem do catálogo, sem os que a pessoa já fez, faz ou ensina. Com o primeiro acesso, começa pelos assuntos que ela quer aprender |
 | `Community` | `relevant_questions(user_id:, limit: 3)` | Sua semana: conversas dos cursos da pessoa e do espaço geral; cada item traz o motivo |
-| `Practice` | `weekly_incident(user_id)` | Sua semana: incidente a mostrar e em que ponto a pessoa está. Nulo se não houver |
+| `Practice` | `weekly_incident(user_id)` | Sua semana: incidente a mostrar, se é o desta semana e em que ponto a pessoa está. Nunca a causa real nem a explicação. Nulo se não houver |
 
 **Eventos:** nenhum por enquanto, porque nenhum módulo precisa reagir a outro que não o conhece. Se um fluxo passar a precisar, siga a regra 4 do [ROADMAP](../../ROADMAP.md#regras) e liste o evento aqui.
 
-`Learning` e `Community` não sabem que `Practice` existe.
+`Learning` e `Community` não sabem que `Practice` existe. Se `weekly_incident` falhar, Sua semana aparece sem o bloco do incidente, e o erro vai para o log.
 
 ## 3. Dados
 

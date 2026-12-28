@@ -35,12 +35,6 @@
   color: var(--paper);
 }
 
-.week__person {
-  margin-block: 16px 24px;
-  color: var(--paper);
-  font-size: 17px;
-}
-
 .auth {
   display: grid;
   gap: 32px;
