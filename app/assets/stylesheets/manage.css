@@ -403,6 +403,11 @@
   list-style: none;
 }
 
+.team {
+  display: grid;
+  gap: 12px;
+}
+
 .picker__people:not(:has(li)),
 .picker turbo-frame:not(:has(p)) {
   display: none;

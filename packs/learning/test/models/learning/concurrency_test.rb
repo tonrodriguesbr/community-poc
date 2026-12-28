@@ -237,6 +237,18 @@ class Learning::ConcurrencyTest < ActiveSupport::TestCase
     assert_equal [ "Dois" ], Learning::Lesson.where(submission_token: token).pluck(:title)
   end
 
+  test "two admins removing the last two instructors at once leave one" do
+    @admins << ADMIN
+    course = create_course(instructors: [ INSTRUCTOR, OTHER_INSTRUCTOR ])
+
+    results = while_uncommitted(-> { course.remove_instructor(INSTRUCTOR, by: ADMIN) }) do
+      Learning::Course.find(course.id).remove_instructor(OTHER_INSTRUCTOR, by: ADMIN)
+    end
+
+    assert_equal [ :removed, :last_instructor ], results
+    assert_equal [ OTHER_INSTRUCTOR ], Learning.instructor_ids(course.id)
+  end
+
   test "two people moving lessons at once make both moves, without repeating a position" do
     course = create_course(sections: [ 3 ])
     section, (first, second, third) = course.sections.first, course.lessons.to_a

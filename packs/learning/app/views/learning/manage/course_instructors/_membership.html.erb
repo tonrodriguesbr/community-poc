@@ -1,0 +1,8 @@
+<%# locals: (course:, profile:, teaches:, found: false, focus: false) -%>
+<%# Adicionar ou retirar a pessoa. found é a linha de um resultado da busca. -%>
+<%= form_with url: teaches ? manage_course_instructor_path(course, profile.id) : manage_course_instructors_path(course),
+      method: teaches ? :delete : :post do %>
+  <%= hidden_field_tag :user_id, profile.id, id: nil unless teaches %>
+  <%= hidden_field_tag :found, 1, id: nil if found %>
+  <%= tag.button type: "submit", class: "button button--text", autofocus: focus do %><%= teaches ? "Retirar" : "Adicionar" %><span class="visually-hidden"> <%= profile.name %></span><% end %>
+<% end %>

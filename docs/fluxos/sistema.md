@@ -278,7 +278,7 @@ Uma linha de `community_questions` é uma pergunta de aula ou uma conversa do es
 
 `topic` guarda a `key` de um assunto da lista de `Identity.topics`, conferido no model de cada módulo. A lista fica no código; vira tabela só se alguém precisar editá-la pela tela. O assunto do curso é escolhido no formulário dele.
 
-Ser instrutor é um vínculo em `learning_course_instructors`, não um papel em `identity_users`. A exigência de pelo menos um instrutor por curso é conferida em `Learning`, porque o banco não garante isso sozinho.
+Ser instrutor é um vínculo em `learning_course_instructors`, não um papel em `identity_users`. A exigência de pelo menos um instrutor por curso é conferida em `Learning`, porque o banco não garante isso sozinho. Quem retira um instrutor trava o curso antes de contar os que restam.
 
 Índices únicos que evitam duplicação:
 

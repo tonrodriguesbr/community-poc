@@ -15,6 +15,7 @@ scope module: :learning, format: false, constraints: { id: /\d+/ } do
         get :remove, path: "remover"
       end
       resources :sections, path: "modulos", only: :create
+      resources :instructors, path: "instrutores", controller: "course_instructors", only: %i[ index create destroy ]
     end
     resources :sections, path: "modulos", path_names: { edit: "editar" }, only: %i[ edit update destroy ] do
       get :remove, path: "remover", on: :member

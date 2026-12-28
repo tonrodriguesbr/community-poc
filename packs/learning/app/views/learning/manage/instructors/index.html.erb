@@ -5,7 +5,8 @@
   </p>
   <% if @profiles.any? %>
     <ul class="picker__people">
-      <% @profiles.each do |profile| %>
+      <%= render partial: "learning/manage/course_instructors/found", collection: @profiles, as: :profile, locals: { course: @course } if @course %>
+      <% (@course ? [] : @profiles).each do |profile| %>
         <li class="picker__person" data-learning--picker-target="result" data-person="<%= profile.id %>">
           <%= render "learning/manage/instructors/person", profile: %>
           <%# O mesmo botão escolhe e desfaz: se ele sumisse, quem usa o teclado perderia o lugar. %>

@@ -279,7 +279,7 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 ### M4. Gestão de cursos
 
 - [x] Papel de admin em `Identity`: cria cursos, escolhe os instrutores e acessa todos os cursos
-- [ ] Criar curso exige pelo menos um instrutor (feito); o admin pode trocar a equipe depois (parte 2)
+- [x] Criar curso exige pelo menos um instrutor; o admin pode trocar a equipe depois
 - [x] Cada instrutor acessa e edita só os cursos em que foi colocado
 - [ ] Editar (título, descrição e assunto) curso (feito) e arquivar (parte 2)
 - [x] Criar, editar, remover e reordenar módulos e aulas na mesma tela
@@ -475,6 +475,7 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | O vídeo entra no índice único da pergunta de aula: o mesmo texto no mesmo minuto de outro vídeo é outra pergunta |
 | 2026-12-28 | Mudar a ordem envia só o item e o que fica depois dele. Enviar a lista inteira apagaria o que outra pessoa mudou no mesmo instante |
 | 2026-12-28 | Arrastar é feito com os eventos de ponteiro do navegador, sem biblioteca: servem para mouse e dedo. "Subir" e "Descer" fazem o mesmo pelo teclado |
+| 2026-12-28 | Retirar um instrutor não pede confirmação: o acesso some na hora, e adicionar a pessoa de novo desfaz |
 
 ## Em aberto
 

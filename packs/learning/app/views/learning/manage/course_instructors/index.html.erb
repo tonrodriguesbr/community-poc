@@ -1,0 +1,20 @@
+<%= turbo_frame_tag "course_team", class: "editor__details" do %>
+  <div class="editor-form">
+    <div class="picker">
+      <%= render "learning/manage/course_instructors/people", course: @course, instructors: @instructors, focus: true %>
+
+      <%= form_with url: manage_instructors_path, method: :get, class: "picker__search", data: { turbo_frame: "instructor_results" } do %>
+        <%= hidden_field_tag :course_id, @course.id, id: nil %>
+        <div class="field">
+          <%= label_tag :instructor_term, "Buscar por nome ou e-mail", class: "field__label" %>
+          <%= search_field_tag :termo, nil, id: "instructor_term", autocomplete: "off", class: "field__input", aria: { describedby: "instructor_term_note" } %>
+        </div>
+        <%= tag.button "Buscar", type: "submit", class: "button button--secondary" %>
+      <% end %>
+      <p id="instructor_term_note" class="field__hint">Parte do nome ou o e-mail inteiro. A pessoa precisa ter uma conta. O acesso muda na hora.</p>
+      <%= turbo_frame_tag "instructor_results" %>
+    </div>
+
+    <div class="editor-form__actions"><%= render "ui/link_button", label: "Pronto", href: manage_course_path(@course), variant: :text %></div>
+  </div>
+<% end %>

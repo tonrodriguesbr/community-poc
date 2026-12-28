@@ -112,6 +112,12 @@ flowchart TD
     class G erro
 ```
 
+- **Quem:** só o admin vê "Trocar instrutores" no editor. O instrutor vê os nomes; enviando o pedido direto, recebe "página não encontrada".
+- **Adicionar:** a busca é a mesma da criação do curso. Quem já ensina não é duplicado, e quem era aluno continua com a matrícula e o progresso.
+- **Retirar:** acontece na hora, sem confirmação, porque dá para adicionar de novo. Com uma página do curso aberta, o próximo envio da pessoa é recusado, e o que ela escrevia fica na tela.
+- **O próprio admin:** pode se adicionar e se retirar, e tem acesso ao curso nos dois casos.
+- **Dois admins ao mesmo tempo:** se cada um retira um dos dois últimos, um deles fica.
+
 ## 3. Criar uma aula (M4)
 
 ```mermaid

@@ -9,7 +9,8 @@
         "learning--preview:signed-out->identity--session#show learning--order:signed-out->identity--session#show" } do %>
   <header class="editor__header">
     <%= link_to "Gestão de cursos", manage_courses_path, class: "lesson__course" %>
-    <%= render "learning/manage/courses/details", course: @course, instructors: @instructors %>
+    <%= render "learning/manage/courses/details", course: @course %>
+    <%= render "learning/manage/course_instructors/team", course: @course, instructors: @instructors, admin: @admin %>
   </header>
 
   <%= render "learning/manage/publications/publication", course: @course %>

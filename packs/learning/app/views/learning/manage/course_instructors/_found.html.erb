@@ -1,0 +1,6 @@
+<%# locals: (course:, profile:, focus: false) -%>
+<%# O mesmo botão adiciona e retira: se ele sumisse, quem usa o teclado perderia o lugar. -%>
+<li id="found_<%= profile.id %>" class="picker__person">
+  <%= render "learning/manage/instructors/person", profile: %>
+  <%= render "learning/manage/course_instructors/membership", course:, profile:, teaches: course.taught_by?(profile.id), found: true, focus: %>
+</li>

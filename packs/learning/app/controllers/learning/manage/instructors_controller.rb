@@ -1,6 +1,6 @@
 module Learning
   module Manage
-    # A busca de quem vai ensinar um curso novo. Só o admin escolhe.
+    # A busca de quem vai ensinar um curso, novo ou que já existe. Só o admin escolhe.
     class InstructorsController < ApplicationController
       before_action :require_admin
 
@@ -10,6 +10,7 @@ module Learning
 
         @term = text_param(:termo).to_s.strip
         @profiles = Identity.search_profiles(@term)
+        @course = manageable_courses.find(params[:course_id]) if params[:course_id]
       end
     end
   end

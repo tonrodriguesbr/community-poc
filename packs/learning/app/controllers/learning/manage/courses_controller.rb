@@ -11,6 +11,7 @@ module Learning
       def show
         @course = manageable_courses.find(params[:id])
         @instructors = instructors_of(@course)
+        @admin = Identity.admin?(current_user_id)
       end
 
       def new
@@ -39,17 +40,11 @@ module Learning
         @course = manageable_courses.find(params[:id])
         @course.describe(**details)
         @course.save
-        @instructors = instructors_of(@course)
         render_blocks invalid: @course.errors.any?
       end
 
       private
         def details = %i[ title description topic ].index_with { text_param(it) }
-
-        # Na ordem em que foram escolhidos.
-        def instructors_of(course)
-          Identity.profiles(course.instructor_ids).index_by(&:id).values_at(*course.instructor_ids).compact
-        end
     end
   end
 end

@@ -254,6 +254,33 @@ module Learning
       (chosen & known).each { course_instructors.build(user_id: it) unless it.to_i.in?(instructor_ids) }
     end
 
+    # Dá a alguém o acesso de quem ensina este curso, na hora. Só o admin (by) muda a equipe; para os outros, é
+    # como se o endereço não existisse. Quem já é aluno continua com a matrícula.
+    #
+    # Devolve :added, também se a pessoa já ensinava, ou :unknown, se ela não tem conta.
+    def add_instructor(user_id, by:)
+      change_team(by) do
+        next :unknown if Identity.profiles([ user_id ]).none?
+
+        course_instructors.find_or_create_by!(user_id:)
+        :added
+      end
+    end
+
+    # Tira o acesso, na hora. Quem é matriculado continua como aluno. A trava não deixa dois admins tirarem os
+    # dois últimos ao mesmo tempo.
+    #
+    # Devolve :removed, também se a pessoa não ensinava, ou :last_instructor.
+    def remove_instructor(user_id, by:)
+      change_team(by) do
+        link = course_instructors.find_by(user_id:) or next :removed
+        next :last_instructor if course_instructors.one?
+
+        course_instructors.destroy(link)
+        :removed
+      end
+    end
+
     def taught_by?(user_id) = CourseInstructor.exists?(course_id: id, user_id:)
 
     def enrollment_of(user_id) = (enrollments.find_by(user_id:) if user_id)
@@ -287,6 +314,12 @@ module Learning
     def entry_lesson_for(user_id) = enrollment_of(user_id)&.resume_lesson || first_lesson
 
     private
+      def change_team(admin_id, &)
+        raise ActiveRecord::RecordNotFound unless Identity.admin?(admin_id)
+
+        with_lock(&)
+      end
+
       def started?(some_lessons) = LessonProgress.exists?(lesson_id: some_lessons.map(&:id))
 
       # O módulo com esse ID, ou nulo se ele não existe mais. Com erro se é de outro curso.

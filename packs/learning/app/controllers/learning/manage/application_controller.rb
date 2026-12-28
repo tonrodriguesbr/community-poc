@@ -23,6 +23,11 @@ module Learning
 
         def manageable_lessons = Lesson.manageable_by(current_user_id)
 
+        # Quem ensina o curso, na ordem em que entrou na equipe.
+        def instructors_of(course)
+          Identity.profiles(course.instructor_ids).index_by(&:id).values_at(*course.instructor_ids).compact
+        end
+
         # Um formulário do editor abre no bloco dele. Aberto direto, leva ao editor.
         def require_frame(course)
           redirect_to manage_course_path(course) unless turbo_frame_request?
