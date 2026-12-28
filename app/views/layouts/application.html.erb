@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <title><%= [ content_for(:title), "Community POC" ].compact.join(" · ") %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <%= csrf_meta_tags %>
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    <header class="topbar">
+      <%= link_to "Community POC", root_path, class: "topbar__brand" %>
+      <% if authenticated? %>
+        <%= form_with url: logout_path, method: :delete do %>
+          <%= render "ui/button", label: "Sair", variant: :secondary %>
+        <% end %>
+      <% end %>
+    </header>
+
+    <main class="page">
+      <%= yield %>
+    </main>
+  </body>
+</html>

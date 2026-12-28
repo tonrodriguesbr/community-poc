@@ -1,0 +1,21 @@
+<% content_for :title, "Criar conta" %>
+
+<section class="auth">
+  <header class="auth__intro">
+    <h1>Criar conta</h1>
+    <p>Já tem conta? <%= link_to "Entrar", login_path %></p>
+  </header>
+
+  <%# novalidate: quem valida é o servidor, para o erro sair em português junto do campo. %>
+  <%= form_with url: signup_path, class: "auth__form", html: { novalidate: true } do %>
+    <%= render "ui/notice", message: @notice if @notice %>
+    <%= render "ui/field", name: "name", label: "Nome", value: @user.name, autocomplete: "name",
+          error: @user.errors.full_messages_for(:name).first %>
+    <%= render "ui/field", name: "email", label: "E-mail", type: "email", value: @user.email, autocomplete: "email",
+          error: @user.errors.full_messages_for(:email).first %>
+    <%= render "ui/field", name: "password", label: "Senha", type: "password", autocomplete: "new-password",
+          hint: "No mínimo 8 caracteres",
+          error: @user.errors.full_messages_for(:password).first %>
+    <%= render "ui/button", label: "Criar conta" %>
+  <% end %>
+</section>

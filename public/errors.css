@@ -1,0 +1,76 @@
+/* Páginas de erro. São arquivos estáticos, para aparecerem mesmo com o app quebrado, e por isso
+   não usam o CSS do app. Os valores são os tokens do DESIGN.md. */
+@font-face {
+  font-family: "Geist";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/geist-latin.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("/fonts/geist-mono-latin.woff2") format("woff2");
+}
+
+:root {
+  --ink: #0f1114;
+  --paper: #f3f1eb;
+  --mist: #a3a8b1;
+  --mist-2: #7d828b;
+  --gold: #c2a060;
+  --page-max: 1280px;
+  --page-gutter: clamp(20px, 4vw, 48px);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html {
+  background: var(--ink);
+  color-scheme: dark;
+}
+
+body {
+  display: grid;
+  gap: 16px;
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: clamp(72px, 8vw, 112px) var(--page-gutter);
+  background: var(--ink);
+  color: var(--mist);
+  font: 400 16px/1.6 "Geist", system-ui, sans-serif;
+}
+
+.code {
+  font: 400 12px/1 "Geist Mono", ui-monospace, monospace;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+h1 {
+  color: var(--paper);
+  font-size: clamp(32px, 4vw, 40px);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -.03em;
+}
+
+a {
+  color: var(--paper);
+  text-decoration-color: var(--mist-2);
+  text-underline-offset: .2em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+::selection {
+  background: var(--gold);
+  color: var(--ink);
+}

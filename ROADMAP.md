@@ -59,6 +59,8 @@ community-poc/
 │                                    # _forum_unanswered_count
 ├── config/routes.rb                 # draw(:identity), draw(:learning)...
 ├── db/migrate/                      # um banco, tabelas com prefixo
+├── public/fonts/                    # Geist e Geist Mono, usadas pelo app e
+│                                    # pelas páginas de erro
 └── packs/
     ├── platform/
     │   ├── package.yml
@@ -76,7 +78,10 @@ community-poc/
     │   │   ├── models/identity/     # user, session, interest
     │   │   ├── controllers/identity/
     │   │   └── views/identity/
-    │   ├── config/routes/identity.rb
+    │   ├── config/
+    │   │   ├── routes/identity.rb
+    │   │   └── locales/             # nomes dos campos em português
+    │   ├── lib/tasks/               # comandos de terminal: redefinir senha
     │   └── test/
     ├── learning/
     │   ├── package.yml
@@ -171,13 +176,13 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 
 ### M0. Base no ar
 
-- [ ] Ruby 4.0 fixado no `mise.toml`, Rails instalado, PostgreSQL no Docker
-- [ ] Projeto Rails criado, com Git
-- [ ] `packs-rails` e `packwerk` funcionando com Ruby 4.0 e Rails 8.1
-- [ ] Pack `platform` com as classes base e os componentes visuais
-- [ ] Módulo `Identity` com cadastro, login e logout
-- [ ] Testes unitários, `packwerk check` e `packwerk validate` rodando no CI
-- [ ] Tokens e fontes do `DESIGN.md` aplicados no layout base
+- [x] Ruby 4.0 fixado no `mise.toml`, Rails instalado, PostgreSQL no Docker
+- [x] Projeto Rails criado, com Git
+- [x] `packs-rails` e `packwerk` funcionando com Ruby 4.0 e Rails 8.1
+- [x] Pack `platform` com as classes base e os componentes visuais
+- [x] Módulo `Identity` com cadastro, login e logout
+- [x] Testes unitários, `packwerk check` e `packwerk validate` rodando no CI
+- [x] Tokens e fontes do `DESIGN.md` aplicados no layout base
 
 **Pronto quando:** uma pessoa consegue criar conta e entrar no app rodando na máquina local, e o CI falha se um módulo usar outro sem declarar.
 
