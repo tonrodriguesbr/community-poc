@@ -10,7 +10,7 @@ module Identity
     end
 
     def update
-      if @user.update(answers)
+      if save_answers
         redirect_to next_path, status: :see_other
       else
         render :show, status: :unprocessable_content
@@ -24,7 +24,13 @@ module Identity
         @user = User.find(current_user_id)
       end
 
-      def answers = params.permit(:headline, :current_work)
+      # Cada etapa grava só as próprias respostas. Nenhum assunto marcado chega como lista vazia.
+      def save_answers
+        case @step
+        when "apresentacao" then @user.update(params.permit(:headline, :current_work))
+        when "assuntos" then @user.choose_topics(**params.permit(learn: [], help: []).to_h.symbolize_keys)
+        end
+      end
 
       def next_path
         following = Onboarding.step_after(@step) unless params.key?(:later)

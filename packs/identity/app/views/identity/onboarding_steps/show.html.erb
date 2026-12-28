@@ -17,5 +17,6 @@
     </div>
   <% end %>
 
-  <%= render "identity/onboarding_steps/member_card", profile: current_profile %>
+  <%= render "identity/onboarding_steps/member_card", profile: current_profile,
+        learning: @user.topics("learn"), helping: @user.topics("help") %>
 </div>

@@ -111,7 +111,7 @@ As conversas são escolhidas nesta ordem, até completar três:
 5. ninguém respondeu ainda;
 6. as mais recentes do espaço geral.
 
-Para quem disse ter menos de 1 hora por semana, o incidente é a ação principal. Os cursos sugeridos começam pelos assuntos que a pessoa quer aprender. Sem essas respostas, vale a ordem padrão.
+Para quem disse ter menos de 1 hora por semana, o incidente é a ação principal. Os cursos sugeridos começam pelos assuntos que a pessoa quer aprender e, dentro de cada grupo, seguem a ordem do catálogo; um curso sem assunto vem depois. Sem essas respostas, vale a ordem padrão.
 
 O incidente mostrado é o desta semana, mesmo que a pessoa já tenha concluído. Se a semana não tiver um, é o mais recente que ela ainda não concluiu, identificado como de outra semana.
 

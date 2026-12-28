@@ -6,6 +6,7 @@ pt-BR:
     format: "%{attribute} %{message}"
     messages:
       blank: não pode ficar em branco
+      inclusion: não está na lista
       invalid: não é válido
       taken: já está em uso
       too_short:

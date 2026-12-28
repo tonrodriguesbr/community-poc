@@ -76,7 +76,8 @@ community-poc/
     │   ├── app/
     │   │   ├── public/
     │   │   │   ├── identity.rb      # API pública
-    │   │   │   └── identity/        # authentication.rb, profile.rb
+    │   │   │   └── identity/        # authentication, profile, preferences,
+    │   │   │                        # topic
     │   │   ├── models/identity/     # user, session, interest, onboarding
     │   │   ├── controllers/identity/
     │   │   ├── views/identity/

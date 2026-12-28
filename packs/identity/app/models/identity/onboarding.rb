@@ -2,7 +2,7 @@ module Identity
   # As etapas do primeiro acesso, na ordem em que aparecem. As mesmas servem para editar depois.
   module Onboarding
     # O endereço de cada etapa e a parte da tela que a mostra.
-    STEPS = { "apresentacao" => "introduction" }
+    STEPS = { "apresentacao" => "introduction", "assuntos" => "topics" }
 
     def self.first_step = STEPS.keys.first
 

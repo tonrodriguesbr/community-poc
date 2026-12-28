@@ -3,6 +3,7 @@ module Identity
     has_secure_password
 
     has_many :sessions, dependent: :delete_all
+    has_many :interests, dependent: :delete_all
 
     normalizes :name, with: ->(name) { name.strip }
     normalizes :email, with: ->(email) { email.strip.downcase }
@@ -39,6 +40,31 @@ module Identity
         end
       end
     end
+
+    # Os assuntos que a pessoa quer aprender ("learn") ou em que pode ajudar ("help"), na ordem da lista.
+    def topics(kind)
+      chosen = interests.select { it.kind == kind }.map(&:topic)
+      Topic::ALL.select { it.key.in?(chosen) }
+    end
+
+    # Troca os interesses por estes, com as chaves dos assuntos. Com uma chave fora da lista, não grava
+    # nada. A trava faz dois envios ao mesmo tempo passarem um depois do outro.
+    def choose_topics(learn: [], help: [])
+      if (learn + help - Topic::ALL.map(&:key)).any?
+        errors.add(:interests, :inclusion)
+        return false
+      end
+
+      chosen = learn.uniq.map { [ "learn", it ] } + help.uniq.map { [ "help", it ] }
+      with_lock do
+        kept, dropped = interests.partition { [ it.kind, it.topic ].in?(chosen) }
+        interests.delete(dropped)
+        (chosen - kept.map { [ it.kind, it.topic ] }).each { |kind, topic| interests.create!(kind:, topic:) }
+      end
+      true
+    end
+
+    def preferences = Preferences.new(learning_topics: topics("learn").map(&:key))
 
     def profile = Profile.new(id:, name:, headline:, current_work:)
   end

@@ -1,8 +1,9 @@
 # Os cursos de demonstração, com vídeos públicos do YouTube que permitem incorporação. Rodar de
-# novo só cria o que falta: matrículas e progresso ficam como estão.
+# novo só cria o que falta e dá assunto a quem não tem: matrículas e progresso ficam como estão.
 courses = [
   {
     title: "PostgreSQL: índices e planos de execução",
+    topic: "postgresql",
     description: "Como o banco escolhe um índice, como ler o que o EXPLAIN responde e o que mudou no planejador do Postgres 18. Vídeos em português e inglês.",
     instructors: %w[ marina.instrutora@example.com otavio.instrutor@example.com ],
     sections: {
@@ -18,6 +19,7 @@ courses = [
   },
   {
     title: "Rails: filas, Hotwire e arquitetura",
+    topic: "rails",
     description: "Jobs em segundo plano com Solid Queue, o futuro do Rails com Hotwire e como dividir um monólito em módulos. Vídeos em português e inglês.",
     instructors: %w[ lia.instrutora@example.com ],
     sections: {
@@ -41,6 +43,8 @@ Learning::Course.transaction do
         new_course.course_instructors.build(user_id: Identity.profile_by_email(email).id)
       end
     end
+
+    course.update!(topic: data[:topic]) if course.topic.nil?
 
     data[:sections].each.with_index(1) do |(title, lessons), section_position|
       section = course.sections.create_with(position: section_position).find_or_create_by!(title:)

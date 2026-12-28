@@ -10,9 +10,19 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_150002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "identity_interests", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "topic", null: false
+    t.string "kind", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "topic", "kind"], name: "index_identity_interests_on_user_id_and_topic_and_kind", unique: true
+    t.check_constraint "kind::text = ANY (ARRAY['learn'::character varying, 'help'::character varying]::text[])", name: "identity_interests_kind_known"
+  end
 
   create_table "identity_sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
@@ -46,6 +56,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_150000) do
     t.string "status", default: "draft", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "topic"
   end
 
   create_table "learning_enrollments", force: :cascade do |t|
@@ -147,6 +158,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_150000) do
     t.check_constraint "(cause_id IS NULL) = (diagnosed_at IS NULL)", name: "practice_investigations_diagnosis_complete"
   end
 
+  add_foreign_key "identity_interests", "identity_users", column: "user_id"
   add_foreign_key "identity_sessions", "identity_users", column: "user_id"
   add_foreign_key "learning_course_instructors", "learning_courses", column: "course_id"
   add_foreign_key "learning_enrollments", "learning_courses", column: "course_id"

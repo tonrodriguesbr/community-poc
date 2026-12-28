@@ -124,6 +124,57 @@ class Identity::UserTest < ActiveSupport::TestCase
     assert_equal [ "Backend", "Relatórios" ], user.reload.then { [ it.headline, it.current_work ] }
   end
 
+  test "stores the topics of each question, in the order of the list" do
+    user = create_user
+    assert user.choose_topics(learn: %w[ rails postgresql ], help: %w[ rails ])
+
+    assert_equal [ [ "PostgreSQL", "Rails" ], [ "Rails" ] ], topics_of(user)
+    assert_equal %w[ postgresql rails ], user.preferences.learning_topics
+  end
+
+  test "a new choice replaces the one before, and an empty one clears it" do
+    user = create_user
+    user.choose_topics(learn: %w[ rails jobs ], help: %w[ testing ])
+    kept = user.interests.find_by!(kind: "learn", topic: "jobs")
+
+    user.choose_topics(learn: %w[ jobs architecture ])
+    assert_equal [ [ "Filas e jobs", "Arquitetura" ], [] ], topics_of(user)
+    assert_includes user.interests.reload, kept
+
+    assert user.choose_topics
+    assert_equal [ [], [] ], topics_of(user)
+  end
+
+  test "refuses a topic outside the list and keeps the ones before" do
+    user = create_user
+    user.choose_topics(learn: %w[ rails ], help: %w[ jobs ])
+
+    [ { learn: %w[ testing cobol ] }, { learn: %w[ testing ], help: %w[ Rails ] }, { help: [ "" ] } ].each do |answers|
+      user.errors.clear
+      assert_not user.choose_topics(**answers), answers.inspect
+      assert_equal [ "Um dos assuntos não está na lista" ], user.errors.full_messages
+      assert_equal [ [ "Rails" ], [ "Filas e jobs" ] ], topics_of(user)
+    end
+  end
+
+  test "a topic sent twice is stored once, and the database refuses a repeated one" do
+    user = create_user
+    user.choose_topics(learn: %w[ rails rails ])
+
+    assert_equal 1, user.interests.count
+    assert_raises(ActiveRecord::RecordNotUnique) { user.interests.create!(kind: "learn", topic: "rails") }
+  end
+
+  test "the topics of one person do not change the ones of another" do
+    ana, beto = create_user, create_user(email: "beto@x.com")
+    beto.choose_topics(learn: %w[ jobs ])
+    ana.choose_topics(learn: %w[ rails ])
+    ana.update!(headline: "Backend")
+
+    assert_equal [ [ "Filas e jobs" ], [] ], topics_of(beto)
+    assert_nil beto.reload.headline
+  end
+
   test "authenticates with the right password, whatever the case of the email" do
     user = create_user(email: "ana@x.com")
 
@@ -160,6 +211,8 @@ class Identity::UserTest < ActiveSupport::TestCase
   end
 
   private
+    def topics_of(user) = Identity::User.find(user.id).then { |stored| %w[ learn help ].map { stored.topics(it).map(&:name) } }
+
     def build_user(**attributes)
       Identity::User.new(name: "Ana", email: "ana@x.com", password: "segredo-da-ana", **attributes)
     end

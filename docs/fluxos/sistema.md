@@ -45,8 +45,8 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 | `Identity` | `Identity::Authentication` | Exigir login nos controllers dos outros módulos. Todas as ações exigem login; `allow_unauthenticated_access only:` abre exceções. Dá ao controller `authenticated?`, `current_user_id` e `current_profile` (um `Identity::Profile`) |
 | `Identity` | `profiles(ids)` | Nome, o que faz e em que trabalha agora, em lote. Nunca traz o e-mail nem o tempo por semana. Cada `Identity::Profile` também dá as iniciais. Não garante a ordem e não traz contas que não existem |
 | `Identity` | `profile_by_email(email)` | O perfil da conta com esse e-mail, ou nulo. Usada só pelo seed, para achar os instrutores e os membros fictícios |
-| `Identity` | `topics` | Lista fixa de assuntos, para interesses, cursos e conversas |
-| `Identity` | `preferences(user_id)` | O que a pessoa quer aprender, em que pode ajudar, tempo por semana e se falta completar o primeiro acesso. Usada só para montar a tela da própria pessoa |
+| `Identity` | `topics` | Lista fixa de assuntos, para interesses, cursos e conversas. Cada `Identity::Topic` tem a `key`, que as tabelas guardam, e o `name`, que as telas mostram |
+| `Identity` | `preferences(user_id)` | Um `Identity::Preferences` com os assuntos que a pessoa quer aprender. Sem conta com esse ID, vem tudo vazio. Os assuntos em que pode ajudar entram no M3, com quem os usa. Usada só para montar a tela da própria pessoa |
 | `Identity` | `admin?(user_id)` | Liberar a criação de cursos e o acesso a todos eles |
 | `Identity` | `search_profiles(term)` | Admin busca quem será instrutor |
 | `Learning` | `courses(ids)` | Título de cada curso e se está publicado, em lote, para o link nos incidentes. Não garante a ordem e não traz cursos que não existem |
@@ -56,7 +56,7 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 | `Learning` | `instructor_ids(course_id)` | Selo Instrutor nas respostas |
 | `Learning` | `enrolled_course_ids(user_id)`, `taught_course_ids(user_id)` | De quais cursos vêm as conversas de Sua semana |
 | `Learning` | `continue_watching(user_id)` | Sua semana: a aula onde a pessoa parou e o segundo salvo, no curso em andamento com a atividade mais recente. Nulo se não houver |
-| `Learning` | `suggested_courses(user_id)` | Sua semana: até 2 cursos publicados, na ordem do catálogo, sem os que a pessoa já fez, faz ou ensina. Com o primeiro acesso, começa pelos assuntos que ela quer aprender |
+| `Learning` | `suggested_courses(user_id)` | Sua semana: até 2 cursos publicados, primeiro os dos assuntos que a pessoa quer aprender e, em cada grupo, na ordem do catálogo. Sem os que ela já fez, faz ou ensina |
 | `Community` | `relevant_questions(user_id:, limit: 3)` | Sua semana: conversas dos cursos da pessoa e do espaço geral; cada item traz o motivo |
 | `Practice` | `weekly_incident(user_id)` | Sua semana: incidente a mostrar, se é o desta semana e em que ponto a pessoa está. Nunca a causa real nem a explicação. Nulo se não houver |
 
@@ -255,7 +255,7 @@ Toda tabela tem `created_at` e `updated_at`, preenchidos pelo Rails. O diagrama 
 
 Uma linha de `community_questions` é uma pergunta de aula ou uma conversa do espaço geral. Uma restrição `CHECK` no banco garante que seja só uma das duas: ou tem `lesson_id` e `course_id`, sem `topic`; ou tem só `topic`, sem aula, curso nem minuto. A mesma tabela serve às duas porque respostas, resposta aceita e tempo real são iguais.
 
-`topic` guarda um valor da lista de `Identity.topics`, conferido no model de cada módulo. A lista fica no código; vira tabela só se alguém precisar editá-la pela tela. O assunto do curso vem do seed até o M4 e depois é escolhido no formulário do curso.
+`topic` guarda a `key` de um assunto da lista de `Identity.topics`, conferido no model de cada módulo. A lista fica no código; vira tabela só se alguém precisar editá-la pela tela. O assunto do curso vem do seed até o M4 e depois é escolhido no formulário do curso.
 
 Ser instrutor é um vínculo em `learning_course_instructors`, não um papel em `identity_users`. A exigência de pelo menos um instrutor por curso é conferida em `Learning`, porque o banco não garante isso sozinho.
 

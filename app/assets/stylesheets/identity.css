@@ -23,6 +23,50 @@
   gap: 16px;
 }
 
+.options {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.options__question {
+  padding: 0;
+  margin-bottom: 12px;
+  color: var(--paper);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* Grade colada: uma linha só entre uma opção e outra. */
+.options__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+  padding: 0 1px 1px 0;
+}
+
+.options__option {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 -1px -1px 0;
+  padding: 14px 12px;
+  border: var(--border-dark);
+  color: var(--paper);
+  font-size: 15px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.options__option:hover {
+  background: var(--ink-3);
+}
+
+.options__option input {
+  flex: none;
+  accent-color: var(--blue-light);
+}
+
 .member-card {
   display: grid;
   gap: 16px;
@@ -68,5 +112,9 @@
   .onboarding {
     grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
     gap: 48px;
+  }
+
+  .options__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

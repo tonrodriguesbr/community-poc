@@ -9,4 +9,10 @@ module Identity
 
   # O perfil da conta com esse e-mail, ou nil.
   def self.profile_by_email(email) = User.find_by(email:)&.profile
+
+  # A lista fixa de assuntos, na ordem em que aparecem.
+  def self.topics = Topic::ALL
+
+  # O que a pessoa contou para montar as próprias telas. Sem conta com esse ID, vem tudo vazio.
+  def self.preferences(user_id) = (User.find_by(id: user_id) || User.new).preferences
 end
