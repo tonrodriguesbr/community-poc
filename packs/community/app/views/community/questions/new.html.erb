@@ -10,8 +10,8 @@
   </header>
 
   <%= form_with url: questions_path, class: "writing__form", html: { novalidate: true }, data: {
-        controller: "community--session", community__session_login_path_value: login_path,
-        action: "turbo:before-fetch-response->community--session#check" } do %>
+        controller: "identity--session", identity__session_login_path_value: login_path,
+        action: "turbo:before-fetch-response->identity--session#check" } do %>
     <%= render "community/questions/fields", question: @question %>
     <%= render "community/questions/session_notice" %>
     <div class="writing__actions">

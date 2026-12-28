@@ -1,18 +1,8 @@
-<% content_for :title, "Apagar conversa" %>
-<% turbo_exempts_page_from_cache %>
-
-<div class="writing">
-  <header class="writing__intro">
-    <h1>Apagar esta conversa?</h1>
-    <p><%= t("community.answers_removed", count: @question.answers.count) %> Não dá para desfazer.</p>
-  </header>
-
+<%= render layout: "community/questions/writing", locals: {
+      title: @question.general? ? "Apagar esta conversa?" : "Apagar esta pergunta?",
+      intro: "#{t("community.answers_removed", count: @question.answers.count)} Não dá para desfazer." } do %>
   <div class="writing__quote">
-    <%= render "community/questions/message", message: @question, author: @authors[@question.user_id] %>
+    <%= render "community/questions/message", message: @question, question: @question, author: @authors[@question.user_id] %>
   </div>
-
-  <%= form_with url: question_path(@question, list_params), method: :delete, class: "writing__actions" do %>
-    <%= render "ui/button", label: "Apagar de vez" %>
-    <%= render "ui/link_button", label: "Voltar", href: question_path(@question, list_params), variant: :secondary %>
-  <% end %>
-</div>
+  <%= render "community/questions/delete_form", url: question_path(@question, list_params), back: question_path(@question, list_params) %>
+<% end %>

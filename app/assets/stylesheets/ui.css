@@ -145,6 +145,14 @@
   transition: width var(--duration) var(--ease);
 }
 
+/* À vista em qualquer ponto da página: a pessoa pode estar lendo longe do formulário. */
+.session-notice {
+  position: sticky;
+  bottom: 16px;
+  z-index: 1;
+  background: var(--ink);
+}
+
 .notice {
   padding: 12px 16px;
   border: 1px solid var(--error);

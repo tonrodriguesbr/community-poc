@@ -1,20 +1,7 @@
-<% content_for :title, "Editar resposta" %>
-<% turbo_exempts_page_from_cache %>
-<%# Sem isto, o Turbo voltaria ao topo depois de levar o foco ao campo com erro. %>
-<% content_for :head, turbo_refresh_scroll_tag(:preserve) if @answer.errors.any? %>
-
-<div class="writing">
-  <h1>Editar resposta</h1>
-
-  <%= form_with url: question_answer_path(@question, @answer, list_params), method: :patch, class: "writing__form", html: { novalidate: true }, data: {
-        controller: "community--session", community__session_login_path_value: login_path,
-        action: "turbo:before-fetch-response->community--session#check" } do %>
+<%= render layout: "community/questions/writing", locals: { title: "Editar resposta", invalid: @answer.errors.any? } do %>
+  <%= render layout: "community/questions/edit_form", locals: {
+        url: question_answer_path(@question, @answer, list_params), back: question_path(@question, anchor: @answer.dom_id, **list_params) } do %>
     <%= render "ui/text_area", name: "body", label: "Sua resposta", value: @answer.body, rows: 10,
           hint: t("community.markdown_hint"), error: @answer.body_error %>
-    <%= render "community/questions/session_notice" %>
-    <div class="writing__actions">
-      <%= render "ui/button", label: "Salvar" %>
-      <%= render "ui/link_button", label: "Voltar", href: question_path(@question, anchor: @answer.dom_id, **list_params), variant: :secondary %>
-    </div>
   <% end %>
-</div>
+<% end %>

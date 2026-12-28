@@ -34,6 +34,11 @@ module Learning
       end
     }
 
+    # Quem pode ver as aulas: matriculados, também com o curso concluído ou arquivado, e instrutores.
+    scope :accessible_to, ->(user_id) {
+      user_id ? where(id: Enrollment.where(user_id:).select(:course_id)).or(where(id: CourseInstructor.where(user_id:).select(:course_id))) : none
+    }
+
     # Para quem não tem curso em andamento: primeiro os dos assuntos que a pessoa quer aprender e, em
     # cada grupo, na ordem do catálogo. Sem os que ela já fez ou ensina.
     scope :suggested_to, ->(user_id, topics: []) {

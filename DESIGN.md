@@ -132,10 +132,12 @@ O padrão a guardar: quanto maior o título, mais apertadas as letras; quanto me
 |---|---|
 | Menu | Links na barra, a partir de 800px. Abaixo disso, só as iniciais da pessoa e o botão "Menu", que abre um painel `ink-2` logo abaixo da barra |
 | Lista de aulas | Linhas de 1px, número em mono; a aula atual em bloco `blue` |
-| Aula | Vídeo sobre `ink`; discussão ao lado, separada por linha |
+| Aula | Vídeo sobre `ink`; discussão abaixo dele, separada por linha, e lista de aulas ao lado. Em tela estreita, a lista vem depois da discussão. O único `gold` é o de concluir a aula |
 | Minuto do vídeo | Etiqueta mono com borda `gold`: `12:34` |
 | Resposta aceita | Etiqueta `blue` com texto `paper` |
+| Selo Instrutor | Etiqueta mono com borda `mist-2`, ao lado do nome, só nas perguntas de aula |
 | Sua semana | Um bloco `gold` para a ação principal, com o botão em `ink`; o resto em cartões com linha. O aviso do primeiro acesso é uma linha de texto, sem `gold` |
+| Conversas em Sua semana | Depois dos blocos, em colunas coladas com linha de 1px, sem `gold`: o motivo em `mist`, o começo do texto em até 2 linhas e a origem em mono |
 | Pessoa em uma conversa | Quadrado com as iniciais em mono e borda de 1px, nome em destaque e o que ela faz em `mist` |
 | Comunidade e fórum do curso | Lista à esquerda, com a conversa aberta em bloco `blue`; a conversa à direita sobre `ink-2`. Em tela estreita, a conversa vem antes da lista |
 | Filtros da lista | Uma linha de opções com borda de 1px; as escolhidas em bloco `blue`. "Sem resposta" fica separado dos assuntos |

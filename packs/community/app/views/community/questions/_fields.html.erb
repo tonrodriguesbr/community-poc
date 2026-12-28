@@ -1,5 +1,7 @@
 <%# locals: (question:) -%>
+<%# Uma pergunta de aula não tem assunto: ela é da aula. -%>
 <% error = question.errors[:topic].first %>
+<% if question.general? %>
 <div class="field">
   <%= label_tag :topic, "Assunto", class: "field__label" %>
   <%= select_tag :topic, options_from_collection_for_select(Identity.topics, :key, :name, question.topic),
@@ -8,6 +10,7 @@
         aria: { invalid: (true if error), describedby: ("topic_note" if error) } %>
   <%= tag.p error, id: "topic_note", class: "field__error" if error %>
 </div>
-<%= render "ui/text_area", name: "body", label: "Texto", value: question.body, rows: 10,
+<% end %>
+<%= render "ui/text_area", name: "body", label: question.general? ? "Texto" : "Sua pergunta", value: question.body, rows: 10,
       hint: t("community.markdown_hint"), error: question.body_error,
       autofocus: error.nil? && question.errors.any? %>

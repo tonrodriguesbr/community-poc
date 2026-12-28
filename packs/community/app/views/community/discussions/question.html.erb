@@ -1,0 +1,10 @@
+<%# Uma pergunta aberta na aula, no lugar da lista. O caminho de volta fica fora do bloco que se atualiza:
+    continua ali se a pergunta for apagada. %>
+<%= turbo_frame_tag Community::ApplicationController::LESSON_FRAME do %>
+  <%= render layout: "community/questions/live", locals: {
+        stream: @question, url: question_answers_path(@question, list_params) } do %>
+    <p><%= link_to "Voltar às perguntas", list_path, data: { community__discussion_target: "arrival" } %></p>
+    <%= render "community/questions/frame", question: @question, authors: @authors %>
+    <%= render "community/answers/form", question: @question, answer: @answer %>
+  <% end %>
+<% end %>

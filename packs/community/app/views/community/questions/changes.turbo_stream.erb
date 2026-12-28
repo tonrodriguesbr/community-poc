@@ -1,8 +1,10 @@
 <%# O que muda na página depois de um botão: a conversa e a lista. O formulário fica como está.
-    @answer é a resposta que acabou de ser publicada, e @toggled, a que acabou de ser aceita ou desfeita. -%>
-<%= turbo_stream.update @question.block_id, method: :morph do %>
+    Na aula, a lista não está à vista. @answer é a resposta que acabou de ser publicada, e @toggled, a que acabou de ser aceita ou desfeita. -%>
+<%= turbo_stream.update conversation_block_id, method: :morph do %>
   <%= render "community/questions/conversation", question: @question, authors: @authors, focus: @answer, toggled: @toggled %>
 <% end %>
-<%= turbo_stream.update "questions" do %>
-  <%= render "community/questions/list", list: @list, authors: @authors, current: @question %>
+<% unless in_lesson? %>
+  <%= turbo_stream.update "questions" do %>
+    <%= render "community/questions/list", list:, authors: @authors, current: @question %>
+  <% end %>
 <% end %>

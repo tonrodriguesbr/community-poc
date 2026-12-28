@@ -89,7 +89,78 @@
   list-style: none;
 }
 
+/* As conversas vêm depois de tudo o que precisa caber sem rolar em 375x667. */
+.week__conversations {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.week__conversation-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  padding: 0;
+  border: var(--border-dark);
+  background: var(--line-dark);
+  list-style: none;
+}
+
+.week__conversation {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 12px 20px;
+  background: var(--ink);
+}
+
+.week__conversation:hover {
+  background: var(--ink-3);
+}
+
+.week__reason {
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.week__excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-weight: 500;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+/* O item inteiro abre a conversa. */
+.week__excerpt::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.week__excerpt:focus-visible {
+  outline: none;
+}
+
+.week__conversation:has(:focus-visible) {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+
 @media (min-width: 800px) {
+  .week__conversations {
+    margin-top: 0;
+  }
+
+  .week__conversation-list {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+
   .week {
     gap: 32px;
   }

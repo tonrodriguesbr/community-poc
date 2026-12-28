@@ -1,14 +1,18 @@
 module Community
   class QuestionsController < ApplicationController
+    # Só para o que a pessoa envia. Um link para o que foi apagado é a página de não encontrado.
+    rescue_from(ActiveRecord::RecordNotFound) { |error| request.format.turbo_stream? ? show_removed(error) : raise(error) }
+
     before_action :set_question, only: %i[ show edit update delete destroy ]
     before_action(only: %i[ edit update delete destroy ]) { @question.require_author(current_user_id) }
 
     def index
-      @authors = authors_of(*@list.questions)
+      set_authors(*list.questions)
     end
 
     def show
       set_page
+      render "community/discussions/question" if in_lesson?
     end
 
     def new
@@ -38,17 +42,22 @@ module Community
 
     # A confirmação. Só destroy apaga.
     def delete
-      @authors = authors_of(@question)
+      set_authors(@question)
     end
 
     def destroy
       @question.remove(user_id: current_user_id)
-      redirect_to questions_path(list_params), status: :see_other
+      redirect_to list_path, status: :see_other
     end
 
     private
       def set_question
-        @question = Question.find(params[:id])
+        @question = Question.find_for(current_user_id, params[:id])
+      end
+
+      # Só abrir a conversa leva à página do curso. O resto é recusado.
+      def refuse_access(error)
+        action_name == "show" && !turbo_frame_request? ? redirect_to_course(error.course_id) : super
       end
   end
 end

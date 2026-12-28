@@ -1,0 +1,5 @@
+<%# locals: (course_id:) -%>
+<%# Duas conversas do fórum e o link para ele, na página do curso, que Community preenche. -%>
+<%= turbo_frame_tag "course_forum", class: "course__forum", target: "_top", hidden: true, data: {
+      controller: "community--slot", community__slot_url_value: highlights_course_forum_path(course_id),
+      action: "turbo:frame-load->community--slot#show turbo:frame-missing->community--slot#miss" } %>

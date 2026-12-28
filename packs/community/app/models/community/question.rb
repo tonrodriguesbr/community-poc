@@ -1,5 +1,5 @@
 module Community
-  # Uma conversa do espaço geral.
+  # Uma conversa do espaço geral, que tem assunto, ou uma pergunta de aula, que tem aula e curso.
   class Question < ApplicationRecord
     include Written
 
@@ -11,7 +11,12 @@ module Community
     attribute :answers_count, :integer
     attribute :last_activity_at, :datetime
 
-    validates :topic, inclusion: { in: Identity.topics.map(&:key), message: "Escolha um assunto" }
+    # O maior minuto que uma aula guarda: 24 horas, em segundos.
+    LAST_SECOND = 24.hours.to_i
+
+    validates :topic, inclusion: { in: Identity.topics.map(&:key), message: "Escolha um assunto" }, if: :general?
+    validates :video_second, allow_nil: true,
+      numericality: { only_integer: true, in: 0..LAST_SECOND, message: "Marque o minuto de novo" }
 
     ACTIVITY = <<~SQL
       LEFT JOIN LATERAL (
@@ -28,12 +33,32 @@ module Community
         .order("last_activity_at DESC", id: :desc)
     }
 
+    scope :general, -> { where(lesson_id: nil) }
+
     # Sem nenhuma resposta, nem de quem começou a conversa.
     scope :unanswered, -> { where.missing(:answers) }
 
     # Grava a conversa ou, se a pessoa já publicou este texto neste assunto, devolve a que existe. O
     # índice único resolve dois envios ao mesmo tempo. Com erro, devolve a conversa sem gravar.
     def self.publish(user_id:, topic:, body:) = create_or_find_by(user_id:, topic:, body:)
+
+    # O mesmo para uma pergunta de aula, onde o lugar é a aula e o minuto. O curso vem da aula, e não de
+    # quem pede. video_second chega como texto: o que não é um número inteiro é recusado, e não corrigido.
+    def self.ask(user_id:, lesson_id:, body:, video_second: nil)
+      lesson = Learning.lessons([ lesson_id ]).first or raise ActiveRecord::RecordNotFound
+      NoAccess.check(user_id:, course_id: lesson.course_id)
+
+      asked = { user_id:, body:, lesson_id: lesson.id, course_id: lesson.course_id, video_second: video_second.presence&.to_s }
+      return create_or_find_by(asked) if lesson.video || asked[:video_second].nil?
+
+      new(asked).tap do |question|
+        question.validate
+        question.errors.add(:video_second, "Esta aula não tem vídeo")
+      end
+    end
+
+    # A conversa com esse ID, para esta pessoa. Todo pedido de fora passa por aqui.
+    def self.find_for(user_id, id) = find(id).tap { it.require_access(user_id) }
 
     # Marca a resposta que resolveu, no lugar da que estava marcada. Pode ser da própria pessoa. A trava
     # faz quem apaga a conversa ou a resposta vir antes ou depois, e aí ela não existe mais.
@@ -49,6 +74,20 @@ module Community
       with_lock { update!(accepted_answer: nil) }
     end
 
+    def general? = lesson_id.nil?
+
+    # Se a pessoa ensina no curso desta pergunta, agora. No espaço geral, ninguém aparece como instrutor.
+    def instructor?(user_id) = !general? && Learning.instructor_ids(course_id).include?(user_id)
+
+    # O espaço geral é de todos os membros. A pergunta de aula é só de quem tem acesso ao curso, também
+    # para quem a escreveu.
+    def require_access(user_id)
+      NoAccess.check(user_id:, course_id:) unless general?
+    end
+
+    # Só o texto de uma pergunta de aula muda. A aula e o minuto ficam: as respostas falam daquele trecho.
+    def edit(user_id:, **changes) = super(user_id:, **(general? ? changes : changes.slice(:body)))
+
     def solved? = accepted_answer_id.present?
 
     def topic_name = Identity.topics.find { it.key == topic }.name
@@ -56,10 +95,16 @@ module Community
     # A parte da página com a conversa e as respostas.
     def block_id = "conversation_#{id}"
 
-    # Avisa as páginas com a conversa aberta de que esse bloco mudou. Só o ID dele passa pelo canal: cada
-    # navegador busca as respostas com a própria sessão. O que foi gravado vale mesmo que o aviso falhe.
+    # O canal de quem está com a lista de perguntas da aula aberta.
+    def self.lesson_stream(lesson_id) = "community_lesson_#{lesson_id}"
+
+    # Avisa as páginas com a conversa aberta, e as com a lista da aula, de que esse bloco mudou. Só o ID
+    # dele passa pelo canal: cada navegador busca o conteúdo com a própria sessão. O que foi gravado vale
+    # mesmo que o aviso falhe.
     def signal_change
-      Turbo::StreamsChannel.broadcast_stream_to(self, content: block_id)
+      [ self, (self.class.lesson_stream(lesson_id) unless general?) ].compact.each do |stream|
+        Turbo::StreamsChannel.broadcast_stream_to(stream, content: block_id)
+      end
     rescue => error
       Rails.logger.error "Community could not signal #{block_id}: #{error.class}: #{error.message}"
     end

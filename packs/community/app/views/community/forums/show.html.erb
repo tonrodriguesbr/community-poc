@@ -1,0 +1,13 @@
+<% content_for :title, "Fórum · #{course.title}" %>
+<% turbo_exempts_page_from_cache %>
+
+<div class="community">
+  <header class="community__header">
+    <%= link_to course.title, course_path(course.id) %>
+    <h1>Fórum do curso</h1>
+    <p class="community__intro">As perguntas de todas as aulas. Só quem faz ou ensina o curso vê e responde.</p>
+  </header>
+
+  <%= render "community/questions/filters", list: %>
+  <%= render "community/questions/list", list:, authors: @authors %>
+</div>

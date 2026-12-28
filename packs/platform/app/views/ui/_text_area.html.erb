@@ -1,15 +1,17 @@
-<%# locals: (name:, label:, value: nil, rows: 6, hint: nil, error: nil, autofocus: error.present?) -%>
+<%# locals: (name:, label:, id: name, value: nil, rows: 6, hint: nil, error: nil, autofocus: error.present?) -%>
 <%# A dica continua à vista com o erro: ela explica como escrever. O limite de tamanho é do servidor,
-    porque o maxlength cortaria sem avisar o que a pessoa colou. -%>
-<% notes = { "#{name}_error" => error, "#{name}_hint" => hint }.compact_blank %>
+    porque o maxlength cortaria sem avisar o que a pessoa colou. Dois campos com o mesmo name na página
+    precisam de id diferentes. -%>
+<% notes = { "#{id}_error" => error, "#{id}_hint" => hint }.compact_blank %>
 <div class="field">
-  <%= label_tag name, label, class: "field__label" %>
+  <%= label_tag id, label, class: "field__label" %>
   <%= text_area_tag name, value,
+        id: id,
         rows: rows,
         autofocus: autofocus,
         class: [ "field__input", "field__input--long", "field__input--error": error ],
         aria: { invalid: (true if error), describedby: notes.keys.join(" ").presence } %>
-  <% notes.each do |id, note| %>
-    <%= tag.p note, id:, class: note == error ? "field__error" : "field__hint" %>
+  <% notes.each do |note_id, note| %>
+    <%= tag.p note, id: note_id, class: note == error ? "field__error" : "field__hint" %>
   <% end %>
 </div>

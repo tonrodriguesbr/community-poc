@@ -9,6 +9,7 @@ class WeeksController < ApplicationController
     @continue = Learning.continue_watching(current_user_id)
     @suggestions = @continue ? [] : Learning.suggested_courses(current_user_id)
     @incident = weekly_incident
+    @conversations = relevant_conversations
     @pending_step = Identity.preferences(current_user_id).pending_step
   end
 
@@ -20,5 +21,13 @@ class WeeksController < ApplicationController
     rescue => error
       logger.error "Practice.weekly_incident failed: #{error.class}: #{error.message}"
       nil
+    end
+
+    # O mesmo para Community.
+    def relevant_conversations
+      Community.relevant_questions(user_id: current_user_id)
+    rescue => error
+      logger.error "Community.relevant_questions failed: #{error.class}: #{error.message}"
+      []
     end
 end

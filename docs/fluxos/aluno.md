@@ -101,7 +101,7 @@ flowchart TD
     class L,M,N,O fim
 ```
 
-No M2, a tela tem dois blocos, continuar e incidente, e uma linha com o aviso do primeiro acesso para quem não terminou. As conversas entram no M3.
+A tela tem dois blocos, continuar e incidente, e uma linha com o aviso do primeiro acesso para quem não terminou. As conversas vêm depois: em tela estreita, ao rolar.
 
 As conversas são escolhidas nesta ordem, até completar três:
 
@@ -111,6 +111,13 @@ As conversas são escolhidas nesta ordem, até completar três:
 4. é de um assunto que ela quer aprender;
 5. ninguém respondeu ainda;
 6. as mais recentes do espaço geral.
+
+Dentro de cada motivo, vem primeiro a da atividade mais recente. Uma conversa aparece uma vez só, com o primeiro motivo que serve.
+
+- **De onde vêm:** do espaço geral e dos cursos a que a pessoa tem acesso. Os motivos por assunto valem só para o espaço geral.
+- **"Alguém respondeu":** a última resposta é de outra pessoa. Sai quando ela aceita uma resposta, responde de volta ou passam 14 dias.
+- **O que fica de fora:** nos outros motivos, as conversas que a pessoa começou e as que já respondeu. Em "pode ajudar", também as resolvidas.
+- **Nenhuma conversa, ou a comunidade fora do ar:** o bloco não aparece.
 
 Para quem disse ter menos de 1 hora por semana, o incidente é a ação principal: vem em primeiro lugar, mesmo com um curso em andamento, até a pessoa concluí-lo. Os cursos sugeridos começam pelos assuntos que a pessoa quer aprender e, dentro de cada grupo, seguem a ordem do catálogo; um curso sem assunto vem depois. Sem essas respostas, vale a ordem padrão.
 
@@ -222,6 +229,21 @@ flowchart TD
     class J erro
 ```
 
+- **Quem participa:** quem tem acesso ao curso. Uma pergunta de aula não aparece para mais ninguém, nem no espaço geral.
+- **Onde fica:** abaixo do vídeo. A pergunta abre no mesmo lugar da lista, e o vídeo continua.
+- **Tudo o mais é como no [espaço geral](#9-conversar-no-espaço-geral-m3):** texto, ordem, tempo real, resposta aceita, editar e apagar.
+- **Marcar o minuto:** um botão pega o segundo em que o vídeo está, com "Tirar" para desfazer. O vídeo continua, e o minuto marcado não muda. Depois do fim, vale 2 segundos antes dele. Sem vídeo, o botão não aparece.
+- **Clicar em `12:34`:** o vídeo toca daquele ponto e fica à vista. Vale como avançar à mão: a posição passa a ser salva dali.
+- **Voltar para onde estava:** abaixo do vídeo aparece "Você estava em 40:00", com "Voltar para lá", enquanto a página está aberta. Quem sai sem voltar retoma do trecho que viu. Um salto de menos de 30 segundos não mostra o atalho.
+- **Vídeo que termina logo depois de um salto:** com menos de 1 minuto assistido, não conclui a aula nem volta a posição ao início. A conta continua se a pessoa sair e voltar à aula no mesmo navegador.
+- **O navegador não deixou tocar:** depois de 3 segundos, a página pede um toque no vídeo, que abre no mesmo minuto.
+- **Selo Instrutor:** aparece ao lado do nome de quem ensina naquele curso, na pergunta e na resposta. Quem deixa de ensinar perde o selo, e o texto fica.
+- **Editar a pergunta:** muda só o texto. A aula e o minuto ficam, porque as respostas falam daquele trecho.
+- **Texto apagado durante a edição:** o aviso aparece acima do campo, e o que a pessoa escreveu continua à vista. No espaço geral, também.
+- **Publicar o mesmo texto de novo:** na mesma aula e no mesmo minuto, abre a pergunta que já existe.
+- **Sessão encerrada com a aula aberta:** o vídeo, a discussão e o texto ficam, com o aviso e o link para entrar em outra aba. Vale também ao concluir a aula.
+- **Discussão fora do ar:** só o espaço dela mostra o aviso.
+
 ## 6. Ajudar outras pessoas (M3)
 
 ```mermaid
@@ -254,8 +276,12 @@ flowchart TD
 
 "Sem resposta" é a pergunta que ainda não recebeu nenhuma resposta, no filtro e nas contagens. Com a primeira resposta ela sai dali, mesmo que nenhuma tenha sido aceita.
 
+- **Pergunta aberta pelo fórum:** tem o mesmo endereço de qualquer conversa e tudo o que o espaço geral oferece, com um link para a aula e a lista do fórum ao lado. O minuto é um link que abre a aula naquele trecho.
+- **Fórum vazio ou tudo respondido:** o primeiro explica que as perguntas nascem nas aulas; o segundo aparece com o filtro "Sem resposta".
+- **Aula que não existe mais:** a pergunta continua no fórum, com "Aula removida" no lugar do link.
 - **Conversas na página do curso:** são duas. Primeiro as perguntas sem resposta e depois as outras, sempre da mais recente para a mais antiga. Se o fórum estiver vazio, aparece só o link para abri-lo.
 - **Aviso no catálogo:** "2 pessoas esperando ajuda no fórum" conta pessoas, não perguntas: quem tem duas perguntas sem resposta conta uma vez, e a própria pessoa não entra. Se não houver ninguém, o aviso não aparece.
+- **Comunidade fora do ar:** a página do curso e o catálogo aparecem sem os dois, e sem mensagem de erro.
 - **Quem vê os dois:** só quem tem acesso ao curso. Para os outros, e para visitantes, o curso aparece sem nada do fórum.
 
 Quem abre o endereço do fórum sem ter acesso volta para a página do curso. A verificação é feita no servidor.

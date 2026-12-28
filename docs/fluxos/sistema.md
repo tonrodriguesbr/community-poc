@@ -42,23 +42,25 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 
 | Módulo | Chamada | Para quê |
 |---|---|---|
-| `Identity` | `Identity::Authentication` | Exigir login nos controllers dos outros módulos. Todas as ações exigem login; `allow_unauthenticated_access only:` abre exceções. Dá ao controller `authenticated?`, `current_user_id` e `current_profile` (um `Identity::Profile`). `without_session_renewal only:` marca as ações que a página pede sozinha, que não contam como uso da sessão |
+| `Identity` | `Identity::Authentication` | Exigir login nos controllers dos outros módulos. Todas as ações exigem login; `allow_unauthenticated_access only:` abre exceções. Dá ao controller `authenticated?`, `current_user_id` e `current_profile` (um `Identity::Profile`). `without_session_renewal only:` marca as ações que a página pede sozinha, que não contam como uso da sessão. No navegador, o controller `identity--session` mantém a página, com um aviso, quando a sessão acaba; `refuse_token` completa o contrato no servidor |
 | `Identity` | `user_id_for_session(session_id)` | De quem é a sessão, ou nulo se ela acabou. Não a renova. Usada só pela conexão do tempo real, na aplicação |
 | `Identity` | `profiles(ids)` | Nome, o que faz e em que trabalha agora, em lote. Nunca traz o e-mail nem o tempo por semana. Cada `Identity::Profile` também dá as iniciais. Não garante a ordem e não traz contas que não existem |
 | `Identity` | `profile_by_email(email)` | O perfil da conta com esse e-mail, ou nulo. Usada só pelo seed, para achar os instrutores e os membros fictícios |
 | `Identity` | `topics` | Lista fixa de assuntos, para interesses, cursos e conversas. Cada `Identity::Topic` tem a `key`, que as tabelas guardam, e o `name`, que as telas mostram |
-| `Identity` | `preferences(user_id)` | Um `Identity::Preferences` com os assuntos que a pessoa quer aprender e o tempo por semana, com `short_on_time?` para menos de 1 hora, e a etapa do primeiro acesso para lembrar (`pending_step`), nula se não falta nenhuma ou se o aviso foi encerrado. Sem conta com esse ID, vem tudo vazio. Os assuntos em que pode ajudar entram no M3, com quem os usa. Usada só para montar a tela da própria pessoa |
+| `Identity` | `preferences(user_id)` | Um `Identity::Preferences` com os assuntos que a pessoa quer aprender, os em que pode ajudar e o tempo por semana, com `short_on_time?` para menos de 1 hora, e a etapa do primeiro acesso para lembrar (`pending_step`), nula se não falta nenhuma ou se o aviso foi encerrado. Sem conta com esse ID, vem tudo vazio. Usada só para montar a tela da própria pessoa |
 | `Identity` | `admin?(user_id)` | Liberar a criação de cursos e o acesso a todos eles |
 | `Identity` | `search_profiles(term)` | Admin busca quem será instrutor |
 | `Learning` | `courses(ids)` | Título de cada curso e se está publicado, em lote, para o link nos incidentes. Não garante a ordem e não traz cursos que não existem |
-| `Learning` | `lessons(ids)` | Título e curso de cada aula, em lote. Nasce no M3, com quem a usa |
+| `Learning` | `lessons(ids)` | Título e curso de cada aula, e se ela tem vídeo, em lote. Não garante a ordem e não traz aulas que não existem |
 | `Learning` | `course_by_title(title)` | O curso com esse título, ou nulo. Usada só pelo seed, porque o ID de um curso muda de um banco para outro |
 | `Learning` | `course_accessible?(user_id:, course_id:)` | Regra única de acesso a aulas, decisões no vídeo, discussões e fórum: matriculados, instrutores do curso e admin. Não vale para o espaço geral, que só exige login |
 | `Learning` | `instructor_ids(course_id)` | Selo Instrutor nas respostas |
-| `Learning` | `enrolled_course_ids(user_id)`, `taught_course_ids(user_id)` | De quais cursos vêm as conversas de Sua semana |
+| `Learning` | `lesson_by_title(title)` | A aula com esse título, ou nada. Só para o seed |
+| `Learning` | `minute(seconds)` | O segundo do vídeo como texto: `12:34` ou `1:02:30` |
+| `Learning` | `course_ids_of(user_id)` | Todos os cursos a que a pessoa tem acesso, pela mesma regra de `course_accessible?` |
 | `Learning` | `continue_watching(user_id)` | Sua semana: a aula onde a pessoa parou e o segundo salvo, no curso em andamento com a atividade mais recente. Nulo se não houver |
 | `Learning` | `suggested_courses(user_id)` | Sua semana: até 2 cursos publicados, primeiro os dos assuntos que a pessoa quer aprender e, em cada grupo, na ordem do catálogo. Sem os que ela já fez, faz ou ensina |
-| `Community` | `relevant_questions(user_id:, limit: 3)` | Sua semana: conversas dos cursos da pessoa e do espaço geral; cada item traz o motivo |
+| `Community` | `relevant_questions(user_id:, limit: 3)` | Sua semana: conversas dos cursos da pessoa e do espaço geral. Cada `Community::RelevantQuestion` traz o ID, o começo do texto, o curso ou assunto e o motivo (`:answered_you`, `:current_lesson`, `:can_help`, `:wants_to_learn`, `:unanswered` ou `:recent`); a frase é da tela |
 | `Practice` | `weekly_incident(user_id)` | Sua semana: incidente a mostrar, se é o desta semana em que ponto a pessoa está e se ele vem antes dos cursos (`comes_first`), para quem tem menos de 1 hora e não o concluiu. Nunca a causa real nem a explicação. Nulo se não houver |
 
 **Eventos:** nenhum por enquanto, porque nenhum módulo precisa reagir a outro que não o conhece. Se um fluxo passar a precisar, siga a regra 4 do [ROADMAP](../../ROADMAP.md#regras) e liste o evento aqui.
@@ -256,7 +258,7 @@ Toda tabela tem `created_at` e `updated_at`, preenchidos pelo Rails. O diagrama 
 
 `community_questions.course_id` repete um dado de `Learning` para dizer a qual fórum a pergunta pertence sem consultar cada aula. É seguro porque uma aula nunca muda de curso, só de módulo dentro dele.
 
-Uma linha de `community_questions` é uma pergunta de aula ou uma conversa do espaço geral. Uma restrição `CHECK` no banco garante que seja só uma das duas: ou tem `lesson_id` e `course_id`, sem `topic`; ou tem só `topic`, sem aula, curso nem minuto. A mesma tabela serve às duas porque respostas, resposta aceita e tempo real são iguais. Na primeira parte do M3 só existe o espaço geral: `topic` é obrigatório, e as colunas da aula e o `CHECK` nascem na segunda, com quem os usa.
+Uma linha de `community_questions` é uma pergunta de aula ou uma conversa do espaço geral. Uma restrição `CHECK` no banco garante que seja só uma das duas: ou tem `lesson_id` e `course_id`, sem `topic`; ou tem só `topic`, sem aula, curso nem minuto. A mesma tabela serve às duas porque respostas, resposta aceita e tempo real são iguais. Toda leitura ou mudança de uma pergunta de aula passa antes por `Learning.course_accessible?`, também para quem a escreveu.
 
 `topic` guarda a `key` de um assunto da lista de `Identity.topics`, conferido no model de cada módulo. A lista fica no código; vira tabela só se alguém precisar editá-la pela tela. O assunto do curso vem do seed até o M4 e depois é escolhido no formulário do curso.
 
@@ -272,6 +274,7 @@ Ser instrutor é um vínculo em `learning_course_instructors`, não um papel em 
 | `learning_enrollments` | `user_id`, `course_id` |
 | `learning_lesson_progresses` | `user_id`, `lesson_id` |
 | `community_questions` | `user_id`, `topic`, `md5(body)` |
+| `community_questions` | `user_id`, `lesson_id`, `video_second`, `md5(body)`, só onde há aula; duas sem minuto contam como iguais |
 | `community_answers` | `question_id`, `user_id`, `md5(body)` |
 | `learning_decision_points` | `lesson_id`, `video_second`, só onde `archived_at` é nulo |
 | `learning_decision_answers` | `decision_point_id`, `user_id` |
@@ -280,7 +283,7 @@ Ser instrutor é um vínculo em `learning_course_instructors`, não um papel em 
 | `practice_investigations` | `incident_id`, `user_id` |
 | `practice_clue_openings` | `investigation_id`, `clue_id` |
 
-Os dois índices com "só onde" são parciais: valem apenas para as linhas que atendem à condição. Assim, uma decisão arquivada não ocupa o minuto, e um incidente nunca tem duas causas reais. Ter pelo menos uma causa real é conferido no model.
+Os índices com "só onde" são parciais: valem apenas para as linhas que atendem à condição. Assim, uma decisão arquivada não ocupa o minuto, e um incidente nunca tem duas causas reais. Ter pelo menos uma causa real é conferido no model.
 
 ## 4. Salvar o progresso do vídeo (M1)
 
@@ -317,7 +320,7 @@ sequenceDiagram
 Se o envio falhar, o vídeo continua e a próxima tentativa corrige. Concluir de novo não muda a data original.
 
 - **Aba esquecida:** a recusa impede que uma página aberta há dias apague o avanço feito em outro aparelho.
-- **Sessão encerrada com a aula aberta:** o vídeo continua e a página avisa que nada está sendo salvo, com o link para entrar e voltar à aula.
+- **Sessão encerrada com a aula aberta:** o vídeo continua e a página avisa que nada está sendo salvo, com o link para entrar em outra aba. Nem o fim do vídeo nem "Concluir aula" saem da página: a aula fica por concluir, e o botão funciona depois de entrar.
 - **Fim do vídeo:** conclui a aula e volta a posição para o início, onde ela abre da próxima vez. O botão conclui sem mexer na posição.
 - **Duas últimas aulas concluídas ao mesmo tempo:** a conclusão trava a matrícula, para uma enxergar a outra e o curso ficar concluído.
 - **Abrir não grava nada:** só há envio depois que o vídeo toca. As páginas com progresso saem com `Cache-Control: no-store` e fora do cache do Turbo, para voltar pelo navegador não reabrir a aula no segundo antigo.
@@ -355,7 +358,9 @@ sequenceDiagram
     end
 ```
 
-O Turbo Frame vem de `app/views/slots/_lesson_discussion.html.erb`, na aplicação principal. A página da aula só abre o espaço e não conhece a rota de `Community`. O fórum chega às outras telas de `Learning` do mesmo jeito:
+O Turbo Frame vem de `app/views/slots/_lesson_discussion.html.erb`, na aplicação principal. A página da aula só abre o espaço e não conhece a rota de `Community`. Dentro dele, a lista, a pergunta aberta e os formulários trocam só o bloco, e o vídeo não para. O ID do bloco diz ao servidor que o pedido veio da aula. O fórum chega às outras telas de `Learning` do mesmo jeito:
+
+Os blocos do fórum só aparecem quando chegam com algo dentro. Eles se pedem sozinhos: não renovam a sessão nem mudam para onde o login leva a pessoa. Sem acesso ao curso, respondem 403 sem conteúdo.
 
 | Arquivo em `slots/` | Onde aparece | O que mostra |
 |---|---|---|
@@ -375,12 +380,15 @@ No espaço geral, a página é de `Community`, sem Turbo Frame nem chamada a `co
 - **Aviso:** sai depois do commit de qualquer mudança: resposta nova, texto editado, resposta aceita ou algo apagado. Leva só o ID do bloco a atualizar. Se o envio falhar, a resposta continua gravada, e o erro vai para o log.
 - **Busca:** a página pede o bloco quando recebe o aviso, quando a conexão abre, cai ou é recusada e quando a aba volta a ficar visível, porque o canal não guarda o que saiu enquanto ela estava fora. O formulário fica fora do bloco, para o texto e o foco não mudarem.
 - **Ordem das travas:** quem aceita ou apaga uma resposta trava antes a conversa, como quem a apaga. Em ordens diferentes, duas ações ao mesmo tempo ficariam uma à espera da outra. Quem chega depois de a conversa ser apagada recebe 404.
+- **Na aula:** a lista de perguntas assina o canal da aula, e a pergunta aberta, o dela. Toda mudança em uma pergunta avisa os dois.
+- **Erro na busca:** o que estava à vista fica. Na abertura da aula, ou em um clique, o espaço da discussão mostra "A discussão não está disponível agora."
+- **Acesso perdido com a discussão aberta:** a busca responde 403 com o aviso, no lugar das perguntas e das respostas.
 - **Conversa apagada:** a busca responde 404 com o aviso, que entra no lugar do bloco.
 - **Sessão:** nem a busca nem a conexão renovam os 7 dias. Sem sessão, a página mantém as respostas e o texto e mostra um aviso.
 - **Cookies trocados com a página aberta:** com sessão válida, um envio recusado pelo código do formulário volta com um código novo, e a página envia de novo, sem perder o texto.
 - **Um só processo:** o adaptador é o `async`, em memória.
 
-Ao clicar em `12:34`, a discussão dispara o evento `video:seek` no navegador e o player de `Learning` escuta. No fórum do curso não há player, então a etiqueta é um link para a aula naquele minuto. `Community` pode apontar para uma rota de `Learning`, porque já depende dele.
+Ao clicar em `12:34`, a discussão dispara o evento `video:seek` no navegador e o player de `Learning` escuta. O caminho contrário é `video:time`: o player o responde na hora, com `detail.seconds` e `detail.label`, e avisa por `video:availability` quando a resposta pode ter mudado. Sem vídeo, ninguém responde, e a página não oferece a marcação. No fórum do curso não há player, então a etiqueta é um link para a aula naquele minuto, com `?segundo=754`. `Community` pode apontar para uma rota de `Learning`, porque já depende dele.
 
 ## 6. Incidente da semana (M2)
 

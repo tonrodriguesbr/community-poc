@@ -2,6 +2,7 @@ module Learning
   # Recebe do player em que segundo a pessoa está.
   class PositionsController < ApplicationController
     prepend_before_action :keep_session_cookie
+    rescue_from ActionController::InvalidAuthenticityToken, with: :refuse_token
 
     def update
       lesson = Lesson.find(params[:lesson_id])

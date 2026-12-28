@@ -1,0 +1,20 @@
+<%# locals: (title:, intro: nil, invalid: false) -%>
+<%# A tela de editar ou de apagar um texto: uma página ou, na aula, o bloco da discussão, com o vídeo acima.
+    O elemento vazio recebe o aviso de que a conversa não existe mais, ou de que a pessoa perdeu o acesso,
+    sem tirar o texto da tela. -%>
+<% content_for :title, title %>
+<% turbo_exempts_page_from_cache %>
+<%# Sem isto, o Turbo voltaria ao topo depois de levar o foco ao campo com erro. %>
+<% content_for :head, turbo_refresh_scroll_tag(:preserve) if invalid %>
+<% content = capture do %>
+  <div class="writing">
+    <header class="writing__intro">
+      <%= content_tag in_lesson? ? :h3 : :h1, title, class: ("conversation__title" if in_lesson?), tabindex: -1,
+            data: ({ community__discussion_target: "arrival" } if in_lesson?) %>
+      <% if intro %><p><%= intro %></p><% end %>
+    </header>
+    <div id="<%= conversation_block_id %>" class="writing__refusal"></div>
+    <%= yield %>
+  </div>
+<% end %>
+<%= in_lesson? ? turbo_frame_tag(Community::ApplicationController::LESSON_FRAME) { content } : content %>

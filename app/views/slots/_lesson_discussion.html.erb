@@ -1,0 +1,17 @@
+<%# locals: (lesson_id:, course_id:) -%>
+<%# A discussão da aula, que Community preenche. Se ela falhar, só este espaço mostra o aviso. Quem faz o
+    primeiro pedido é o JavaScript: com um src aqui, a resposta poderia chegar antes de alguém tratar o erro. -%>
+<%= tag.section class: "discussion", aria: { labelledby: "discussion_title" }, data: {
+      controller: "community--discussion", community__discussion_url_value: lesson_discussion_path(lesson_id),
+      action: "turbo:before-fetch-response->community--discussion#answer
+               turbo:fetch-request-error->community--discussion#fail
+               turbo:frame-missing->community--discussion#miss
+               turbo:frame-load->community--discussion#arrive".squish } do %>
+  <h2 id="discussion_title" class="discussion__title" tabindex="-1">Discussão da aula</h2>
+  <p class="notice" role="status" hidden data-community--discussion-target="unavailable">A discussão não está disponível agora.</p>
+  <p class="notice" role="status" hidden data-community--discussion-target="removed">Esta pergunta foi apagada.</p>
+  <%= turbo_frame_tag "lesson_discussion", data: { community__discussion_target: "frame" } do %>
+    <noscript><p><%= link_to "Ver as perguntas no fórum do curso", course_forum_path(course_id) %></p></noscript>
+    <p>Carregando a discussão…</p>
+  <% end %>
+<% end %>

@@ -49,11 +49,11 @@ module Learning
     # Em que segundo o vídeo abre. Sem registro, do início.
     def self.position_of(user_id:, lesson:) = where(user_id:, lesson:).pick(:position_seconds) || 0
 
+    # Um segundo do vídeo que chegou de fora como texto, ou nil se não é uma posição.
     def self.parse_position(value)
       seconds = value.to_s[/\A\d{1,9}\z/]&.to_i
       seconds if POSITIONS.cover?(seconds)
     end
-    private_class_method :parse_position
 
     def completed? = completed_at.present?
 

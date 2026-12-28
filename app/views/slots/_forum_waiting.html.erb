@@ -1,0 +1,5 @@
+<%# locals: (course_id:) -%>
+<%# Quantas pessoas esperam ajuda no fórum, em um curso do catálogo. Community preenche. -%>
+<%= turbo_frame_tag "forum_waiting_#{course_id}", target: "_top", hidden: true, data: {
+      controller: "community--slot", community__slot_url_value: waiting_course_forum_path(course_id),
+      action: "turbo:frame-load->community--slot#show turbo:frame-missing->community--slot#miss" } %>

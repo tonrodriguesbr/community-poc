@@ -81,7 +81,8 @@ community-poc/
     │   │   ├── models/identity/     # user, session, interest, onboarding
     │   │   ├── controllers/identity/
     │   │   ├── views/identity/
-    │   │   └── javascript/          # cartão do primeiro acesso
+    │   │   └── javascript/          # cartão do primeiro acesso, aviso de
+    │   │                            # sessão encerrada
     │   ├── config/
     │   │   ├── routes/identity.rb
     │   │   └── locales/             # nomes dos campos em português
@@ -107,9 +108,11 @@ community-poc/
     │   └── test/
     ├── community/                   # mesma forma: question, answer, written
     │                                # (o que as duas têm em comum), markdown,
-    │                                # question_list (filtros e páginas).
-    │                                # Em javascript/, a conversa aberta e o
-    │                                # aviso de sessão encerrada
+    │                                # question_list (filtros e páginas),
+    │                                # weekly_picks (as de Sua semana),
+    │                                # no_access. Em javascript/, a conversa
+    │                                # aberta, a discussão da aula, o minuto da
+    │                                # pergunta e os blocos do fórum
     └── practice/                    # mesma forma: incident, clue, cause,
                                      # investigation, clue_opening
 ```
@@ -240,15 +243,15 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 
 **Na aula e no curso**
 
-- [ ] Módulo `Community`, com a discussão carregada na aula por Turbo Frame
-- [ ] Perguntas e respostas
-- [ ] Pergunta ancorada no minuto do vídeo: clicar em `12:34` leva o player até lá
-- [ ] Respostas aparecem em tempo real para quem está na página
-- [ ] Quem perguntou marca a resposta aceita
-- [ ] Fórum do curso, que reúne as perguntas das suas aulas, com filtro "sem resposta"
-- [ ] Só matriculados e instrutores do curso acessam a discussão e o fórum; o admin também, quando o papel existir (M4)
-- [ ] A página do curso mostra duas conversas do fórum, com o link para abri-lo
-- [ ] O catálogo mostra, em cada curso da pessoa, quantas pessoas esperam ajuda no fórum
+- [x] Módulo `Community`, com a discussão carregada na aula por Turbo Frame
+- [x] Perguntas e respostas
+- [x] Pergunta ancorada no minuto do vídeo: clicar em `12:34` leva o player até lá
+- [x] Respostas aparecem em tempo real para quem está na página
+- [x] Quem perguntou marca a resposta aceita
+- [x] Fórum do curso, que reúne as perguntas das suas aulas, com filtro "sem resposta"
+- [x] Só matriculados e instrutores do curso acessam a discussão e o fórum; o admin também, quando o papel existir (M4)
+- [x] A página do curso mostra duas conversas do fórum, com o link para abri-lo
+- [x] O catálogo mostra, em cada curso da pessoa, quantas pessoas esperam ajuda no fórum
 
 **Espaço geral**
 
@@ -262,7 +265,7 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 
 **Sua semana**
 
-- [ ] Até três conversas dos cursos da pessoa e do espaço geral, com o motivo de cada uma ("é da aula que você está fazendo", "você disse que pode ajudar com isso")
+- [x] Até três conversas dos cursos da pessoa e do espaço geral, com o motivo de cada uma ("é da aula que você está fazendo", "você disse que pode ajudar com isso")
 
 **Pronto quando:** duas pessoas em navegadores diferentes conversam sobre um trecho da aula sem recarregar a página. Uma conta nova, sem curso nenhum, começa uma conversa no espaço geral e recebe resposta. Se a discussão falhar, a aula continua funcionando.
 
@@ -425,6 +428,19 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | Apagar uma conversa apaga do banco também as respostas, de qualquer pessoa: fora de contexto elas não servem, e quem apagou não quer que vejam mais. Quem apaga confirma antes, em uma página que diz quantas são |
 | 2026-12-28 | Editar deixa a marca "Editada", sem guardar as versões anteriores, que manteriam o texto que a pessoa quis tirar |
 | 2026-12-28 | Em tela estreita, o menu abre por um botão, com o `popover` do navegador, que funciona sem JavaScript |
+| 2026-12-28 | Na aula, a discussão fica abaixo do vídeo, e a lista de aulas continua ao lado: sobra mais largura para ler e escrever |
+| 2026-12-28 | Todas as listas de conversas usam a mesma ordem, a da atividade mais recente, também na aula e no fórum do curso. Completa a decisão sobre a ordem do espaço geral |
+| 2026-12-28 | A pergunta de aula e a conversa do espaço geral têm o mesmo endereço, `/comunidade/:id`. O acesso é conferido em um só lugar |
+| 2026-12-28 | Sem sessão, o fim do vídeo e "Concluir aula" não levam mais à tela de entrar: a página fica, com um aviso e o link para entrar em outra aba. Sair dela apagaria uma pergunta sendo escrita |
+| 2026-12-28 | O aviso de sessão encerrada passa de `Community` para `Identity`, como parte do contrato de autenticação, porque a aula também o usa |
+| 2026-12-28 | O selo Instrutor aparece também nas perguntas, e não só nas respostas: quem ensina também pergunta. É calculado a cada exibição, e não gravado |
+| 2026-12-28 | Editar uma pergunta de aula muda só o texto, e não o minuto: as respostas falam daquele trecho |
+| 2026-12-28 | Clicar em `12:34` conta como avançar à mão: a posição é salva dali, com um atalho para voltar enquanto a página está aberta. Quem sai sem usar o atalho perde o ponto anterior |
+| 2026-12-28 | Com menos de 1 minuto assistido depois de um salto, o fim do vídeo não conclui a aula: um clique em uma pergunta dos últimos segundos concluiria o curso de quem só foi ver o trecho |
+| 2026-12-28 | O seed matricula contas fictícias nos dois cursos e cria 8 perguntas nas aulas. O minuto só aparece onde os capítulos publicados pelo autor do vídeo mostram o assunto naquele trecho |
+| 2026-12-28 | "Responderam à sua pergunta" fica em Sua semana até a pessoa aceitar, responder de volta ou passarem 14 dias. Sem um fim, a mesma conversa ocuparia o primeiro lugar para sempre |
+| 2026-12-28 | Em tela estreita, as conversas de Sua semana ficam abaixo do que já existia, ao rolar: em 375x667 não sobra espaço |
+| 2026-12-28 | O minuto assistido depois de um salto fica guardado no navegador, para quem espia o fim do vídeo não concluir a aula na visita seguinte. Em outro aparelho a conta não existe: guardá-la no servidor pediria uma coluna nova |
 
 ## Em aberto
 

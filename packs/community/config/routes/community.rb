@@ -6,4 +6,15 @@ scope module: :community, format: false, constraints: { id: /\d+/ } do
     end
     resource :acceptance, path: "resposta-aceita", only: %i[ update destroy ]
   end
+
+  resources :courses, path: "cursos", only: [] do
+    resource :forum, path: "forum", only: :show do
+      get :highlights, path: "destaques"
+      get :waiting, path: "espera"
+    end
+  end
+
+  resources :lessons, path: "aulas", only: [] do
+    resource :discussion, path: "discussao", only: %i[ show create ]
+  end
 end

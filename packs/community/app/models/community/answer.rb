@@ -7,6 +7,7 @@ module Community
     # Grava a resposta ou, se a pessoa já publicou este texto nesta conversa, devolve a que existe. O
     # índice único resolve dois envios ao mesmo tempo. Com erro, devolve a resposta sem gravar.
     def self.publish(question:, user_id:, body:)
+      question.require_access(user_id)
       create_or_find_by(question:, user_id:, body:)
     rescue ActiveRecord::InvalidForeignKey
       # A conversa foi apagada neste instante.
@@ -21,6 +22,9 @@ module Community
         super
       end
     end
+
+    # Sem a conversa, quem procura a resposta também não a encontra mais.
+    def require_access(user_id) = question&.require_access(user_id)
 
     def dom_id = "answer_#{id}"
 

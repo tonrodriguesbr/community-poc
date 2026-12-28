@@ -1,8 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
 import { cable } from "@hotwired/turbo-rails"
 
-// Atualiza a conversa aberta quando algo muda nela. O canal só avisa: quem traz as respostas é um pedido
-// comum, com a sessão deste navegador. Só o bloco delas é trocado, e o formulário fica fora dele.
+// Atualiza a conversa aberta, ou a lista de perguntas da aula, quando algo muda nela. O canal só avisa: quem
+// traz o conteúdo é um pedido comum, com a sessão deste navegador. Só o bloco dele é trocado, e o
+// formulário fica fora.
 export default class extends Controller {
   static targets = [ "frame", "form" ]
   static values = { stream: String, url: String, focus: String }
@@ -36,12 +37,19 @@ export default class extends Controller {
     this.frameTarget.reload()
   }
 
+  // O servidor respondeu com um erro. Sem isto, o Turbo trocaria o que está à vista por "Content missing".
+  keep(event) {
+    event.preventDefault()
+  }
+
   // Depois de editar uma resposta, mostra onde ela está. O Turbo sobe a página ao abrir, e o foco vem depois.
   focusOnLoad() {
     if (!this.hasFocusValue) return
 
-    const id = this.focusValue
-    document.addEventListener("turbo:load", () => document.getElementById(id)?.focus(), { once: true })
+    const focus = () => document.getElementById(this.focusValue)?.focus()
+    // Na aula, a conversa abre dentro de um bloco, e a página não carrega de novo.
+    if (this.element.closest("turbo-frame")) focus()
+    else document.addEventListener("turbo:load", focus, { once: true })
   }
 
   // A aba voltou a ficar à vista.

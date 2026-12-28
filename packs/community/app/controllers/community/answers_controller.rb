@@ -4,7 +4,7 @@ module Community
     without_session_renewal only: :index
     prepend_before_action :keep_session_cookie, only: :index, if: :turbo_frame_request?
 
-    rescue_from(ActiveRecord::RecordNotFound) { |error| action_name.in?(%w[ index create ]) ? show_removed(error) : raise(error) }
+    rescue_from(ActiveRecord::RecordNotFound) { |error| action_name == "index" || request.format.turbo_stream? ? show_removed(error) : raise(error) }
 
     before_action :set_question
     before_action :set_own_answer, only: %i[ edit update delete destroy ]
@@ -13,7 +13,7 @@ module Community
     def index
       return redirect_to question_path(@question, list_params) unless turbo_frame_request?
 
-      @authors = authors_of(@question, *@question.answers)
+      set_authors(@question, *@question.answers)
     end
 
     def create
@@ -45,7 +45,7 @@ module Community
 
     # A confirmação. Só destroy apaga.
     def delete
-      @authors = authors_of(@answer)
+      set_authors(@answer)
     end
 
     def destroy
@@ -57,12 +57,6 @@ module Community
       def set_own_answer
         @answer = @question.answers.find(params[:id])
         @answer.require_author(current_user_id)
-      end
-
-      # O pedido automático pode correr junto com outra página. Se a resposta dele chegasse por último,
-      # o cookie dela apagaria o endereço guardado para depois do login.
-      def keep_session_cookie
-        request.session_options[:skip] = true
       end
   end
 end

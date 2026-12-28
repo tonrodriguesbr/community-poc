@@ -1,0 +1,12 @@
+<%# locals: (url:, back:) -%>
+<%# Os campos vêm no bloco. Na aula, quem cuida da sessão é a página dela, e o botão dourado é o de concluir. -%>
+<% session = { controller: "identity--session", identity__session_login_path_value: login_path,
+               action: "turbo:before-fetch-response->identity--session#check" } unless in_lesson? %>
+<%= form_with url:, method: :patch, class: "writing__form", html: { novalidate: true }, data: session || {} do %>
+  <%= yield %>
+  <%= render "community/questions/session_notice" unless in_lesson? %>
+  <div class="writing__actions">
+    <%= render "ui/button", label: "Salvar", variant: in_lesson? ? :secondary : :primary %>
+    <%= render "ui/link_button", label: "Voltar", href: back, variant: in_lesson? ? :text : :secondary %>
+  </div>
+<% end %>

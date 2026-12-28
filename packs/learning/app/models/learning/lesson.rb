@@ -17,6 +17,8 @@ module Learning
       joins(:section).merge(Section.order(:position, :id)).order(:position, :id)
     }
 
+    def summary = LessonSummary.new(id:, title:, course_id: section.course_id, video: video?)
+
     def video_url = "https://www.youtube.com/watch?v=#{external_video_id}"
   end
 end

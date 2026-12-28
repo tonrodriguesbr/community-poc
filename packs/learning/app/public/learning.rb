@@ -4,11 +4,13 @@ module Learning
   def self.table_name_prefix = "learning_"
 
   # Regra única de acesso às aulas de um curso: matriculados e instrutores dele.
-  def self.course_accessible?(user_id:, course_id:)
-    return false if user_id.nil?
+  def self.course_accessible?(user_id:, course_id:) = Course.accessible_to(user_id).exists?(id: course_id)
 
-    Enrollment.exists?(user_id:, course_id:) || CourseInstructor.exists?(user_id:, course_id:)
-  end
+  # Todos os cursos a que a pessoa tem acesso, pela mesma regra, sem ordem garantida.
+  def self.course_ids_of(user_id) = Course.accessible_to(user_id).ids
+
+  # Quem ensina o curso, com ou sem matrícula. Vazio se o curso não existe.
+  def self.instructor_ids(course_id) = CourseInstructor.where(course_id:).pluck(:user_id)
 
   # Onde a pessoa parou, no curso em andamento com a atividade mais recente, ou nil. Um curso
   # arquivado conta; um que ficou sem aulas, não.
@@ -31,6 +33,19 @@ module Learning
   # Os cursos que existem, sem ordem garantida, também os que não estão publicados.
   def self.courses(ids) = Course.where(id: ids).map(&:summary)
 
+  # As aulas que existem, com o curso de cada uma, sem ordem garantida.
+  def self.lessons(ids) = Lesson.where(id: ids).includes(:section).map(&:summary)
+
+  # Um segundo do vídeo, como no player: 12:34, ou 1:02:30 a partir de uma hora.
+  def self.minute(seconds)
+    hours, rest = seconds.divmod(3600)
+    minutes, seconds = rest.divmod(60)
+    hours.zero? ? format("%d:%02d", minutes, seconds) : format("%d:%02d:%02d", hours, minutes, seconds)
+  end
+
   # O curso com esse título, ou nil. Só para o seed: o ID de um curso muda de um banco para outro.
   def self.course_by_title(title) = Course.find_by(title:)&.summary
+
+  # O mesmo para uma aula.
+  def self.lesson_by_title(title) = Lesson.find_by(title:)&.summary
 end

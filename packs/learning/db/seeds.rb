@@ -1,11 +1,13 @@
 # Os cursos de demonstração, com vídeos públicos do YouTube que permitem incorporação. Rodar de
-# novo só cria o que falta e dá assunto a quem não tem: matrículas e progresso ficam como estão.
+# novo só cria o que falta e dá assunto a quem não tem: matrículas e progresso ficam como estão. Só as
+# contas fictícias em members são matriculadas, para as perguntas que elas fazem nas aulas.
 courses = [
   {
     title: "PostgreSQL: índices e planos de execução",
     topic: "postgresql",
     description: "Como o banco escolhe um índice, como ler o que o EXPLAIN responde e o que mudou no planejador do Postgres 18. Vídeos em português e inglês.",
     instructors: %w[ marina.instrutora@example.com otavio.instrutor@example.com ],
+    members: %w[ bruna.membro@example.com caio.membro@example.com dalva.membro@example.com gil.membro@example.com helena.membro@example.com ],
     sections: {
       "Índices e EXPLAIN" => [
         [ "Índices no PostgreSQL: a ferramenta certa para cada consulta", "IQthSUmeyYg", "Plone" ],
@@ -22,6 +24,7 @@ courses = [
     topic: "rails",
     description: "Jobs em segundo plano com Solid Queue, o futuro do Rails com Hotwire e como dividir um monólito em módulos. Vídeos em português e inglês.",
     instructors: %w[ lia.instrutora@example.com ],
+    members: %w[ caio.membro@example.com elias.membro@example.com fernanda.membro@example.com igor.membro@example.com ],
     sections: {
       "Filas e jobs" => [
         [ "Solid Queue por dentro", "sEv2AYJiz1U", "Ruby on Rails" ],
@@ -54,5 +57,7 @@ Learning::Course.transaction do
           .find_or_create_by!(external_video_id:)
       end
     end
+
+    data[:members].each { course.enrollments.find_or_create_by!(user_id: Identity.profile_by_email(it).id) }
   end
 end

@@ -29,6 +29,43 @@ class LearningTest < ActiveSupport::TestCase
     assert Learning.course_accessible?(user_id: ANA, course_id: @course.id)
   end
 
+  test "the courses of a person are the ones they have access to, by the same rule" do
+    doing, finished, taught = %w[ Fazendo Feito Ensina ].map { create_course(title: it) }
+    enroll(ANA, doing)
+    enroll(ANA, finished).update!(completed_at: Time.current)
+    finished.archived!
+    taught.update!(status: "draft")
+    taught.course_instructors.create!(user_id: ANA)
+    enroll(ANA, taught)
+    enroll(BETO, @course)
+
+    assert_equal [ doing, finished, taught ].map(&:id), Learning.course_ids_of(ANA).sort
+    assert_equal [ @course.id ], Learning.course_ids_of(BETO)
+    assert_empty Learning.course_ids_of(nil)
+    Learning::Course.find_each do |course|
+      assert_equal course.id.in?(Learning.course_ids_of(ANA)), Learning.course_accessible?(user_id: ANA, course_id: course.id)
+    end
+  end
+
+  test "tells who teaches a course, and only that one" do
+    create_course(title: "Rails", instructors: [ OTHER_INSTRUCTOR ])
+    enroll(ANA, @course)
+    @course.course_instructors.create!(user_id: BETO)
+
+    assert_equal [ BETO, INSTRUCTOR ], Learning.instructor_ids(@course.id).sort
+    assert_empty Learning.instructor_ids(0)
+  end
+
+  test "brings the lessons asked for, with their course and whether they have a video" do
+    video, text = @course.lessons.to_a
+    text.update!(title: "Leitura", kind: "text", body: "Texto")
+    other = create_course(title: "Rails").first_lesson
+
+    assert_equal [ [ video.id, "Aula", @course.id, true ], [ text.id, "Leitura", @course.id, false ], [ other.id, "Aula", other.course.id, true ] ],
+      Learning.lessons([ other.id, 0, text.id, video.id ]).sort_by(&:id).map { it.to_h.values }
+    assert_empty Learning.lessons([])
+  end
+
   test "brings the courses asked for, without the ones that do not exist" do
     draft = create_course(title: "Rails", status: "draft")
     create_course(title: "Filas")
@@ -58,9 +95,18 @@ class LearningTest < ActiveSupport::TestCase
       lesson_title: "Aula", position_seconds: 754), Learning.continue_watching(ANA)
   end
 
+  test "finds a lesson by its title, with its course" do
+    lesson = @course.first_lesson
+    lesson.update!(title: "Só esta")
+
+    assert_equal Learning::LessonSummary.new(id: lesson.id, title: "Só esta", course_id: @course.id, video: true), Learning.lesson_by_title("Só esta")
+    assert_nil Learning.lesson_by_title("Outra")
+  end
+
   test "shows the minute like the player, with hours only when there are any" do
     assert_equal [ "12:34", "1:02:30", "0:05", "59:59", "1:00:00", nil ],
       [ 754, 3_750, 5, 3_599, 3_600, nil ].map { minute_of(it) }
+    assert_equal [ "0:00", "12:34", "24:00:00" ], [ 0, 754, 86_400 ].map { Learning.minute(it) }
   end
 
   test "has no minute in a lesson not watched yet, nor in a text one" do

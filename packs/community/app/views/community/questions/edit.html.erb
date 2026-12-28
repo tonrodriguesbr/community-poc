@@ -1,19 +1,7 @@
-<% content_for :title, "Editar conversa" %>
-<% turbo_exempts_page_from_cache %>
-<%# Sem isto, o Turbo voltaria ao topo depois de levar o foco ao campo com erro. %>
-<% content_for :head, turbo_refresh_scroll_tag(:preserve) if @question.errors.any? %>
-
-<div class="writing">
-  <h1>Editar conversa</h1>
-
-  <%= form_with url: question_path(@question, list_params), method: :patch, class: "writing__form", html: { novalidate: true }, data: {
-        controller: "community--session", community__session_login_path_value: login_path,
-        action: "turbo:before-fetch-response->community--session#check" } do %>
+<%= render layout: "community/questions/writing", locals: {
+      title: @question.general? ? "Editar conversa" : "Editar pergunta", invalid: @question.errors.any? } do %>
+  <%= render layout: "community/questions/edit_form", locals: {
+        url: question_path(@question, list_params), back: question_path(@question, list_params) } do %>
     <%= render "community/questions/fields", question: @question %>
-    <%= render "community/questions/session_notice" %>
-    <div class="writing__actions">
-      <%= render "ui/button", label: "Salvar" %>
-      <%= render "ui/link_button", label: "Voltar", href: question_path(@question, list_params), variant: :secondary %>
-    </div>
   <% end %>
-</div>
+<% end %>

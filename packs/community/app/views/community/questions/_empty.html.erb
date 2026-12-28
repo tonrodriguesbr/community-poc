@@ -1,0 +1,11 @@
+<%# locals: (list:) -%>
+<% if list.course_id.nil? %>
+  <p>
+    <%= list.filtered? ? "Nenhuma conversa com este filtro." : "Ninguém começou uma conversa ainda." %>
+    <%= link_to "Começar uma conversa", new_question_path %>
+  </p>
+<% elsif list.filtered? %>
+  <p>Tudo respondido</p>
+<% else %>
+  <p>Ninguém perguntou ainda. As perguntas nascem nas aulas. <%= link_to "Ver as aulas do curso", course_path(list.course_id) %></p>
+<% end %>

@@ -1,7 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 
 // Mantém a página, com o que a pessoa está escrevendo, quando a sessão acaba. Sem isto, o Turbo
-// levaria à tela de entrar depois de um envio e apagaria o bloco que se atualiza sozinho.
+// levaria à tela de entrar depois de um envio e apagaria o bloco que se atualiza sozinho. Faz parte do
+// contrato de Identity::Authentication: qualquer módulo pode usar.
 export default class extends Controller {
   static targets = [ "notice" ]
   static values = { loginPath: String }
@@ -24,11 +25,22 @@ export default class extends Controller {
     this.resent = false
     if (newToken || this.isSignedOut(response)) {
       event.preventDefault()
-      this.noticeTarget.hidden = false
-    } else if (!this.noticeTarget.hidden) {
-      this.noticeTarget.hidden = true
-      this.dispatch("resumed")
+      this.show()
+    } else {
+      this.hide()
     }
+  }
+
+  // Também para quem fala com o servidor sem formulário nem bloco, como o player.
+  show() {
+    this.noticeTarget.hidden = false
+  }
+
+  hide() {
+    if (this.noticeTarget.hidden) return
+
+    this.noticeTarget.hidden = true
+    this.dispatch("resumed")
   }
 
   // O Turbo envia o código que está no meta, junto com o do formulário, e basta um deles valer.

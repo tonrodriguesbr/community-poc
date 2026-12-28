@@ -1,0 +1,19 @@
+<%# locals: (question: nil) -%>
+<%# O JavaScript mostra o botão quando o vídeo está pronto. Depois de um erro no texto, o minuto continua. -%>
+<% error = question.errors[:video_second].first if question %>
+<% second = question.video_second if question && !error %>
+<%= tag.div class: "minute", data: {
+      controller: "community--minute", action: "video:availability@document->community--minute#refresh" } do %>
+  <%= hidden_field_tag :video_second, second, id: nil, data: { community__minute_target: "second" } %>
+  <div hidden data-community--minute-target="offer">
+    <%= render "ui/button", label: "Marcar o minuto do vídeo", variant: :text, type: "button", data: { action: "community--minute#mark" } %>
+  </div>
+  <div role="status">
+    <%= tag.div class: "minute__chosen", hidden: second.nil?, data: { community__minute_target: "chosen" } do %>
+      <span>Minuto marcado:</span>
+      <span class="label minute__label" data-community--minute-target="label"><%= Learning.minute(second) if second %></span>
+      <%= render "ui/button", label: "Tirar", variant: :text, type: "button", data: { action: "community--minute#clear" } %>
+    <% end %>
+  </div>
+  <%= tag.p error, class: "field__error" if error %>
+<% end %>

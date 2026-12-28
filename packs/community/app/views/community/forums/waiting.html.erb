@@ -1,0 +1,5 @@
+<%= turbo_frame_tag "forum_waiting_#{params[:course_id]}" do %>
+  <% if @people.positive? %>
+    <p><%= link_to t("community.waiting", count: @people), course_forum_path(list.course_id, sem_resposta: 1) %></p>
+  <% end %>
+<% end %>

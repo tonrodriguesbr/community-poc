@@ -3,3 +3,4 @@ enforce_privacy: true
 dependencies:
   - packs/platform
   - packs/identity
+  - packs/learning
