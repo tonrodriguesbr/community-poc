@@ -35,6 +35,17 @@
   border-color: var(--mist-2);
 }
 
+/* Um link com aparência de botão. */
+.button--link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.button--link.button--primary {
+  color: var(--ink);
+}
+
 .field {
   display: grid;
   gap: 8px;

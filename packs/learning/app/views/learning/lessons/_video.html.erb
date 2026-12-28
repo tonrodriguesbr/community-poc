@@ -1,0 +1,11 @@
+<%# locals: (lesson:) -%>
+<div data-controller="learning--player" data-learning--player-video-id-value="<%= lesson.external_video_id %>">
+  <%# Nada pode ficar por cima do vídeo: é uma exigência dos termos do YouTube. %>
+  <div class="player">
+    <div data-learning--player-target="frame"></div>
+  </div>
+
+  <p class="player__credit">
+    <%= link_to "Vídeo de #{lesson.external_video_author} no YouTube", lesson.video_url, target: "_blank", rel: "noopener" %>
+  </p>
+</div>

@@ -1,0 +1,17 @@
+<% content_for :title, @lesson.title %>
+<% turbo_exempts_page_from_cache %>
+
+<div class="lesson">
+  <article class="lesson__content">
+    <header class="lesson__header">
+      <%= link_to @course.title, course_path(@course), class: "lesson__course" %>
+      <h1><%= @lesson.title %></h1>
+    </header>
+
+    <%= render "learning/lessons/#{@lesson.kind}", lesson: @lesson %>
+  </article>
+
+  <aside class="lesson__aside">
+    <%= render "learning/lessons/list", course: @course, current: @lesson %>
+  </aside>
+</div>

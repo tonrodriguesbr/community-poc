@@ -43,7 +43,8 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 | Módulo | Chamada | Para quê |
 |---|---|---|
 | `Identity` | `Identity::Authentication` | Exigir login nos controllers dos outros módulos. Todas as ações exigem login; `allow_unauthenticated_access only:` abre exceções. Dá ao controller `authenticated?`, `current_user_id` e `current_profile` (um `Identity::Profile`, com `id` e `name`) |
-| `Identity` | `profiles(ids)` | Nome, o que faz e em que trabalha agora, em lote. Nunca traz o tempo por semana |
+| `Identity` | `profiles(ids)` | Nome, o que faz e em que trabalha agora, em lote. Nunca traz o tempo por semana. Até o M2, só `id` e `name`. Não garante a ordem e não traz contas que não existem |
+| `Identity` | `profile_by_email(email)` | O perfil da conta com esse e-mail, ou nulo. Usada só pelo seed, para achar os instrutores |
 | `Identity` | `topics` | Lista fixa de assuntos, para interesses, cursos e conversas |
 | `Identity` | `preferences(user_id)` | O que a pessoa quer aprender, em que pode ajudar, tempo por semana e se falta completar o primeiro acesso. Usada só para montar a tela da própria pessoa |
 | `Identity` | `admin?(user_id)` | Liberar a criação de cursos e o acesso a todos eles |
@@ -94,7 +95,7 @@ erDiagram
     learning_courses {
         bigint id PK
         string title
-        string topic "opcional, para a sugestão"
+        string topic "opcional, para a sugestão; a partir do M2"
         text description
         string status "draft, published, archived"
     }
@@ -115,9 +116,10 @@ erDiagram
         string title
         string kind "video ou text"
         string external_video_id "só em vídeo; ID no provedor"
+        string external_video_author "só em vídeo; canal, para o crédito"
         text body "só em texto"
         int position
-        datetime archived_at
+        datetime archived_at "a partir do M4"
     }
     learning_enrollments {
         bigint id PK
@@ -241,6 +243,8 @@ Toda tabela tem `created_at` e `updated_at`, preenchidos pelo Rails. O diagrama 
 `password_digest` é o nome que o `has_secure_password` do Rails espera. Guarda o hash da senha, que não permite recuperar a original.
 
 `learning_lessons.external_video_id` guarda o ID do vídeo no provedor, hoje sempre o YouTube. O nome é genérico para a coluna continuar valendo se o provedor mudar. Se dois provedores conviverem, entra uma coluna que diga qual é o de cada aula.
+
+`learning_lessons.external_video_author` guarda o nome do canal, para a página da aula dar o crédito mesmo quando o player não carrega. Uma restrição `CHECK` exige o ID e o canal na aula de vídeo, e o texto na aula de texto.
 
 `community_questions.accepted_answer_id` tem chave estrangeira, porque as duas tabelas são de `Community`. Se a resposta for apagada, o campo volta a ser nulo.
 

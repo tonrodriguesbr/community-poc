@@ -10,3 +10,8 @@ pt-BR:
         other: precisa ter no mínimo %{count} caracteres
       password_too_long: passa do limite de 72 bytes (letra com acento conta 2)
       required: é obrigatório
+  support:
+    array:
+      words_connector: ", "
+      two_words_connector: " e "
+      last_word_connector: " e "

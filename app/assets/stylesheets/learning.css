@@ -1,0 +1,165 @@
+/* Telas de packs/learning: catálogo, curso e aula */
+.label {
+  font: 400 12px/1.4 var(--font-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.catalog__empty {
+  margin-top: 24px;
+}
+
+/* Grade colada: a borda fica nos cartões, e cada um cobre a linha do vizinho. */
+.catalog {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  margin-top: 32px;
+  padding: 0 1px 1px 0;
+  list-style: none;
+}
+
+.catalog__course {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 16px;
+  margin: 0 -1px -1px 0;
+  padding: 28px 24px;
+  border: var(--border-dark);
+}
+
+.catalog__title {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+}
+
+.course {
+  display: grid;
+  gap: 40px;
+}
+
+.course__intro {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  justify-items: start;
+}
+
+.course__description {
+  max-width: 60ch;
+  font-size: 17px;
+}
+
+.course__instructors {
+  color: var(--paper);
+}
+
+.lesson-list {
+  display: grid;
+  gap: 32px;
+}
+
+.lesson-list__section {
+  margin-bottom: 12px;
+  color: var(--paper);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.lesson-list__lessons {
+  padding: 0;
+  border-top: var(--border-dark);
+  list-style: none;
+}
+
+.lesson-list__lesson {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: baseline;
+  padding: 12px;
+  border-bottom: var(--border-dark);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.lesson-list__lesson--current {
+  background: var(--blue);
+  color: var(--paper);
+}
+
+.lesson-list__number {
+  font: 400 12px/1.4 var(--font-mono);
+}
+
+.lesson {
+  display: grid;
+  gap: 40px;
+}
+
+.lesson__content {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+}
+
+.lesson__header {
+  display: grid;
+  gap: 12px;
+}
+
+.lesson__course {
+  justify-self: start;
+  color: var(--mist);
+  font-size: 14px;
+}
+
+.player {
+  aspect-ratio: 16 / 9;
+  /* O YouTube exige no mínimo 200px de lado. */
+  min-height: 200px;
+  margin-inline: calc(var(--page-gutter) * -1);
+  background: var(--ink-2);
+}
+
+.player iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.player__credit {
+  margin-top: 12px;
+  font-size: 14px;
+}
+
+.lesson__text {
+  display: grid;
+  gap: 16px;
+  max-width: 60ch;
+  color: var(--paper);
+}
+
+@media (min-width: 1000px) {
+  .course {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 48px;
+  }
+
+  .lesson {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+    gap: 48px;
+  }
+
+  .lesson__aside {
+    padding-left: 24px;
+    border-left: var(--border-dark);
+  }
+
+  .player {
+    margin-inline: 0;
+  }
+}
