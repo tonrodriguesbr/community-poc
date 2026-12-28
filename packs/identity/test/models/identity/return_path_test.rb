@@ -24,4 +24,46 @@ class Identity::ReturnPathTest < ActiveSupport::TestCase
     # Curto em caracteres, mas cada & vira \u0026 no JSON do cookie.
     assert_equal "/", Identity::ReturnPath.for("/?#{"a=1&" * 300}")
   end
+
+  test "one path waiting for the login and another for the end of the first access fit in the cookie" do
+    longest = "/?q=#{"a" * (Identity::ReturnPath::MAX_BYTES - 6)}"
+    assert_equal longest, Identity::ReturnPath.for(longest)
+    assert_equal "/", Identity::ReturnPath.for("#{longest}a")
+
+    cookies = ActionDispatch::Request.new(Rails.application.env_config.merge("HTTP_HOST" => "localhost")).cookie_jar
+    session = { session_id: SecureRandom.hex(16), _csrf_token: SecureRandom.urlsafe_base64(32), return_to: longest,
+      after_onboarding: Identity::ReturnPath.keep(longest, user_id: 2**62) }
+
+    # Acima de 4 KB, o Rails levanta CookieOverflow.
+    assert_nothing_raised { cookies.encrypted[:_community_poc_session] = { value: session } }
+    assert_raises(ActionDispatch::Cookies::CookieOverflow) do
+      cookies.encrypted[:_community_poc_session] = { value: session.merge(return_to: longest * 3) }
+    end
+  end
+
+  test "after the first access, goes to the page asked for before the account" do
+    assert_equal "/incidentes/1", after_onboarding("/incidentes/1")
+    assert_equal "/", after_onboarding("/")
+    assert_equal "/", after_onboarding(nil)
+    assert_equal "/", after_onboarding("//fora.com")
+  end
+
+  test "after the first access, never repeats its steps" do
+    assert_equal "/", after_onboarding("/primeiro-acesso/apresentacao")
+    assert_equal "/", after_onboarding("/primeiro-acesso/apresentacao?de=menu")
+  end
+
+  test "the page one person asked for does not take another one there" do
+    kept = Identity::ReturnPath.keep("/incidentes/1", user_id: 1)
+
+    assert_equal "/", Identity::ReturnPath.after_onboarding(kept, user_id: 2)
+    assert_equal "/", Identity::ReturnPath.after_onboarding(nil, user_id: 1)
+  end
+
+  private
+    # Vai e volta do cookie da sessão, que guarda JSON.
+    def after_onboarding(path)
+      kept = JSON.parse(Identity::ReturnPath.keep(path, user_id: 1).to_json)
+      Identity::ReturnPath.after_onboarding(kept, user_id: 1)
+    end
 end

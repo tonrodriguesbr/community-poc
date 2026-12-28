@@ -1,0 +1,22 @@
+<% steps = Identity::Onboarding::STEPS %>
+<% position = steps.keys.index(@step) + 1 %>
+<% turbo_exempts_page_from_cache %>
+<%# Sem isto, o Turbo voltaria ao topo depois de levar o foco ao campo com erro. %>
+<% content_for :head, turbo_refresh_scroll_tag(:preserve) if @user.errors.any? %>
+
+<div class="onboarding" data-controller="identity--member-card" data-action="input->identity--member-card#refresh">
+  <%= form_with url: onboarding_step_path(@step), method: :patch, class: "onboarding__step",
+        html: { novalidate: true, autocomplete: "off" }, data: { identity__member_card_target: "form" } do %>
+    <%= render "ui/progress", percent: position * 100 / steps.size, label: "Etapa #{position} de #{steps.size}" %>
+    <%= render "identity/onboarding_steps/#{steps.fetch(@step)}", user: @user %>
+
+    <%# O dourado vem primeiro: é o botão que o Enter aciona. Os dois gravam o que está na tela. %>
+    <div class="onboarding__actions">
+      <%= render "ui/button", label: position == steps.size ? "Concluir" : "Continuar" %>
+      <%= render "ui/button", label: "Preencher depois", variant: :secondary, name: "later", value: "1" %>
+    </div>
+  <% end %>
+
+  <%= render "identity/onboarding_steps/member_card", profile: current_profile,
+        learning: @user.topics("learn"), helping: @user.topics("help") %>
+</div>

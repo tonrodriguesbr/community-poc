@@ -6,8 +6,8 @@ module CourseFactory
   OTHER_INSTRUCTOR = 11
 
   private
-    def build_course(title: "PostgreSQL", status: "published", instructors: [ INSTRUCTOR ])
-      Learning::Course.new(title:, status:).tap do |course|
+    def build_course(title: "PostgreSQL", status: "published", instructors: [ INSTRUCTOR ], topic: nil)
+      Learning::Course.new(title:, status:, topic:).tap do |course|
         instructors.each { |user_id| course.course_instructors.build(user_id:) }
       end
     end

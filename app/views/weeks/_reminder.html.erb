@@ -1,0 +1,8 @@
+<%# locals: (step:) -%>
+<%# Uma linha só: é o que cabe em 375x667 com um curso em andamento. -%>
+<div class="week__reminder">
+  <%= link_to "Completar seu primeiro acesso", onboarding_step_path(step) %>
+  <%= form_with url: onboarding_dismissal_path do %>
+    <%= render "ui/button", label: "Agora não", variant: :text %>
+  <% end %>
+</div>

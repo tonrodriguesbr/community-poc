@@ -23,8 +23,10 @@ module Learning
     nil
   end
 
-  # O que sugerir a quem não tem curso em andamento, até 2.
-  def self.suggested_courses(user_id) = Course.suggested_to(user_id).map(&:summary)
+  # O que sugerir a quem não tem curso em andamento, até 2. Começa pelo que a pessoa quer aprender.
+  def self.suggested_courses(user_id)
+    Course.suggested_to(user_id, topics: Identity.preferences(user_id).learning_topics).map(&:summary)
+  end
 
   # Os cursos que existem, sem ordem garantida, também os que não estão publicados.
   def self.courses(ids) = Course.where(id: ids).map(&:summary)

@@ -3,6 +3,7 @@ require_relative "course_factory"
 
 class LearningTest < ActiveSupport::TestCase
   include CourseFactory
+  include PreferencesTestHelper
 
   setup { @course = create_course }
 
@@ -128,6 +129,31 @@ class LearningTest < ActiveSupport::TestCase
 
     enroll(ANA, @course)
     assert_empty suggested_to(ANA)
+  end
+
+  test "suggests first the topics the person wants to learn, each group in the order of the catalog" do
+    @course.destroy
+    create_course(title: "A")
+    create_course(title: "B", topic: "postgresql")
+    create_course(title: "C", topic: "rails")
+
+    { %w[ rails ] => %w[ C A ], %w[ rails postgresql ] => %w[ B C ], %w[ testing ] => %w[ A B ], [] => %w[ A B ] }.each do |learn, titles|
+      with_preferences(ANA, learning_topics: learn) do
+        assert_equal titles, suggested_to(ANA), learn.inspect
+        assert_equal %w[ A B ], suggested_to(BETO)
+      end
+    end
+  end
+
+  test "a course of the right topic is still not suggested to who is doing, finished or teaches it" do
+    @course.destroy
+    create_course(title: "A")
+    create_course(title: "Ensina", topic: "rails", instructors: [ ANA ])
+    enroll(ANA, create_course(title: "Fazendo", topic: "rails"))
+    enroll(ANA, create_course(title: "Feito", topic: "rails")).update!(completed_at: Time.current)
+    create_course(title: "Rascunho", topic: "rails", status: "draft")
+
+    assert_equal %w[ A ], Learning::Course.suggested_to(ANA, topics: %w[ rails ]).map(&:title)
   end
 
   private

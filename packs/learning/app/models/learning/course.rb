@@ -10,14 +10,17 @@ module Learning
     has_many :enrollments
 
     validates :title, presence: true
+    validates :topic, inclusion: { in: -> { Identity.topics.map(&:key) } }, allow_nil: true
     # Pelo menos um. O banco não garante isso sozinho.
     validates :course_instructors, presence: true
 
     # A ordem do ICU ignora maiúsculas e acentos: "Água" vem antes de "Banco".
+    scope :in_catalog_order, -> { order(Arel.sql(%(learning_courses.title COLLATE "pt-BR-x-icu")), :id) }
+
     scope :catalog, -> {
       published.left_joins(sections: :lessons).group(:id)
         .select("learning_courses.*, COUNT(learning_lessons.id) AS lessons_count")
-        .order(Arel.sql(%(learning_courses.title COLLATE "pt-BR-x-icu")), :id)
+        .in_catalog_order
     }
 
     # Rascunho, só para os instrutores dele; arquivado, também para quem já está matriculado.
@@ -31,10 +34,12 @@ module Learning
       end
     }
 
-    # Para quem não tem curso em andamento: na ordem do catálogo, sem os que a pessoa já fez ou ensina.
-    scope :suggested_to, ->(user_id) {
-      catalog.where.not(id: Enrollment.where(user_id:).select(:course_id))
+    # Para quem não tem curso em andamento: primeiro os dos assuntos que a pessoa quer aprender e, em
+    # cada grupo, na ordem do catálogo. Sem os que ela já fez ou ensina.
+    scope :suggested_to, ->(user_id, topics: []) {
+      published.where.not(id: Enrollment.where(user_id:).select(:course_id))
         .where.not(id: CourseInstructor.where(user_id:).select(:course_id))
+        .order(Arel.sql("CASE WHEN learning_courses.topic IN (?) THEN 0 ELSE 1 END", topics)).in_catalog_order
         .limit(SUGGESTIONS)
     }
 

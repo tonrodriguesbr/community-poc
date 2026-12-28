@@ -1,0 +1,13 @@
+<%# locals: (user:) -%>
+<% content_for :title, "O que você faz" %>
+<header class="onboarding__intro">
+  <h1>O que você faz</h1>
+  <p>Todos os membros veem estas respostas. Pode deixar em branco e mudar quando quiser.</p>
+</header>
+
+<%= render "ui/field", name: "headline", label: "O que você faz", value: user.headline, maxlength: 60, autocomplete: "off",
+      hint: "Por exemplo: backend em uma fintech",
+      error: user.errors.full_messages_for(:headline).first %>
+<%= render "ui/field", name: "current_work", label: "Em que trabalha agora", value: user.current_work, maxlength: 140, autocomplete: "off",
+      hint: "Por exemplo: tirar os relatórios do banco principal",
+      error: user.errors.full_messages_for(:current_work).first %>

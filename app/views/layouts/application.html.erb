@@ -18,6 +18,11 @@
         <%= link_to "Cursos", courses_path %>
         <% if authenticated? %>
           <%= link_to "Incidentes", incidents_path %>
+          <%# Em tela estreita só as iniciais aparecem, e o leitor de tela continua lendo o nome. %>
+          <%= link_to onboarding_step_path("apresentacao"), class: "topbar__person" do %>
+            <span class="topbar__initials" aria-hidden="true"><%= current_profile.initials %></span>
+            <span class="topbar__name"><%= current_profile.name %></span>
+          <% end %>
           <%= form_with url: logout_path, method: :delete do %>
             <%= render "ui/button", label: "Sair", variant: :secondary %>
           <% end %>

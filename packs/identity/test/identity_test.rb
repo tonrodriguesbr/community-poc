@@ -19,6 +19,37 @@ class IdentityTest < ActiveSupport::TestCase
     assert_nil Identity.profile_by_email(nil)
   end
 
+  test "the topics are a fixed list, in this order" do
+    assert_equal({ "postgresql" => "PostgreSQL", "jobs" => "Filas e jobs", "architecture" => "Arquitetura",
+      "observability" => "Observabilidade", "testing" => "Testes", "rails" => "Rails" },
+      Identity.topics.to_h { [ it.key, it.name ] })
+    assert_equal "postgresql", Identity.topics.first.key
+  end
+
+  test "the preferences bring only what the person wants to learn, and are empty without an account" do
+    @ana.choose_topics(learn: %w[ rails ], help: %w[ jobs ])
+
+    assert_equal %w[ rails ], Identity.preferences(@ana.id).learning_topics
+    assert_empty Identity.preferences(@bia.id).learning_topics
+    [ 0, nil ].each { assert_empty Identity.preferences(it).learning_topics }
+  end
+
+  test "tells the step to remind of, and none without an account" do
+    assert_equal "apresentacao", Identity.preferences(@ana.id).pending_step
+    assert_nil Identity.preferences(0).pending_step
+
+    @ana.close_onboarding
+    assert_nil Identity.preferences(@ana.id).pending_step
+  end
+
+  test "is short on time only with less than 1 hour" do
+    { "under_1h" => true, "from_1h_to_3h" => false, "over_3h" => false, nil => false }.each do |weekly_time, short|
+      @ana.update!(weekly_time:)
+      assert_equal short, Identity.preferences(@ana.id).short_on_time?, weekly_time.inspect
+    end
+    assert_equal false, Identity.preferences(0).short_on_time?
+  end
+
   private
     def create_user(name, email) = Identity::User.create!(name:, email:, password: "segredo-da-ana")
 end

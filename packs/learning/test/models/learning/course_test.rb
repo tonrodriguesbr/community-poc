@@ -83,6 +83,12 @@ class Learning::CourseTest < ActiveSupport::TestCase
     assert_not build_course(status: "outro").valid?
   end
 
+  test "the topic is one of the list, or none" do
+    assert build_course(topic: "rails").valid?
+    assert build_course(topic: nil).valid?
+    [ "cobol", "Rails", "" ].each { assert_not build_course(topic: it).valid?, it.inspect }
+  end
+
   test "the database refuses the same instructor twice" do
     course = create_course
 

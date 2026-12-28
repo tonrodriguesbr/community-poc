@@ -1,7 +1,16 @@
 <% content_for :title, "Sua semana" %>
 <% turbo_exempts_page_from_cache %>
 
-<%# Um só bloco em dourado: continuar o curso ou, sem nenhum em andamento, o incidente por concluir. %>
+<%# Um só bloco em dourado: o incidente, para quem tem pouco tempo; senão, continuar o curso ou, sem
+    nenhum em andamento, o incidente por concluir. %>
+<% incident_first = @incident&.comes_first %>
+<% incident_block = capture do %>
+  <% if @incident %>
+    <%= render "weeks/incident", incident: @incident,
+          main: incident_first || (@continue.nil? && @incident.state != :diagnosed) %>
+  <% end %>
+<% end %>
+
 <div class="week">
   <header>
     <h1>Sua semana</h1>
@@ -9,14 +18,16 @@
   </header>
 
   <div class="week__blocks">
+    <%= incident_block if incident_first %>
+
     <% if @continue %>
-      <%= render "weeks/continue", continue: @continue %>
+      <%= render "weeks/continue", continue: @continue, main: !incident_first %>
     <% else %>
       <%= render "weeks/suggestions", courses: @suggestions %>
     <% end %>
 
-    <% if @incident %>
-      <%= render "weeks/incident", incident: @incident, main: @continue.nil? && @incident.state != :diagnosed %>
-    <% end %>
+    <%= incident_block unless incident_first %>
   </div>
+
+  <%= render "weeks/reminder", step: @pending_step if @pending_step %>
 </div>
