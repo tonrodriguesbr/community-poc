@@ -26,8 +26,11 @@
           <% end %>
         <% else %>
           <%# A aula exige login e guarda o endereço pedido. Depois de entrar, quem ainda não é
-              matriculado cai de volta nesta página. %>
-          <%= render "ui/link_button", label: "Começar curso", href: lesson_path(@entry_lesson) %>
+              matriculado cai de volta nesta página. Sem o pré-carregamento do Turbo: o login não
+              guarda o endereço de um pedido desses, e o clique reaproveitaria a resposta dele. %>
+          <div data-turbo-prefetch="false">
+            <%= render "ui/link_button", label: "Começar curso", href: lesson_path(@entry_lesson) %>
+          </div>
         <% end %>
       <% end %>
     <% end %>
