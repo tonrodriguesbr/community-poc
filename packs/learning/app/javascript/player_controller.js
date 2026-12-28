@@ -1,10 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
-
-const API_URL = "https://www.youtube.com/iframe_api"
+import { LOAD_LIMIT, loadApi } from "controllers/learning/youtube"
 
 const SAVE_EVERY = 10_000 // ms
-const LOAD_LIMIT = 10_000 // ms
 
 // Com start no último segundo, o player não toca nem avisa que terminou.
 const END_MARGIN = 2 // s
@@ -41,27 +39,6 @@ function clock(seconds) {
   const hours = Math.floor(seconds / 3600)
   const minutes = Math.floor(seconds / 60) % 60
   return hours > 0 ? `${hours}:${two(minutes)}:${two(seconds % 60)}` : `${minutes}:${two(seconds % 60)}`
-}
-
-// O script do YouTube é um só para o app inteiro, e avisa que está pronto por uma função global.
-let api
-
-function loadApi() {
-  api ??= new Promise((resolve, reject) => {
-    window.onYouTubeIframeAPIReady = () => resolve(window.YT)
-
-    const script = document.createElement("script")
-    script.src = API_URL
-    script.onerror = () => {
-      // Esquece a falha, para a próxima aula aberta tentar de novo.
-      api = undefined
-      script.remove()
-      reject(new Error("YouTube API not loaded"))
-    }
-    document.head.append(script)
-  })
-
-  return api
 }
 
 // Toca o vídeo a partir do ponto salvo e envia a posição enquanto a pessoa assiste. O que gravar
@@ -179,6 +156,10 @@ export default class extends Controller {
       this.known = 0
       Turbo.renderStreamMessage(await response.text())
       this.hideMessages()
+    } else if (response.status === 404) {
+      // A aula foi removida, e a resposta diz isso no lugar do botão.
+      this.finished = false
+      Turbo.renderStreamMessage(await response.text())
     } else if (this.isSignedOut(response)) {
       // A aula fica por concluir. Ir para a tela de entrar apagaria o que a pessoa está escrevendo na página.
       this.finished = false

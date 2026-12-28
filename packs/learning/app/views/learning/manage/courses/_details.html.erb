@@ -1,0 +1,8 @@
+<%# locals: (course:, instructors:, focus: false) -%>
+<%= turbo_frame_tag "course_details", class: "editor__details" do %>
+  <%= tag.h1 course.title, tabindex: -1, autofocus: focus %>
+  <% if course.description.present? %><p class="course__description"><%= course.description %></p><% end %>
+  <p>Com <span class="course__instructors"><%= instructors.map(&:name).to_sentence %></span></p>
+  <% if topic = Identity.topics.find { it.key == course.topic } %><p>Assunto: <%= topic.name %></p><% end %>
+  <%= render "ui/link_button", label: "Editar título, descrição e assunto", href: edit_manage_course_path(course), variant: :text %>
+<% end %>

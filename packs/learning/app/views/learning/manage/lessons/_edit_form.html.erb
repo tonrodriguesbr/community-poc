@@ -1,0 +1,11 @@
+<%# locals: (lesson:) -%>
+<%= turbo_frame_tag "lesson_#{lesson.id}", class: "editor-lesson__details" do %>
+  <%= form_with url: manage_lesson_path(lesson), method: :patch, class: "editor-form", html: { novalidate: true } do %>
+    <%= render "learning/manage/lessons/fields", lesson:, prefix: "lesson_#{lesson.id}", kinds: [ lesson.kind ] %>
+    <p class="editor-form__live">O curso está publicado: os alunos verão a mudança assim que você salvar.</p>
+    <div class="editor-form__actions">
+      <%= render "ui/button", label: "Salvar aula", variant: :secondary %>
+      <%= render "ui/link_button", label: "Voltar", href: manage_course_path(lesson.course), variant: :text %>
+    </div>
+  <% end %>
+<% end %>

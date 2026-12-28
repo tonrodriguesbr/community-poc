@@ -5,16 +5,8 @@ module Community
 
     MAX_LENGTH = 5_000
 
-    # As linhas em branco do começo saem, mas o recuo da primeira linha fica: pode ser código.
-    BLANK_START = /\A(?:[[:blank:]]*\n)+/
-    BLANK_END = /[[:space:]]+\z/
-
     included do
-      # O navegador envia cada quebra de linha como dois caracteres, e a pessoa conta um. O
-      # PostgreSQL não aceita o caractere nulo.
-      normalizes :body, with: ->(body) {
-        body.delete("\0").gsub(/\r\n?/, "\n").sub(BLANK_END, "").sub(BLANK_START, "")
-      }
+      normalizes :body, with: ->(body) { Markdown.clean(body) }
 
       validates :user_id, presence: true
       validates :body, presence: true, length: { maximum: MAX_LENGTH }

@@ -7,7 +7,7 @@ module Learning
       no_store
 
       @courses = Course.catalog
-      @accessible_ids = Learning.course_ids_of(current_user_id)
+      @accessible_ids = Course.accessible_to(current_user_id).ids
     end
 
     def show

@@ -1,31 +1,43 @@
 module Learning
   class Course < ApplicationRecord
+    include SubmittedOnce
+
     # Quantos cabem em Sua semana, que não rola.
     SUGGESTIONS = 2
 
     enum :status, %w[ draft published archived ].index_by(&:itself), default: "draft", validate: true
 
-    has_many :course_instructors, -> { order(:id) }, dependent: :destroy
+    has_many :course_instructors, -> { order(:id) }, dependent: :destroy, autosave: true
     has_many :sections, -> { order(:position, :id) }, dependent: :destroy
     has_many :enrollments
 
-    validates :title, presence: true
+    normalizes :title, :description, with: TypedText
+
+    validates :title, presence: true, length: { maximum: 120 }
+    validates :description, length: { maximum: 1_000 }
     validates :topic, inclusion: { in: -> { Identity.topics.map(&:key) } }, allow_nil: true
     # Pelo menos um. O banco não garante isso sozinho.
-    validates :course_instructors, presence: true
+    validates :course_instructors, presence: { message: "Escolha pelo menos um instrutor" }
+    validate { errors.add(:course_instructors, "Um dos instrutores não tem conta") if @unknown_instructors.present? }
 
     # A ordem do ICU ignora maiúsculas e acentos: "Água" vem antes de "Banco".
     scope :in_catalog_order, -> { order(Arel.sql(%(learning_courses.title COLLATE "pt-BR-x-icu")), :id) }
 
-    scope :catalog, -> {
-      published.left_joins(sections: :lessons).group(:id)
+    scope :with_lessons_count, -> {
+      left_joins(sections: :lessons).group(:id)
         .select("learning_courses.*, COUNT(learning_lessons.id) AS lessons_count")
-        .in_catalog_order
     }
 
-    # Rascunho, só para os instrutores dele; arquivado, também para quem já está matriculado.
+    scope :catalog, -> { published.with_lessons_count.in_catalog_order }
+
+    # Na Gestão, primeiro o que ainda falta terminar.
+    scope :in_management_order, -> { in_order_of(:status, statuses.keys).in_catalog_order }
+
+    # Rascunho, só para os instrutores dele e o admin; arquivado, também para quem já está matriculado.
     scope :visible_to, ->(user_id) {
-      if user_id
+      if Identity.admin?(user_id)
+        all
+      elsif user_id
         published
           .or(where(id: CourseInstructor.where(user_id:).select(:course_id)))
           .or(archived.where(id: Enrollment.where(user_id:).select(:course_id)))
@@ -34,10 +46,30 @@ module Learning
       end
     }
 
-    # Quem pode ver as aulas: matriculados, também com o curso concluído ou arquivado, e instrutores.
-    scope :accessible_to, ->(user_id) {
+    # Quem pode ver as aulas: matriculados, também com o curso concluído ou arquivado, instrutores e admin.
+    scope :accessible_to, ->(user_id) { Identity.admin?(user_id) ? all : joined_by(user_id) }
+
+    # Os cursos da própria pessoa, que ela faz, fez ou ensina.
+    scope :joined_by, ->(user_id) {
       user_id ? where(id: Enrollment.where(user_id:).select(:course_id)).or(where(id: CourseInstructor.where(user_id:).select(:course_id))) : none
     }
+
+    # Quem monta, corrige e publica: o admin, em todos, e cada instrutor, nos seus. Toda busca da Gestão
+    # parte daqui.
+    scope :manageable_by, ->(user_id) {
+      Identity.admin?(user_id) ? all : where(id: CourseInstructor.where(user_id:).select(:course_id))
+    }
+
+    # Só o admin cria um curso e escolhe quem ensina; para os outros, é como se o endereço não existisse. O
+    # curso nasce rascunho. Com erro, devolve o curso sem gravar.
+    def self.create_by(user_id, instructor_ids:, token: nil, **details)
+      raise ActiveRecord::RecordNotFound unless Identity.admin?(user_id)
+
+      submit_once(token) do |course|
+        course.describe(**details)
+        course.choose_instructors(instructor_ids)
+      end
+    end
 
     # Para quem não tem curso em andamento: primeiro os dos assuntos que a pessoa quer aprender e, em
     # cada grupo, na ordem do catálogo. Sem os que ela já fez ou ensina.
@@ -55,7 +87,97 @@ module Learning
 
     def summary = CourseSummary.new(id:, title:, published: published?)
 
-    def instructor_ids = course_instructors.map(&:user_id)
+    def instructor_ids = course_instructors.reject(&:marked_for_destruction?).map(&:user_id)
+
+    # Põe um módulo no fim do curso, ou atualiza o que este formulário já criou. Com erro, devolve o módulo
+    # sem gravar. A trava dá uma posição a cada um, mesmo com duas pessoas ao mesmo tempo.
+    def add_section(title:, token: nil)
+      with_lock do
+        Section.submit_once(token) do |section|
+          section.course ||= self
+          raise ActiveRecord::RecordNotFound unless section.course_id == id
+
+          section.position ||= sections.maximum(:position).to_i + 1
+          section.title = title
+        end
+      end
+    end
+
+    # O que impede apagar estas aulas, ou nulo: :started, se algum aluno já tem progresso em uma delas, e
+    # :last_lesson, se um curso publicado ficaria sem nenhuma.
+    def removal_obstacle(removed)
+      if LessonProgress.exists?(lesson_id: removed.map(&:id))
+        :started
+      elsif published? && removed.any? && lessons.where.not(id: removed.map(&:id)).none?
+        :last_lesson
+      end
+    end
+
+    # Apaga a aula. Devolve :removed ou o que a impediu.
+    def remove_lesson(lesson)
+      with_lock { remove([ lesson ]) { lesson.destroy! } }
+    end
+
+    # Apaga o módulo e as aulas dele. confirmed são as aulas que a confirmação mostrou.
+    #
+    # Devolve :removed, :changed, se as aulas não são mais aquelas, ou o que a impediu.
+    def remove_section(section, confirmed:)
+      with_lock do
+        section.lock!
+        next :changed if section.lessons.map { it.id.to_s }.sort != confirmed.map(&:to_s).uniq.sort
+
+        remove(section.lessons) { section.destroy! }
+      end
+    end
+
+    # Mostra o curso no catálogo e abre as matrículas. confirmed são os módulos sem aulas que a pessoa já
+    # aceitou publicar assim: se outro ficou vazio depois, ela precisa ver.
+    #
+    # Devolve :published, também se já estava, :archived, :no_lessons ou :unconfirmed.
+    def publish(confirmed: [])
+      with_lock do
+        next :published if published?
+        next :archived if archived?
+        next :no_lessons if lessons.none?
+        next :unconfirmed if (empty_sections.map { it.id.to_s } - confirmed.map(&:to_s)).any?
+
+        published!
+        :published
+      end
+    end
+
+    # Volta para rascunho. Quem já se matriculou perderia o curso, então só sem nenhuma matrícula.
+    #
+    # Devolve :draft, também se já estava, :archived ou :enrolled.
+    def unpublish
+      with_lock do
+        next :draft if draft?
+        next :archived if archived?
+        next :enrolled if enrollments.exists?
+
+        draft!
+        :draft
+      end
+    end
+
+    def unpublishable? = published? && enrollments.none?
+
+    # Os que os alunos não veem.
+    def empty_sections = sections.where.missing(:lessons)
+
+    # Preenche o que a pessoa escreve sobre o curso. Sem assunto é uma escolha válida.
+    def describe(title:, description:, topic:) = assign_attributes(title:, description: description.to_s, topic: topic.presence)
+
+    # Troca quem ensina por estas pessoas, na ordem da escolha. Vale ao salvar. Um ID repetido conta uma
+    # vez, e um sem conta impede de salvar.
+    def choose_instructors(user_ids)
+      chosen = user_ids.map(&:to_s).uniq
+      known = Identity.profiles(chosen).map { it.id.to_s }
+      @unknown_instructors = chosen - known
+
+      course_instructors.each { it.mark_for_destruction unless it.user_id.to_s.in?(chosen) }
+      (chosen & known).each { course_instructors.build(user_id: it) unless it.to_i.in?(instructor_ids) }
+    end
 
     def taught_by?(user_id) = CourseInstructor.exists?(course_id: id, user_id:)
 
@@ -65,24 +187,44 @@ module Learning
     def stage_for(user_id)
       if enrollment = enrollment_of(user_id)
         enrollment.completed? ? :completed : :in_progress
-      elsif taught_by?(user_id)
+      elsif looks_after?(user_id)
         :teaching
       else
         :available
       end
     end
 
-    # Matricula a pessoa e devolve a aula que ela deve abrir. Instrutor não vira aluno, e só curso
-    # publicado aceita matrícula nova. O índice único garante uma só, mesmo com dois envios juntos.
+    # Matricula a pessoa e devolve a aula que ela deve abrir. Instrutor e admin não viram alunos, e só curso
+    # publicado aceita matrícula nova. O índice único garante uma só, mesmo com dois envios juntos. A trava
+    # não deixa o curso voltar para rascunho no meio.
     def start(user_id)
-      if enrollment_of(user_id).nil? && published? && first_lesson && !taught_by?(user_id)
-        enrollments.find_or_create_by!(user_id:)
+      if enrollment_of(user_id).nil?
+        with_lock { enrollments.find_or_create_by!(user_id:) if published? && first_lesson && !looks_after?(user_id) }
       end
 
       entry_lesson_for(user_id)
     end
 
+    # Quem vê as aulas sem precisar de matrícula.
+    def looks_after?(user_id) = taught_by?(user_id) || Identity.admin?(user_id)
+
     # A aula onde a pessoa parou, ou a primeira para quem não tem matrícula ou já concluiu.
     def entry_lesson_for(user_id) = enrollment_of(user_id)&.resume_lesson || first_lesson
+
+    private
+      # Trava as matrículas antes das aulas, na mesma ordem de quem conclui uma aula, para um não esperar pelo
+      # outro. Com a aula travada, ninguém começa a ter progresso nela. Quem só tinha estas aulas pendentes
+      # terminou o curso.
+      def remove(removed)
+        in_progress = enrollments.where(completed_at: nil).order(:id).lock.to_a
+        # Com erro se outra pessoa já apagou alguma.
+        Lesson.lock.find(removed.map(&:id).sort)
+        obstacle = removal_obstacle(removed)
+        return obstacle if obstacle
+
+        yield
+        in_progress.each(&:complete_if_finished!) if lessons.any?
+        :removed
+      end
   end
 end

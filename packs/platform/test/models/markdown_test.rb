@@ -1,6 +1,6 @@
 require "test_helper"
 
-class Community::MarkdownTest < ActiveSupport::TestCase
+class MarkdownTest < ActiveSupport::TestCase
   test "shows blocks of code, with their indentation" do
     assert_html "<pre tabindex=\"0\"><code>def a\n  &lt;b&gt;\nend\n</code></pre>", "```ruby\ndef a\n  <b>\nend\n```"
   end
@@ -74,11 +74,16 @@ class Community::MarkdownTest < ActiveSupport::TestCase
     [ "---", "![](https://x.com/a.png)", "[a]: https://x.com", "#{"![" * 1_500}a#{"](b)" * 500}" ].each { assert_raw it }
   end
 
-  test "no text of 5,000 characters raises, in a thread as small as the one of the server" do
+  test "no text of 20,000 characters raises, in a thread as small as the one of the server" do
     [ ">", "- ", "*a ", "*a **b ", "[", "![", "`", "<", "_a", "1. ", "&", "\\", "~~~\n", "[a](", "> - " ].each do |piece|
-      text = (piece * 5_000).first(5_000)
-      Thread.new { Community::Markdown.new(text).then { [ it.to_html, it.excerpt ] } }.value.each { assert_kind_of String, it }
+      text = (piece * 20_000).first(20_000)
+      Thread.new { Markdown.new(text).then { [ it.to_html, it.excerpt ] } }.value.each { assert_kind_of String, it }
     end
+  end
+
+  test "cleans what came from a field, and keeps the indentation of the first line" do
+    assert_equal "    código\nfim", Markdown.clean("\r\n  \r\n    código\r\nfim \r\n\0")
+    assert_equal "", Markdown.clean(" \n ")
   end
 
   # Começo do texto, na lista
@@ -100,9 +105,9 @@ class Community::MarkdownTest < ActiveSupport::TestCase
   end
 
   private
-    def html(text) = Community::Markdown.new(text).to_html
+    def html(text) = Markdown.new(text).to_html
 
-    def excerpt(text) = Community::Markdown.new(text).excerpt
+    def excerpt(text) = Markdown.new(text).excerpt
 
     def assert_html(expected, text)
       assert_equal expected, html(text)

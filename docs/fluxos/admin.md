@@ -6,7 +6,7 @@ O **admin** cria cursos, escolhe os instrutores e acessa todos os cursos. O **in
 
 Os fluxos 3 a 7 valem para os dois.
 
-Até o M4, os cursos e os vínculos de instrutor vêm do seed. Os incidentes vêm sempre do seed, sem tela de criação.
+O papel de admin é dado pelo console, com o [comando do README](../../README.md#dar-o-papel-de-admin), e vale a partir do próximo pedido da pessoa. Os incidentes vêm sempre do seed, sem tela de criação.
 
 ## 1. Entrar na gestão de cursos (M4)
 
@@ -32,7 +32,9 @@ flowchart TD
     class E erro
 ```
 
-A verificação é feita no servidor a cada ação. Esconder o botão não basta.
+A verificação é feita no servidor a cada ação. Esconder o botão não basta. O link "Gestão", no menu, só aparece para quem é admin ou ensina em algum curso.
+
+A lista mostra primeiro os rascunhos, depois os publicados e os arquivados, cada grupo em ordem alfabética.
 
 ## 2. Criar e montar o curso (M4)
 
@@ -68,7 +70,13 @@ flowchart TD
     class D,M erro
 ```
 
-A busca só encontra quem já tem conta. O admin pode se escolher como instrutor.
+A busca só encontra quem já tem conta, por parte do nome, sem diferenciar maiúsculas nem acentos, ou pelo e-mail inteiro. Mostra até 10 pessoas, com o nome e o que fazem, e nunca o e-mail. O admin pode se escolher como instrutor.
+
+- **Limites:** título com até 120 letras e descrição com até 1.000. O que passa disso é recusado, sem cortar o texto.
+- **Reenvio:** clicar duas vezes, ou enviar de novo depois de uma falha, não cria outro curso.
+- **Falha ou sessão encerrada:** a página fica, com o que foi escrito e um aviso.
+
+No editor, cada formulário abre no próprio lugar, e uma ação troca só o que mudou: dá para adicionar um módulo no meio de uma aula sem perder o texto. Vale o mesmo cuidado com reenvio, falha e sessão. O título de um módulo tem até 120 letras. Com duas pessoas adicionando ao mesmo tempo, as duas coisas ficam.
 
 ### Trocar os instrutores
 
@@ -107,7 +115,7 @@ flowchart TD
     F -->|"sim"| H["Guarda só o ID do vídeo"]
     H --> I["Mostra a prévia"]
     I --> J{"O vídeo toca na prévia?"}
-    J -->|"não"| K["Avisa: bloqueado, privado ou removido"] --> E
+    J -->|"não"| K["Avisa: bloqueado, privado ou removido"] --> L
     J -->|"sim"| L
     D --> L{"Campos obrigatórios preenchidos?"}
     L -->|"não"| M["Mostra o erro"] --> B
@@ -123,6 +131,12 @@ flowchart TD
     class O fim
     class G,K,M erro
 ```
+
+- **Texto:** em Markdown, com as mesmas marcações das conversas, até 20.000 letras. O título tem até 120. O que passa do limite é recusado, sem cortar.
+- **Link do vídeo:** valem o endereço da página do vídeo e o de "Compartilhar", de vídeos comuns, shorts e transmissões, com ou sem o `https`. Link de playlist, de canal ou de outro site não é reconhecido. Ao editar, o link volta em um formato só, porque o banco guarda apenas o ID.
+- **Prévia que não toca:** é só um aviso, e dá para salvar. O aluno vê o link para o YouTube no lugar do vídeo. Se a prévia nem carregar, por falta de rede ou por um bloqueador, a tela diz isso. A prévia não salva posição nem conclui aula.
+- **Nome do canal:** a pessoa digita, com até 120 letras. Ele aparece no crédito abaixo do vídeo.
+- **Curso publicado:** a tela avisa, antes de salvar, que os alunos verão a aula na hora.
 
 ## 4. Publicar (M4)
 
@@ -148,6 +162,10 @@ flowchart TD
     class C erro
 ```
 
+- **Módulo que ficou vazio depois:** se outro módulo ficar sem aulas com a confirmação aberta, ela aparece de novo, com a lista atual.
+- **Publicar duas vezes:** o curso fica publicado, sem erro.
+- **Depois de publicar:** o editor mostra o link para a página do curso, que abre em outra aba.
+
 ### Estados do curso
 
 ```mermaid
@@ -172,7 +190,7 @@ stateDiagram-v2
     end note
 ```
 
-Um curso que já teve alunos não volta para rascunho, então nunca chega ao estado em que pode ser apagado.
+Um curso que já teve alunos não volta para rascunho, então nunca chega ao estado em que pode ser apagado. O editor explica isso no lugar do link "Voltar para rascunho". Sem alunos, o link pede confirmação. Se alguém começa o curso no mesmo instante, só uma das duas coisas acontece.
 
 ## 5. Mudar um curso que já tem alunos (M4)
 
@@ -204,6 +222,14 @@ flowchart TD
     class C,E,G,M sistema
     class D,F,H,K,N fim
 ```
+
+Na parte 1 do M4 ainda não dá para arquivar. Uma aula com progresso de algum aluno não sai nem troca de vídeo, e a tela explica por quê. O título, o texto e o nome do canal podem mudar. Sem progresso, a aula pode sair ou trocar de vídeo, também em um curso com alunos.
+
+- **Confirmação:** diz o título e, em um módulo, as aulas que saem junto. Se alguém pôs ou tirou uma aula dele depois, nada é apagado, e a pergunta volta com a lista atual.
+- **Última aula de um curso publicado:** não pode sair.
+- **Aluno a quem só faltava a aula removida:** o curso dele passa a concluído. Quem já tinha concluído mantém a data.
+- **Duas pessoas na mesma aula:** vale o último envio. Se uma remove o que a outra edita, a outra vê o aviso e não perde o texto.
+- **Tipo da aula:** não muda depois de criada.
 
 Trocar o vídeo arquiva as decisões da aula (M5), porque os minutos deixam de fazer sentido. A tela avisa antes de salvar.
 

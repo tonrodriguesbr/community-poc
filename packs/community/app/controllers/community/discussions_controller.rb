@@ -6,6 +6,11 @@ module Community
     without_session_renewal only: :show, if: -> { turbo_frame_request_id == lesson_list_block_id }
     prepend_before_action :keep_session_cookie, only: :show, if: :turbo_frame_request?
 
+    # Quem ensina removeu a aula com a página aberta. O aviso entra no lugar das perguntas, e o texto fica.
+    rescue_from ActiveRecord::RecordNotFound do |error|
+      request.format.turbo_stream? ? show_notice("community/discussions/missing", status: :not_found) : raise(error)
+    end
+
     before_action :set_lesson
 
     # Aberto direto, leva à aula.

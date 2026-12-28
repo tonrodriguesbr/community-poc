@@ -148,7 +148,8 @@
     display: block;
     position: static;
     width: auto;
-    max-width: 240px;
+    /* Em 800px, um nome comprido com o link da Gestão ainda cabe em uma linha. */
+    max-width: clamp(120px, 18vw, 240px);
     height: auto;
     clip-path: none;
     text-overflow: ellipsis;

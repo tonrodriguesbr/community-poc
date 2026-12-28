@@ -1,0 +1,6 @@
+<%# locals: (section:, course:, obstacle:) -%>
+<%= turbo_frame_tag "section_#{section.id}", class: "editor-section__heading" do %>
+  <%= render "learning/manage/courses/removal", course:, obstacle:, lessons: section.lessons, url: manage_section_path(section),
+        label: "Remover módulo", question: "Remover o módulo “#{section.title}”?",
+        explanation: "O módulo “#{section.title}” não pode ser removido" %>
+<% end %>

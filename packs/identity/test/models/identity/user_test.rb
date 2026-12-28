@@ -97,6 +97,32 @@ class Identity::UserTest < ActiveSupport::TestCase
       user.profile.to_h)
   end
 
+  # Papel
+
+  test "every account starts as a member, and what the forms send does not change that" do
+    user = create_user
+    assert_predicate user, :member?
+
+    user.finish_onboarding(weekly_time: "")
+    assert_predicate user.reload, :member?
+  end
+
+  test "the role is member or admin, for the model and for the database" do
+    user = create_user
+    [ "root", "", nil ].each { assert_not user.update(role: it), it.inspect }
+    assert_predicate user.reload, :member?
+
+    [ "'root'", "NULL" ].each do |role|
+      assert_raises(ActiveRecord::StatementInvalid) do
+        Identity::User.transaction(requires_new: true) { Identity::User.connection.execute("UPDATE identity_users SET role = #{role}") }
+      end
+    end
+  end
+
+  test "the role never leaves in what describes the person to others" do
+    assert_not_includes Identity::Profile.members, :role
+  end
+
   # Primeiro acesso
 
   test "stores the introduction without surrounding spaces, and a blank one as empty" do

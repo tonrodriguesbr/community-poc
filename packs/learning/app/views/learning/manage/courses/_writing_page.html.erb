@@ -1,0 +1,23 @@
+<%# locals: (class_name:, actions: nil) -%>
+<%# Uma tela em que a pessoa escreve: a página fica, com o texto, se a sessão acabar ou se o servidor falhar. -%>
+<%= tag.div class: class_name, data: {
+      controller: "identity--session learning--writing", identity__session_login_path_value: login_path,
+      action: "turbo:before-fetch-response->identity--session#check turbo:before-fetch-response->learning--writing#check
+               turbo:fetch-request-error->learning--writing#fail turbo:frame-missing->learning--writing#miss
+               turbo:submit-start->learning--writing#lock turbo:submit-end->learning--writing#unlock #{actions}".squish } do %>
+  <%= yield %>
+
+  <%# Presos ao pé da tela: a pessoa pode estar longe do começo da página. %>
+  <p class="notice session-notice" role="alert" hidden data-identity--session-target="notice">
+    Sua sessão acabou. <%= link_to "Entre de novo", login_path, target: "_blank" %> para continuar: o que você escreveu fica nesta página.
+  </p>
+  <p class="notice session-notice" role="alert" hidden data-learning--writing-target="failed">
+    Não deu para confirmar se foi salvo. O que você escreveu continua aqui, e enviar de novo não duplica nada.
+  </p>
+  <p class="notice session-notice" role="alert" hidden data-learning--writing-target="unavailable">
+    Não deu para abrir agora. Tente de novo.
+  </p>
+  <p class="notice session-notice" role="alert" hidden data-learning--writing-target="missing">
+    Isto não existe mais, ou você não gere mais este curso. O que você escreveu continua aqui.
+  </p>
+<% end %>

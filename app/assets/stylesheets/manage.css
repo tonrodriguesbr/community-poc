@@ -1,0 +1,328 @@
+/* A Gestão de cursos, em packs/learning */
+.manage-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.course-form,
+.course-form__fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.course-form {
+  max-width: 720px;
+}
+
+.course-form__intro {
+  display: grid;
+  gap: 12px;
+}
+
+.course-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  max-width: 880px;
+}
+
+.editor__header,
+.editor__details,
+.publication {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  justify-items: start;
+}
+
+.editor__content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.editor__title {
+  color: var(--paper);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+}
+
+/* O número de cada aula segue o curso inteiro, como o aluno a vê. */
+.editor__sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding: 0;
+  counter-reset: lesson;
+  list-style: none;
+}
+
+/* Os avisos de lista vazia somem quando entra o primeiro item, sem depender de quem o colocou. */
+.editor__sections:not(:has(> li)),
+.editor__sections:has(> li) + .editor__none,
+.editor-section__lessons:has(> li) + .editor-section__none {
+  display: none;
+}
+
+.editor-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 24px 20px;
+  border: var(--border-dark);
+}
+
+.editor-section > turbo-frame:not([class]) {
+  display: block;
+}
+
+.editor-section__heading,
+.editor-lesson__details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+
+.item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+
+.editor-section__title {
+  color: var(--paper);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.editor-section__lessons {
+  padding: 0;
+  border-top: var(--border-dark);
+  list-style: none;
+}
+
+.editor-lesson {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: baseline;
+  padding: 12px 0;
+  border-bottom: var(--border-dark);
+  counter-increment: lesson;
+}
+
+.editor-lesson::before {
+  content: counter(lesson, decimal-leading-zero);
+  font: 400 12px/1.4 var(--font-mono);
+}
+
+/* Um formulário ou uma confirmação usa a largura toda, com o número acima. */
+.editor-lesson:has(.editor-form, .editor-confirmation) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.editor-lesson__title {
+  color: var(--paper);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* O que a pessoa precisa saber antes de confirmar, e o que ela pode fazer. */
+.editor-confirmation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  justify-self: stretch;
+  padding: 20px;
+  border: var(--border-dark);
+  background: var(--ink-2);
+}
+
+.editor-confirmation__question {
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.editor-confirmation__items {
+  display: grid;
+  gap: 4px;
+  padding-left: 20px;
+}
+
+/* Formulários e confirmações dentro do editor. */
+.editor-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding: 20px;
+  border: var(--border-dark);
+  background: var(--ink-2);
+}
+
+.editor-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.editor-form:has(.kinds):not(:has([value="video"]:checked)) .editor-form__video,
+.editor-form:has(.kinds):not(:has([value="text"]:checked)) .editor-form__text {
+  display: none;
+}
+
+.editor-form__video {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+/* A prévia do vídeo. O YouTube exige no mínimo 200px de lado. */
+.preview {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  min-height: 200px;
+  max-width: 560px;
+  background: var(--ink);
+}
+
+.preview iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.preview__messages {
+  color: var(--paper);
+  font-size: 14px;
+}
+
+.preview__messages:not(:has(p:not([hidden]))) {
+  display: none;
+}
+
+/* Muda junto com o estado do curso, sem tocar no formulário aberto. */
+.editor:not(:has([data-status="published"])) .editor-form__live {
+  display: none;
+}
+
+.editor-form__live {
+  font-size: 14px;
+}
+
+.kinds {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.kinds > legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.kinds__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kinds__option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: var(--border-dark);
+  color: var(--paper);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.kinds__option input {
+  accent-color: var(--gold);
+}
+
+.kinds__option:has(:checked) {
+  border-color: var(--blue);
+  background: var(--blue);
+}
+
+/* Quem vai ensinar: as pessoas escolhidas, a busca e o que ela trouxe. */
+.picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.picker > legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.picker turbo-frame {
+  display: grid;
+  gap: 12px;
+}
+
+.picker__people {
+  padding: 0;
+  border-top: var(--border-dark);
+  list-style: none;
+}
+
+.picker__people:not(:has(li)),
+.picker turbo-frame:not(:has(p)) {
+  display: none;
+}
+
+.picker__person {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: var(--border-dark);
+}
+
+.picker__lines {
+  display: grid;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.picker__name {
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.picker__search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.picker__search .button {
+  height: 48px;
+}

@@ -27,7 +27,7 @@ Cada módulo só depende dos que estão acima dele na tabela.
 
 | Módulo | Responsabilidade | Pode depender de | Nasce em |
 |---|---|---|---|
-| `Platform` | Classes base do Rails e componentes visuais, sem regra de negócio | - | M0 |
+| `Platform` | Classes base do Rails, componentes visuais e Markdown, sem regra de negócio | - | M0 |
 | `Identity` | Conta, sessão, papel (membro ou admin), apresentação e interesses da pessoa | `Platform` | M0 |
 | `Learning` | Cursos, instrutores de cada curso, aulas, decisões no vídeo, criação de conteúdo, matrícula, progresso | `Platform`, `Identity` | M1 |
 | `Community` | Perguntas, respostas, espaço geral, fórum de cada curso | `Platform`, `Identity`, `Learning` | M3 |
@@ -66,11 +66,12 @@ community-poc/
 └── packs/
     ├── platform/
     │   ├── package.yml
-    │   └── app/
-    │       ├── controllers/application_controller.rb
-    │       ├── models/application_record.rb
-    │       ├── jobs/application_job.rb
-    │       └── views/ui/            # botão, etiqueta, barra de progresso
+    │   ├── app/
+    │   │   ├── controllers/application_controller.rb
+    │   │   ├── models/              # application_record, markdown
+    │   │   ├── jobs/application_job.rb
+    │   │   └── views/ui/            # botão, etiqueta, barra de progresso
+    │   └── test/
     ├── identity/
     │   ├── package.yml
     │   ├── app/
@@ -97,17 +98,23 @@ community-poc/
     │   │   │   └── learning/        # objetos só de leitura
     │   │   ├── models/learning/     # course, course_instructor, section,
     │   │   │                        # lesson, enrollment, lesson_progress,
+    │   │   │                        # submitted_once (reenvio sem duplicar),
+    │   │   │                        # typed_text (limpa o que foi digitado),
     │   │   │                        # decision_point, decision_option,
     │   │   │                        # decision_answer
     │   │   ├── controllers/learning/
     │   │   │   └── manage/          # área do admin e dos instrutores
     │   │   ├── views/learning/
-    │   │   └── javascript/          # player, reordenação
-    │   ├── config/routes/learning.rb
+    │   │   └── javascript/          # player, prévia do vídeo, escolha de
+    │   │                            # instrutores, telas em que se escreve,
+    │   │                            # reordenação
+    │   ├── config/
+    │   │   ├── routes/learning.rb
+    │   │   └── locales/
     │   ├── db/seeds.rb              # cursos de demonstração
     │   └── test/
     ├── community/                   # mesma forma: question, answer, written
-    │                                # (o que as duas têm em comum), markdown,
+    │                                # (o que as duas têm em comum),
     │                                # question_list (filtros e páginas),
     │                                # weekly_picks (as de Sua semana),
     │                                # no_access. Em javascript/, a conversa
@@ -249,7 +256,7 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 - [x] Respostas aparecem em tempo real para quem está na página
 - [x] Quem perguntou marca a resposta aceita
 - [x] Fórum do curso, que reúne as perguntas das suas aulas, com filtro "sem resposta"
-- [x] Só matriculados e instrutores do curso acessam a discussão e o fórum; o admin também, quando o papel existir (M4)
+- [x] Só matriculados, instrutores do curso e admin acessam a discussão e o fórum
 - [x] A página do curso mostra duas conversas do fórum, com o link para abri-lo
 - [x] O catálogo mostra, em cada curso da pessoa, quantas pessoas esperam ajuda no fórum
 
@@ -271,14 +278,14 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 
 ### M4. Gestão de cursos
 
-- [ ] Papel de admin em `Identity`: cria cursos, escolhe os instrutores e acessa todos os cursos
-- [ ] Criar curso exige pelo menos um instrutor; o admin pode trocar a equipe depois
-- [ ] Cada instrutor acessa e edita só os cursos em que foi colocado
-- [ ] Editar (título, descrição e assunto) e arquivar curso
-- [ ] Criar, editar, reordenar e remover módulos e aulas na mesma tela
-- [ ] Aula de vídeo: colar o link do YouTube e ver a prévia
-- [ ] Aula de texto
-- [ ] Rascunho e publicação; não dá para publicar um curso sem aulas
+- [x] Papel de admin em `Identity`: cria cursos, escolhe os instrutores e acessa todos os cursos
+- [ ] Criar curso exige pelo menos um instrutor (feito); o admin pode trocar a equipe depois (parte 2)
+- [x] Cada instrutor acessa e edita só os cursos em que foi colocado
+- [ ] Editar (título, descrição e assunto) curso (feito) e arquivar (parte 2)
+- [ ] Criar, editar e remover (feito) e reordenar (parte 2) módulos e aulas na mesma tela
+- [x] Aula de vídeo: colar o link do YouTube e ver a prévia
+- [x] Aula de texto
+- [x] Rascunho e publicação; não dá para publicar um curso sem aulas
 - [ ] Aula que já tem progresso de alunos é arquivada, não apagada
 - [ ] A Gestão de cursos mostra quantas perguntas de cada curso estão sem resposta
 
@@ -441,6 +448,24 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | "Responderam à sua pergunta" fica em Sua semana até a pessoa aceitar, responder de volta ou passarem 14 dias. Sem um fim, a mesma conversa ocuparia o primeiro lugar para sempre |
 | 2026-12-28 | Em tela estreita, as conversas de Sua semana ficam abaixo do que já existia, ao rolar: em 375x667 não sobra espaço |
 | 2026-12-28 | O minuto assistido depois de um salto fica guardado no navegador, para quem espia o fim do vídeo não concluir a aula na visita seguinte. Em outro aparelho a conta não existe: guardá-la no servidor pediria uma coluna nova |
+| 2026-12-28 | O M4 é construído em duas partes: primeiro criar, montar, publicar e corrigir um curso; depois o que mexe com quem já é aluno: reordenar, trocar a equipe, arquivar e a contagem de perguntas |
+| 2026-12-28 | O papel fica na coluna `role`, com `member` ou `admin`, e só muda pelo console. O seed não cria admin, porque ninguém vê a senha das contas dele. Como fazer isso em produção fica para decidir até o M6 |
+| 2026-12-28 | O admin tem acesso a todos os cursos, mas Sua semana só mostra a ele conversas dos cursos em que é matriculado ou instrutor: as dos outros tomariam o lugar das dele |
+| 2026-12-28 | A busca de instrutor acha por parte do nome ou pelo e-mail inteiro, e nunca mostra o e-mail. Parte de um e-mail não acha ninguém |
+| 2026-12-28 | Título de até 120 letras e descrição de até 1.000. O servidor recusa o que passa disso e devolve o texto inteiro |
+| 2026-12-28 | O formulário que cria um curso, um módulo ou uma aula leva um código feito pelo servidor, único no banco. Um reenvio encontra o que já foi criado e fica com o que foi enviado por último. Um título único não serviria: dois cursos podem ter o mesmo título de propósito |
+| 2026-12-28 | As telas da Gestão em que se escreve usam o controller `learning--writing`: se o servidor falha ou não responde, a página e o texto ficam, com um aviso |
+| 2026-12-28 | A aula de texto é escrita em Markdown, com as mesmas marcações das conversas: uma aula de programação precisa de bloco de código. O renderizador passa de `Community` para `Platform`, como `Markdown`, o único lugar que usa a gem `commonmarker`. Substitui a decisão sobre parágrafos simples |
+| 2026-12-28 | O texto de uma aula tem até 20.000 letras, e o título de módulo ou de aula, até 120 |
+| 2026-12-28 | No editor do curso, cada ação troca só os blocos que mudaram, com Turbo Frames e Turbo Streams. Trocar a página apagaria uma aula sendo escrita em outro lugar dela |
+| 2026-12-28 | Uma aula de vídeo pode ser salva mesmo que a prévia não toque; a tela avisa. Só o navegador sabe se o vídeo tocou, e um bloqueador de anúncios impediria salvar um vídeo bom |
+| 2026-12-28 | Quem cria a aula digita o nome do canal, para não fazer mais um pedido ao YouTube |
+| 2026-12-28 | Uma confirmação da Gestão envia o que mostrou, e o servidor compara com o que existe agora. Se mudou, nada acontece, e ela volta com a lista atual |
+| 2026-12-28 | Matricular alguém e mudar o estado do curso travam o curso: sem isso, uma pessoa poderia se matricular em um curso que voltava para rascunho naquele instante |
+| 2026-12-28 | Uma aula com progresso de algum aluno não é apagada, nem troca de vídeo ou de tipo. O título, o texto e o nome do canal continuam editáveis. Sem progresso, ela pode sair ou trocar de vídeo em qualquer estado do curso |
+| 2026-12-28 | Remover a única aula que faltava a um aluno conclui o curso dele: sem isso, ele ficaria preso em um curso que já terminou |
+| 2026-12-28 | Duas pessoas editando a mesma aula: vale o último envio. A equipe é pequena, e avisar pediria controle de versão |
+| 2026-12-28 | O seed só cria os cursos em um banco sem nenhum curso. Completar o que falta desfaria o que alguém editou ou removeu pela tela |
 
 ## Em aberto
 
@@ -448,4 +473,5 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 - [ ] Quantas horas por semana cabem até lá?
 - [ ] Onde publicar o app? Decidir até o M6
 - [ ] Se o e-mail de segunda-feira entrar: qual serviço de e-mail usar, e como confirmar o endereço no cadastro? Hoje dá para criar conta com o e-mail de outra pessoa
+- [ ] Como dar o papel de admin em produção? Decidir até o M6
 - [ ] Qual é o nome do projeto?

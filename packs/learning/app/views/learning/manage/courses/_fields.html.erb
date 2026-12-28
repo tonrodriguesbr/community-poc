@@ -1,0 +1,15 @@
+<%# locals: (course:, autofocus: false) -%>
+<%# O que se escreve sobre um curso, ao criar e ao editar. -%>
+<% error = course.errors.full_messages_for(:topic).first %>
+<%= render "ui/field", name: "title", label: "Título", value: course.title, autocomplete: "off",
+      autofocus: course.errors.any? ? course.errors.include?(:title) : autofocus, error: course.errors.full_messages_for(:title).first %>
+<%= render "ui/text_area", name: "description", label: "Descrição", value: course.description, rows: 4,
+      hint: "Opcional, até 1.000 letras. Aparece no catálogo e na página do curso.",
+      error: course.errors.full_messages_for(:description).first %>
+<div class="field">
+  <%= label_tag :topic, "Assunto", class: "field__label" %>
+  <%= select_tag :topic, options_from_collection_for_select(Identity.topics, :key, :name, course.topic),
+        include_blank: "Sem assunto", autofocus: error.present?, class: [ "field__input", "field__input--error": error ],
+        aria: { invalid: (true if error), describedby: "topic_note" } %>
+  <%= tag.p error || "Opcional. Sugere o curso a quem quer aprender este assunto.", id: "topic_note", class: error ? "field__error" : "field__hint" %>
+</div>

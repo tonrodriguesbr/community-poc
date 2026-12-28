@@ -1,0 +1,6 @@
+<%# locals: (section:, focus: false) -%>
+<%= turbo_frame_tag "section_#{section.id}", class: "editor-section__heading" do %>
+  <%= tag.h3 section.title, id: "section_#{section.id}_title", class: "editor-section__title", tabindex: -1, autofocus: focus %>
+  <%= render "learning/manage/courses/item_actions", name: section.title,
+        edit: edit_manage_section_path(section), remove: remove_manage_section_path(section) %>
+<% end %>

@@ -1,0 +1,11 @@
+<%# locals: (course:, section:) -%>
+<%= turbo_frame_tag "new_section" do %>
+  <%= form_with url: manage_course_sections_path(course), class: "editor-form", html: { novalidate: true } do %>
+    <%= hidden_field_tag :submission_token, section.submission_token, id: nil %>
+    <%= render "ui/field", name: "title", id: "new_section_title", label: "Título do módulo", value: section.title,
+          autocomplete: "off", error: section.errors.full_messages_for(:title).first %>
+    <div class="editor-form__actions">
+      <%= render "ui/button", label: "Adicionar módulo", variant: :secondary %>
+    </div>
+  <% end %>
+<% end %>

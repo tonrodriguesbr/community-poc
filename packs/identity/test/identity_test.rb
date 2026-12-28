@@ -19,6 +19,56 @@ class IdentityTest < ActiveSupport::TestCase
     assert_nil Identity.profile_by_email(nil)
   end
 
+  test "tells who is an admin now, and nobody without an account is" do
+    assert_equal false, Identity.admin?(@ana.id)
+
+    @ana.update!(role: "admin")
+    assert_equal true, Identity.admin?(@ana.id)
+    [ @bia.id, 0, nil ].each { assert_equal false, Identity.admin?(it), it.inspect }
+
+    @ana.update!(role: "member")
+    assert_equal false, Identity.admin?(@ana.id)
+  end
+
+  # Busca de pessoas
+
+  test "finds people by part of the name, whatever the case and the accents" do
+    joao = create_user("João Ávila", "outro@x.com")
+    decomposed = create_user("Joa\u0303o Prado", "mais-um@x.com")
+
+    [ "joao", "JOÃO", "oão", " joao " ].each { assert_equal [ joao.profile, decomposed.profile ], Identity.search_profiles(it), it }
+    assert_equal [ joao.profile ], Identity.search_profiles("avila")
+    assert_equal [ joao.profile ], Identity.search_profiles("joao  avila")
+    assert_empty Identity.search_profiles("maria")
+  end
+
+  test "finds a person by the whole email, and nobody by part of it" do
+    assert_equal [ @ana.profile ], Identity.search_profiles(" ANA@x.com ")
+    [ "ana@", "@x.com", "ana@x.co", "x.com" ].each { assert_empty Identity.search_profiles(it), it }
+  end
+
+  test "the signs of LIKE only find who has them in the name" do
+    percent = create_user("Ana 100% Rails", "p@x.com")
+    underscore = create_user("bia_dev", "u@x.com")
+
+    assert_equal [ percent.profile ], Identity.search_profiles("0%")
+    assert_equal [ underscore.profile ], Identity.search_profiles("a_d")
+    assert_empty Identity.search_profiles("%%")
+    assert_empty Identity.search_profiles("__")
+  end
+
+  test "searches only from 2 letters on" do
+    [ nil, "", " ", "a", " a ", "%", "\0a" ].each { assert_empty Identity.search_profiles(it), it.inspect }
+    assert_equal [ @ana.profile ], Identity.search_profiles("an")
+  end
+
+  test "brings at most 10 people, in alphabetical order" do
+    11.downto(1) { create_user("Érico #{format("%02d", it)}", "e#{it}@x.com") }
+    create_user("eric", "eric@x.com")
+
+    assert_equal [ "eric", *(1..9).map { "Érico 0#{it}" } ], Identity.search_profiles("eric").map(&:name)
+  end
+
   test "tells whose session it is, without renewing it, and nothing after it ended" do
     session = @ana.sessions.create!
 

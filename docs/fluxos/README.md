@@ -9,8 +9,8 @@
 
 **Quem é quem:**
 
-- **Admin:** papel da conta, dado pelo console, que nasce no M4. Cria cursos, escolhe os instrutores e acessa todos os cursos. Não precisa ser instrutor.
-- **Instrutor:** vínculo com um curso, dado pelo admin (até o M4, pelo seed). Um curso tem um ou mais, e todos sempre têm acesso a ele, sem matrícula.
+- **Admin:** papel da conta, dado pelo console. Cria cursos, escolhe os instrutores e acessa todos os cursos. Não precisa ser instrutor.
+- **Instrutor:** vínculo com um curso, dado pelo admin. Um curso tem um ou mais, e todos sempre têm acesso a ele, sem matrícula.
 - **Aluno:** quem se matriculou no curso.
 
 A mesma pessoa pode ser instrutora em um curso e aluna em outro. Não há painel geral de usuários.
@@ -134,6 +134,9 @@ O roadmap não cobria estes casos. Usei a opção mais simples em cada um; mude 
 | Aula de vídeo | Concluída quando o vídeo termina ou por botão |
 | Vídeo que deixou de permitir incorporação | Mostra link para o YouTube e mantém o botão de concluir |
 | Aula nova em curso já concluído | A conclusão do curso continua valendo |
+| Aula removida que era a única pendente de um aluno | O curso dele passa a concluído |
+| Aula removida com a página dela aberta | A página fica, com o que a pessoa escreve; concluir ou perguntar diz que a aula não existe mais |
+| Pergunta de uma aula removida | Continua no fórum do curso, com "Aula removida" no lugar do título |
 | Trocar o vídeo de uma aula com decisões | As decisões são arquivadas, porque os minutos mudam |
 | Decisão com respostas | Só o minuto pode mudar; pergunta e opções ficam travadas |
 | Semana sem incidente novo | Sua semana mostra o mais recente que a pessoa não concluiu |

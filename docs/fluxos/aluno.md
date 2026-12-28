@@ -191,7 +191,7 @@ flowchart TD
     class E erro
 ```
 
-Têm acesso os matriculados, os instrutores do curso e o admin, papel que nasce no M4. Para quem não é matriculado, posição e conclusão não são salvas.
+Têm acesso os matriculados, os instrutores do curso e o admin. Para quem não é matriculado, posição e conclusão não são salvas.
 
 Se a aula tiver decisões, o vídeo pausa nelas, como mostra a [seção 8](#8-decida-antes-de-ver-m5).
 
@@ -242,6 +242,7 @@ flowchart TD
 - **Texto apagado durante a edição:** o aviso aparece acima do campo, e o que a pessoa escreveu continua à vista. No espaço geral, também.
 - **Publicar o mesmo texto de novo:** na mesma aula e no mesmo minuto, abre a pergunta que já existe.
 - **Sessão encerrada com a aula aberta:** o vídeo, a discussão e o texto ficam, com o aviso e o link para entrar em outra aba. Vale também ao concluir a aula.
+- **Aula removida com a página aberta:** "Concluir aula" e "Perguntar" dizem que ela não existe mais. A página e o texto ficam.
 - **Discussão fora do ar:** só o espaço dela mostra o aviso.
 
 ## 6. Ajudar outras pessoas (M3)

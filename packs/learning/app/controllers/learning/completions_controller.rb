@@ -13,6 +13,11 @@ module Learning
         format.html { redirect_to lesson_path(@lesson), status: :see_other }
         format.turbo_stream { @enrollment = @lesson.course.enrollment_of(current_user_id) }
       end
+    rescue ActiveRecord::RecordNotFound
+      # Quem ensina removeu a aula com esta página aberta: ela fica, com o que a pessoa estiver escrevendo.
+      raise unless request.format.turbo_stream?
+
+      render :missing, status: :not_found
     end
   end
 end

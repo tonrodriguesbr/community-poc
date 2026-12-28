@@ -343,65 +343,6 @@
   gap: 8px 16px;
 }
 
-/* O que Community::Markdown devolve. */
-.markdown {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  color: var(--paper);
-}
-
-/* No máximo 72 letras por linha: ch é a largura do "0", bem maior que a da letra média. O código usa a
-   largura toda, porque tem rolagem própria. */
-.markdown > :not(pre) {
-  max-width: 48ch;
-}
-
-.markdown__raw {
-  white-space: pre-wrap;
-}
-
-.markdown strong {
-  font-weight: 600;
-}
-
-.markdown a {
-  text-decoration-color: currentColor;
-}
-
-.markdown code {
-  padding: 1px 5px;
-  background: var(--ink);
-  font: 400 .875em/1.6 var(--font-mono);
-}
-
-.markdown pre {
-  padding: 16px;
-  overflow-x: auto;
-  border: var(--border-dark);
-  background: var(--ink);
-  overflow-wrap: normal;
-}
-
-.markdown pre code {
-  padding: 0;
-  font-size: 13px;
-}
-
-.markdown :is(ul, ol) {
-  padding-left: 24px;
-}
-
-.markdown :is(li, blockquote) > * + * {
-  margin-top: 8px;
-}
-
-.markdown blockquote {
-  padding-left: 16px;
-  border-left: 2px solid var(--mist-2);
-  color: var(--mist);
-}
-
 .writing {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

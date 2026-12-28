@@ -5,6 +5,7 @@ require_relative "../../course_factory"
 # porque uma conexão não vê o que a outra ainda não confirmou.
 class Learning::ConcurrencyTest < ActiveSupport::TestCase
   include CourseFactory
+  include AccountsTestHelper
 
   self.use_transactional_tests = false
 
@@ -20,6 +21,149 @@ class Learning::ConcurrencyTest < ActiveSupport::TestCase
 
     assert_equal [ @course.first_lesson ] * 2, lessons
     assert_equal 1, @course.enrollments.count
+  end
+
+  test "the same course form sent twice at once creates one course" do
+    @admins << ADMIN
+    @accounts << INSTRUCTOR
+    token = SecureRandom.uuid
+    create = ->(title) { Learning::Course.create_by(ADMIN, token:, title:, description: "", topic: "", instructor_ids: [ "10" ]) }
+
+    first, second = while_uncommitted(-> { create.("Um") }) { create.("Dois") }
+
+    assert_equal first, second
+    assert_equal [ "Dois" ], Learning::Course.where(submission_token: token).pluck(:title)
+  end
+
+  test "a course does not go back to draft while someone starts it" do
+    results = while_uncommitted(-> { @course.start(ANA) }) { Learning::Course.find(@course.id).unpublish }
+
+    assert_equal :enrolled, results.last
+    assert_predicate @course.reload, :published?
+    assert_equal [ ANA ], @course.enrollments.pluck(:user_id)
+  end
+
+  test "nobody starts a course while it goes back to draft" do
+    results = while_uncommitted(-> { @course.unpublish }) { Learning::Course.find(@course.id).start(ANA) }
+
+    assert_equal :draft, results.first
+    assert_predicate @course.reload, :draft?
+    assert_empty @course.enrollments
+  end
+
+  test "publishing twice at once publishes" do
+    @course.draft!
+
+    assert_equal [ :published, :published ],
+      while_uncommitted(-> { @course.publish }) { Learning::Course.find(@course.id).publish }
+  end
+
+  test "two people removing the last two lessons of a published course leave one" do
+    first, second = @course.lessons.to_a
+
+    results = while_uncommitted(-> { @course.remove_lesson(first) }) do
+      Learning::Course.find(@course.id).remove_lesson(Learning::Lesson.find(second.id))
+    end
+
+    assert_equal [ :removed, :last_lesson ], results
+    assert_equal [ second ], @course.lessons.to_a
+  end
+
+  test "a lesson stays when someone starts it while it is removed" do
+    enroll(ANA, @course)
+    lesson = @course.first_lesson
+    save = -> { Learning::LessonProgress.record_position(user_id: ANA, lesson:, seconds: 10, from: 0) }
+
+    results = while_uncommitted(save) { Learning::Course.find(@course.id).remove_lesson(Learning::Lesson.find(lesson.id)) }
+
+    assert_equal [ :saved, :started ], results
+    assert_equal 10, Learning::LessonProgress.position_of(user_id: ANA, lesson:)
+  end
+
+  test "a lesson stays when it is removed in the middle of a completion" do
+    enrollment = enroll(ANA, @course)
+    lesson = @course.first_lesson
+    removal = nil
+
+    # O que complete faz primeiro é travar a matrícula. Só depois ele precisa da aula.
+    completed = ApplicationRecord.transaction do
+      enrollment.lock!
+      removal = Thread.new do
+        ApplicationRecord.connection_pool.with_connection do
+          Learning::Course.find(@course.id).remove_lesson(Learning::Lesson.find(lesson.id))
+        end
+      end
+      wait_until_blocked
+      Learning::LessonProgress.complete(user_id: ANA, lesson:)
+    end
+
+    assert_equal [ true, :started ], [ completed, removal.value ]
+  end
+
+  test "a lesson removed while someone saves the position or completes it records nothing" do
+    enroll(ANA, @course)
+    3.times { create_lesson(@course.sections.first, position: it + 3) }
+
+    [ ->(lesson) { Learning::LessonProgress.record_position(user_id: ANA, lesson:, seconds: 10, from: 0) },
+      ->(lesson) { Learning::LessonProgress.complete(user_id: ANA, lesson:) } ].each do |study|
+      lesson = @course.first_lesson
+      stale = Learning::Lesson.find(lesson.id)
+
+      results = while_uncommitted(-> { @course.remove_lesson(lesson) }) do
+        study.(stale)
+      rescue ActiveRecord::RecordNotFound
+        :not_found
+      end
+
+      assert_equal [ :removed, :not_found ], results
+      assert_empty Learning::LessonProgress.all
+    end
+  end
+
+  test "the video stays when someone starts the lesson while it is changed" do
+    enroll(ANA, @course)
+    lesson = @course.first_lesson
+    save = -> { Learning::LessonProgress.record_position(user_id: ANA, lesson:, seconds: 10, from: 0) }
+
+    _, revised = while_uncommitted(save) do
+      Learning::Lesson.find(lesson.id).revise(title: "Outro", link: "https://youtu.be/_G9wgHlFSQA", external_video_author: "Canal")
+    end
+
+    assert_not revised
+    assert_equal "dQw4w9WgXcQ", lesson.reload.external_video_id
+  end
+
+  test "completing the other lesson while the last pending one is removed completes the course" do
+    enrollment = enroll(ANA, @course)
+    first, second = @course.lessons.to_a
+
+    results = while_uncommitted(-> { Learning::LessonProgress.complete(user_id: ANA, lesson: first) }) do
+      Learning::Course.find(@course.id).remove_lesson(Learning::Lesson.find(second.id))
+    end
+
+    assert_equal [ true, :removed ], results
+    assert_predicate enrollment.reload, :completed?
+  end
+
+  test "two people adding at once keep both sections and both lessons, in an order that does not change" do
+    add_section = ->(title) { Learning::Course.find(@course.id).add_section(title:) }
+    while_uncommitted(-> { add_section.("Um") }) { add_section.("Dois") }
+    assert_equal [ [ "Um", 2 ], [ "Dois", 3 ] ], @course.reload.sections.last(2).map { [ it.title, it.position ] }
+
+    section = @course.sections.first
+    add_lesson = ->(title) { Learning::Section.find(section.id).add_lesson(kind: "text", title:, body: "Texto") }
+    while_uncommitted(-> { add_lesson.("Um") }) { add_lesson.("Dois") }
+    assert_equal [ [ "Um", 3 ], [ "Dois", 4 ] ], section.reload.lessons.last(2).map { [ it.title, it.position ] }
+  end
+
+  test "the same lesson form sent twice at once creates one lesson" do
+    section, token = @course.sections.first, SecureRandom.uuid
+    add = ->(title) { Learning::Section.find(section.id).add_lesson(token:, kind: "text", title:, body: "Texto") }
+
+    first, second = while_uncommitted(-> { add.("Um") }) { add.("Dois") }
+
+    assert_equal first, second
+    assert_equal [ "Dois" ], Learning::Lesson.where(submission_token: token).pluck(:title)
   end
 
   test "two first positions at once keep one record" do

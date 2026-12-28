@@ -9,18 +9,21 @@ class Learning::SeedsTest < ActiveSupport::TestCase
       "Rails: filas, Hotwire e arquitetura" => "rails" }, topics)
   end
 
-  test "running again gives a topic to a course without one, and keeps the one it has" do
+  test "running again with any course creates and changes nothing" do
     first, second = Learning::Course.order(:id).to_a
-    first.update!(topic: nil)
-    second.update!(topic: "jobs")
-    seed
+    first.update!(title: "Outro título", topic: nil)
+    first.sections.first.update!(title: "Outro módulo")
+    first.lessons.last.destroy!
+    second.enrollments.first.destroy!
+    assert_no_changes(-> { everything }) { seed }
 
-    assert_equal %w[ postgresql jobs ], topics.values
+    [ Learning::Enrollment, Learning::Lesson, Learning::Section, Learning::CourseInstructor ].each(&:delete_all)
+    Learning::Course.where.not(id: first).delete_all
+    first.draft!
+    assert_no_changes(-> { everything }) { seed }
   end
 
   test "enrolls only fictitious members, once, and nobody who teaches the course" do
-    seed
-
     [ 5, 4 ].zip(Learning::Course.order(:id)) do |count, course|
       members = course.enrollments.pluck(:user_id)
       assert_equal [ count, count ], [ members.size, members.uniq.size ]
@@ -41,6 +44,11 @@ class Learning::SeedsTest < ActiveSupport::TestCase
 
   private
     def seed = %w[ identity learning ].each { load Rails.root.join("packs/#{it}/db/seeds.rb") }
+
+    def everything
+      [ Learning::Course, Learning::CourseInstructor, Learning::Section, Learning::Lesson, Learning::Enrollment ]
+        .map { it.order(:id).map(&:attributes) }
+    end
 
     def fictitious
       %w[ bruna caio dalva elias fernanda gil helena igor ].map { Identity.profile_by_email("#{it}.membro@example.com").id }

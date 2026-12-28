@@ -1,0 +1,16 @@
+<%# locals: (course:) -%>
+<% if course.draft? %>
+  <%= form_with url: manage_course_publication_path(course) do %>
+    <%= render "ui/button", label: "Publicar" %>
+  <% end %>
+<% elsif course.published? %>
+  <%# Em outra aba: nesta pode haver uma aula sendo escrita. %>
+  <p><%= link_to "Ver a página do curso", course_path(course), target: "_blank" %></p>
+  <% if course.unpublishable? %>
+    <%= render "ui/link_button", label: "Voltar para rascunho", href: remove_manage_course_publication_path(course), variant: :text %>
+  <% else %>
+    <p>Este curso já teve alunos e não volta mais para rascunho: eles perderiam o acesso.</p>
+  <% end %>
+<% else %>
+  <p>Um curso arquivado não volta a ser publicado por aqui.</p>
+<% end %>

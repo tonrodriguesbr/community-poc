@@ -1,2 +1,2 @@
 <%# locals: (lesson:) -%>
-<div class="lesson__text"><%= simple_format h(lesson.body), {}, sanitize: false %></div>
+<div class="markdown"><%= lesson.html %></div>

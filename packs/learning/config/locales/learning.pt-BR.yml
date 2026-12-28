@@ -1,0 +1,25 @@
+pt-BR:
+  learning:
+    statuses:
+      draft: Rascunho
+      published: Publicado
+      archived: Arquivado
+    kinds:
+      video: Vídeo
+      text: Texto
+    people_found:
+      zero: Ninguém encontrado. A pessoa precisa ter uma conta.
+      one: 1 pessoa encontrada
+      other: "%{count} pessoas encontradas"
+  activerecord:
+    attributes:
+      learning/course:
+        title: O título
+        description: A descrição
+        topic: O assunto
+      learning/section:
+        title: O título
+      learning/lesson:
+        title: O título
+        body: O texto
+        external_video_author: O nome do canal

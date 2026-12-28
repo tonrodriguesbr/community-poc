@@ -1,0 +1,7 @@
+<% if @obstacle == :removed %>
+  <%= turbo_stream.remove "lesson_#{@lesson.id}_item" %>
+  <%= turbo_stream.replace "course_publication", partial: "learning/manage/publications/publication", locals: { course: @course } %>
+<% else %>
+  <%= turbo_stream.replace "lesson_#{@lesson.id}", partial: "learning/manage/lessons/removal",
+        locals: { lesson: @lesson, course: @course, obstacle: @obstacle } %>
+<% end %>

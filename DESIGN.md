@@ -131,6 +131,9 @@ O padrão a guardar: quanto maior o título, mais apertadas as letras; quanto me
 | Tela | Como usar |
 |---|---|
 | Menu | Links na barra, a partir de 800px. Abaixo disso, só as iniciais da pessoa e o botão "Menu", que abre um painel `ink-2` logo abaixo da barra |
+| Gestão de cursos | Cartões do catálogo, com o estado em rótulo mono acima do título. "Criar curso" é o único `gold`, e só o admin o vê |
+| Editor do curso | Um módulo por bloco com linha, com as aulas numeradas em mono, como o aluno as vê. O formulário abre sobre `ink-2`, no lugar do botão que o abriu, e os botões dele são secundários. O tipo da aula escolhido fica em bloco `blue`. A prévia do vídeo tem até 560px de largura. "Publicar" é o único `gold`; uma confirmação abre no mesmo lugar, sobre `ink-2`. "Editar" e "Remover" são links em `mist` abaixo de cada título |
+| Escolher instrutores | Pessoas em linhas de 1px, com o que fazem em `mist`; "Escolher" e "Tirar" são links em texto |
 | Lista de aulas | Linhas de 1px, número em mono; a aula atual em bloco `blue` |
 | Aula | Vídeo sobre `ink`; discussão abaixo dele, separada por linha, e lista de aulas ao lado. Em tela estreita, a lista vem depois da discussão. O único `gold` é o de concluir a aula |
 | Minuto do vídeo | Etiqueta mono com borda `gold`: `12:34`. Em uma lista, fica logo depois do título da aula |
@@ -144,6 +147,7 @@ O padrão a guardar: quanto maior o título, mais apertadas as letras; quanto me
 | Editar e apagar | Links em `mist` abaixo do próprio texto. A marca "Editada" vem ao lado da data. A confirmação mostra o texto sobre `ink-2`, com "Apagar de vez" em `gold` |
 | Sessão encerrada em uma conversa | Aviso com borda `error` sobre `ink`, preso ao pé da tela enquanto a conversa está à vista |
 | Texto de uma conversa | Geist 16px em `paper`. Código em Geist Mono sobre `ink`, com borda e rolagem própria no bloco; citação em `mist` com uma linha à esquerda |
+| Texto de uma aula | Como o de uma conversa, com o código sobre `ink-2`, porque a página já é `ink` |
 | Fórum na página do curso | Duas conversas em cartões com linha; "Ninguém respondeu ainda" em `gold`. No catálogo, só um link em texto |
 | Primeiro acesso | Uma etapa por tela, com barra de progresso; ao lado, cartão `paper` que mostra como a comunidade vai ver a pessoa. "Preencher depois" sempre visível |
 | Incidente: pistas | Grade colada, com tipo em rótulo mono e título; aberta, o conteúdo aparece em Geist Mono sobre `ink-2`, com rolagem própria |

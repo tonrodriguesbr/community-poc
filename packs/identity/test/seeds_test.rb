@@ -9,6 +9,10 @@ class Identity::SeedsTest < ActiveSupport::TestCase
     assert_empty Identity::User.where(headline: nil)
   end
 
+  test "nobody is an admin" do
+    assert_equal [ "member" ], Identity::User.distinct.pluck(:role)
+  end
+
   test "fills only what is empty, and only in the fictitious accounts" do
     edited, emptied = Identity::User.order(:id).first(2)
     edited.update!(headline: "Escrito depois")

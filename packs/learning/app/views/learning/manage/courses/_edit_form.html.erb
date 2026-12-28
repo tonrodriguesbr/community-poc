@@ -1,0 +1,10 @@
+<%# locals: (course:) -%>
+<%= turbo_frame_tag "course_details", class: "editor__details" do %>
+  <%= form_with url: manage_course_path(course), method: :patch, class: "editor-form", html: { novalidate: true } do %>
+    <%= render "learning/manage/courses/fields", course:, autofocus: true %>
+    <div class="editor-form__actions">
+      <%= render "ui/button", label: "Salvar curso", variant: :secondary %>
+      <%= render "ui/link_button", label: "Voltar", href: manage_course_path(course), variant: :text %>
+    </div>
+  <% end %>
+<% end %>
