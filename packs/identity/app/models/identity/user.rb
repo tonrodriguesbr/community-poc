@@ -50,10 +50,10 @@ module Identity
       Topic::ALL.select { it.key.in?(chosen) }
     end
 
-    # Troca os interesses por estes, com as chaves dos assuntos. Com uma chave fora da lista, não grava
-    # nada. A trava faz dois envios ao mesmo tempo passarem um depois do outro.
+    # Troca os interesses por estes, com as chaves dos assuntos. Com uma chave fora da lista, ou com
+    # algo que nem é uma lista, não grava nada. A trava faz dois envios ao mesmo tempo passarem um depois do outro.
     def choose_topics(learn: [], help: [])
-      if (learn + help - Topic::ALL.map(&:key)).any?
+      unless [ learn, help ].all? { it.is_a?(Array) && (it - Topic::ALL.map(&:key)).empty? }
         errors.add(:interests, :inclusion)
         return false
       end

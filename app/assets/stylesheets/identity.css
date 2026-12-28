@@ -81,9 +81,15 @@
   color: var(--ink);
 }
 
-.member-card__heading,
+.member-card__intro,
+.member-card__label,
 .member-card__headline {
   color: var(--slate);
+}
+
+.member-card__intro {
+  font-size: 14px;
+  line-height: 1.55;
 }
 
 .member-card__person {

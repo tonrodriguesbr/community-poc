@@ -24,11 +24,13 @@ module Identity
         @user = User.find(current_user_id)
       end
 
-      # Cada etapa grava só as próprias respostas. Nenhum assunto marcado chega como lista vazia.
+      # Cada etapa grava só as próprias respostas. Sem nenhum assunto marcado, o navegador não envia a
+      # lista. O que chega em outro formato vai para o model, que recusa: um permit o descartaria, e a
+      # falta apagaria os assuntos gravados.
       def save_answers
         case @step
         when "apresentacao" then @user.update(params.permit(:headline, :current_work))
-        when "assuntos" then @user.choose_topics(**params.permit(learn: [], help: []).to_h.symbolize_keys)
+        when "assuntos" then @user.choose_topics(learn: params.fetch(:learn, []), help: params.fetch(:help, []))
         when "tempo"
           answers = params.permit(:weekly_time).to_h
           later? ? @user.update(answers) : @user.finish_onboarding(answers)

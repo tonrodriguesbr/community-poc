@@ -2,7 +2,7 @@
 <%# Como os outros membros veem a pessoa. Começa com o que está gravado, e o JavaScript acompanha o que
     ela responde. A linha vazia não aparece. -%>
 <aside class="member-card" aria-label="Como a comunidade vai ver você">
-  <p class="label member-card__heading">É assim que a comunidade vai ver você</p>
+  <p class="member-card__intro">É assim que a comunidade vai ver você</p>
   <div class="member-card__person">
     <span class="member-card__initials" aria-hidden="true"><%= profile.initials %></span>
     <div class="member-card__lines">
@@ -15,7 +15,7 @@
         data: { identity__member_card_target: "line", answer: "current_work" } %>
   <% { "learn[]" => [ "Quer aprender", learning ], "help[]" => [ "Pode ajudar em", helping ] }.each do |answer, (label, topics)| %>
     <%= tag.div hidden: topics.empty?, data: { identity__member_card_target: "line", answer: } do %>
-      <p class="label member-card__heading"><%= label %></p>
+      <p class="label member-card__label"><%= label %></p>
       <p data-text><%= topics.map(&:name).join(", ") %></p>
     <% end %>
   <% end %>

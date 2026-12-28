@@ -25,6 +25,22 @@ class Identity::ReturnPathTest < ActiveSupport::TestCase
     assert_equal "/", Identity::ReturnPath.for("/?#{"a=1&" * 300}")
   end
 
+  test "one path waiting for the login and another for the end of the first access fit in the cookie" do
+    longest = "/?q=#{"a" * (Identity::ReturnPath::MAX_BYTES - 6)}"
+    assert_equal longest, Identity::ReturnPath.for(longest)
+    assert_equal "/", Identity::ReturnPath.for("#{longest}a")
+
+    cookies = ActionDispatch::Request.new(Rails.application.env_config.merge("HTTP_HOST" => "localhost")).cookie_jar
+    session = { session_id: SecureRandom.hex(16), _csrf_token: SecureRandom.urlsafe_base64(32), return_to: longest,
+      after_onboarding: Identity::ReturnPath.keep(longest, user_id: 2**62) }
+
+    # Acima de 4 KB, o Rails levanta CookieOverflow.
+    assert_nothing_raised { cookies.encrypted[:_community_poc_session] = { value: session } }
+    assert_raises(ActionDispatch::Cookies::CookieOverflow) do
+      cookies.encrypted[:_community_poc_session] = { value: session.merge(return_to: longest * 3) }
+    end
+  end
+
   test "after the first access, goes to the page asked for before the account" do
     assert_equal "/incidentes/1", after_onboarding("/incidentes/1")
     assert_equal "/", after_onboarding("/")

@@ -8,8 +8,9 @@ module Identity
     INTERNAL = %r{\A/(?![/\\])[^[:cntrl:]]*\z}
 
     # Fica guardado em um cookie, que tem no máximo 4 KB depois de cifrado e leva também o token
-    # CSRF. A medida é a do JSON que vai para lá, porque nele um caractere como & ocupa 6 bytes.
-    MAX_BYTES = 1_500
+    # CSRF. Podem ser dois ao mesmo tempo: o que espera o fim do primeiro acesso e o que espera o login.
+    # A medida é a do JSON que vai para lá, porque nele um caractere como & ocupa 6 bytes.
+    MAX_BYTES = 750
 
     def self.for(path)
       path = path.to_s

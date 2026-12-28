@@ -149,7 +149,8 @@ class Identity::UserTest < ActiveSupport::TestCase
     user = create_user
     user.choose_topics(learn: %w[ rails ], help: %w[ jobs ])
 
-    [ { learn: %w[ testing cobol ] }, { learn: %w[ testing ], help: %w[ Rails ] }, { help: [ "" ] } ].each do |answers|
+    [ { learn: %w[ testing cobol ] }, { learn: %w[ testing ], help: %w[ Rails ] }, { help: [ "" ] },
+      { learn: "cobol" }, { learn: "rails" }, { help: { "a" => "rails" } }, { learn: nil } ].each do |answers|
       user.errors.clear
       assert_not user.choose_topics(**answers), answers.inspect
       assert_equal [ "Um dos assuntos não está na lista" ], user.errors.full_messages
