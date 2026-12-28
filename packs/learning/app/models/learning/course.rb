@@ -115,7 +115,7 @@ module Learning
 
     # Apaga a aula. Devolve :removed ou o que a impediu.
     def remove_lesson(lesson)
-      with_lock { remove([ lesson.lock! ]) { lesson.destroy! } }
+      with_lock { remove([ lesson ]) { lesson.destroy! } }
     end
 
     # Apaga o módulo e as aulas dele. confirmed são as aulas que a confirmação mostrou.
@@ -217,7 +217,8 @@ module Learning
       # terminou o curso.
       def remove(removed)
         in_progress = enrollments.where(completed_at: nil).order(:id).lock.to_a
-        Lesson.where(id: removed.map(&:id)).order(:id).lock.load
+        # Com erro se outra pessoa já apagou alguma.
+        Lesson.lock.find(removed.map(&:id).sort)
         obstacle = removal_obstacle(removed)
         return obstacle if obstacle
 

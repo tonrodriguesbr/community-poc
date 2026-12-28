@@ -1,8 +1,8 @@
 <%= turbo_frame_tag "course_publication", class: "publication" do %>
   <%= tag.p t("learning.statuses.#{@course.status}"), class: "label", data: { status: @course.status } %>
   <% if @course.unpublishable? %>
-    <%= form_with url: manage_course_publication_path(@course), method: :delete, class: "confirmation" do %>
-      <%= tag.p "Voltar este curso para rascunho?", class: "confirmation__question", tabindex: -1, autofocus: true %>
+    <%= form_with url: manage_course_publication_path(@course), method: :delete, class: "editor-confirmation" do %>
+      <%= tag.p "Voltar este curso para rascunho?", class: "editor-confirmation__question", tabindex: -1, autofocus: true %>
       <p>Ele sai do catálogo, e só quem ensina e os admins continuam a vê-lo.</p>
       <div class="editor-form__actions">
         <%= render "ui/button", label: "Voltar para rascunho", variant: :secondary %>

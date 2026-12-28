@@ -131,7 +131,7 @@
 }
 
 /* Um formulário ou uma confirmação usa a largura toda, com o número acima. */
-.editor-lesson:has(.editor-form, .confirmation) {
+.editor-lesson:has(.editor-form, .editor-confirmation) {
   grid-template-columns: minmax(0, 1fr);
 }
 
@@ -143,7 +143,7 @@
 }
 
 /* O que a pessoa precisa saber antes de confirmar, e o que ela pode fazer. */
-.confirmation {
+.editor-confirmation {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
@@ -153,12 +153,12 @@
   background: var(--ink-2);
 }
 
-.confirmation__question {
+.editor-confirmation__question {
   color: var(--paper);
   font-weight: 600;
 }
 
-.confirmation__items {
+.editor-confirmation__items {
   display: grid;
   gap: 4px;
   padding-left: 20px;

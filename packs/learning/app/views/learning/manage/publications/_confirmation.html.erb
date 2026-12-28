@@ -1,9 +1,9 @@
 <%# locals: (course:, sections:) -%>
 <%# Envia os módulos que mostrou: se outro ficar vazio antes de a pessoa confirmar, o servidor pergunta de novo. -%>
-<%= form_with url: manage_course_publication_path(course), class: "confirmation" do %>
-  <%= tag.p "Publicar mesmo assim?", class: "confirmation__question", tabindex: -1, autofocus: true %>
+<%= form_with url: manage_course_publication_path(course), class: "editor-confirmation" do %>
+  <%= tag.p "Publicar mesmo assim?", class: "editor-confirmation__question", tabindex: -1, autofocus: true %>
   <p>Estes módulos não têm aulas, e os alunos não os verão:</p>
-  <ul class="confirmation__items">
+  <ul class="editor-confirmation__items">
     <% sections.each do |section| %>
       <li><%= section.title %><%= hidden_field_tag "section_ids[]", section.id, id: nil %></li>
     <% end %>

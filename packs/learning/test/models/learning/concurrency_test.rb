@@ -80,6 +80,26 @@ class Learning::ConcurrencyTest < ActiveSupport::TestCase
     assert_equal 10, Learning::LessonProgress.position_of(user_id: ANA, lesson:)
   end
 
+  test "a lesson stays when it is removed in the middle of a completion" do
+    enrollment = enroll(ANA, @course)
+    lesson = @course.first_lesson
+    removal = nil
+
+    # O que complete faz primeiro é travar a matrícula. Só depois ele precisa da aula.
+    completed = ApplicationRecord.transaction do
+      enrollment.lock!
+      removal = Thread.new do
+        ApplicationRecord.connection_pool.with_connection do
+          Learning::Course.find(@course.id).remove_lesson(Learning::Lesson.find(lesson.id))
+        end
+      end
+      wait_until_blocked
+      Learning::LessonProgress.complete(user_id: ANA, lesson:)
+    end
+
+    assert_equal [ true, :started ], [ completed, removal.value ]
+  end
+
   test "a lesson removed while someone saves the position or completes it records nothing" do
     enroll(ANA, @course)
     3.times { create_lesson(@course.sections.first, position: it + 3) }
