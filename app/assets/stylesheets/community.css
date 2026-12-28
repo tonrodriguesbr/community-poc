@@ -208,15 +208,19 @@
   display: none;
 }
 
-.answers__acceptance {
+/* Os botões e links de uma conversa ou resposta. */
+.controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 8px 16px;
+}
+
+.answers__item .controls {
   margin-top: 16px;
 }
 
-.answers__accepted {
+.controls__accepted {
   padding: 6px 10px;
   background: var(--blue);
   color: var(--paper);
@@ -319,6 +323,12 @@
 .writing__intro {
   display: grid;
   gap: 12px;
+}
+
+.writing__quote {
+  padding: 24px 20px;
+  border: var(--border-dark);
+  background: var(--ink-2);
 }
 
 .writing__form {

@@ -139,6 +139,7 @@ O padrão a guardar: quanto maior o título, mais apertadas as letras; quanto me
 | Pessoa em uma conversa | Quadrado com as iniciais em mono e borda de 1px, nome em destaque e o que ela faz em `mist` |
 | Comunidade e fórum do curso | Lista à esquerda, com a conversa aberta em bloco `blue`; a conversa à direita sobre `ink-2`. Em tela estreita, a conversa vem antes da lista |
 | Filtros da lista | Uma linha de opções com borda de 1px; as escolhidas em bloco `blue`. "Sem resposta" fica separado dos assuntos |
+| Editar e apagar | Links em `mist` abaixo do próprio texto. A marca "Editada" vem ao lado da data. A confirmação mostra o texto sobre `ink-2`, com "Apagar de vez" em `gold` |
 | Sessão encerrada em uma conversa | Aviso com borda `error` sobre `ink`, preso ao pé da tela enquanto a conversa está à vista |
 | Texto de uma conversa | Geist 16px em `paper`. Código em Geist Mono sobre `ink`, com borda e rolagem própria no bloco; citação em `mist` com uma linha à esquerda |
 | Fórum na página do curso | Duas conversas em cartões com linha; "Ninguém respondeu ainda" em `gold`. No catálogo, só um link em texto |

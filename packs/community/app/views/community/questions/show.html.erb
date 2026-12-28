@@ -6,6 +6,7 @@
   <%= tag.article class: "conversation", data: {
         controller: "community--session community--conversation",
         community__session_login_path_value: login_path,
+        community__conversation_focus_value: flash[:focus],
         community__conversation_url_value: question_answers_path(@question, list_params),
         community__conversation_stream_value: Turbo::StreamsChannel.signed_stream_name(@question),
         action: "turbo:before-fetch-response->community--session#check

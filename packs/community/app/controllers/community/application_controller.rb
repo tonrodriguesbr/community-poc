@@ -18,6 +18,15 @@ module Community
         @question = Question.find(params[:question_id])
       end
 
+      # A conversa foi apagada com a página aberta. O aviso entra no lugar dela, e o que a pessoa está
+      # escrevendo continua à vista: uma página de erro o levaria junto.
+      def show_removed(error)
+        raise error unless turbo_frame_request? || request.format.turbo_stream?
+
+        # Um formulário do Turbo aceita os dois formatos, e o Rails escolheria a página inteira.
+        render "community/questions/removed", formats: turbo_frame_request? ? :html : :turbo_stream, status: :not_found
+      end
+
       # Um campo de texto do formulário. Em outro formato, como uma lista ou um arquivo, não vale.
       def text_param(name) = params[name].then { it if it.is_a?(String) }
 

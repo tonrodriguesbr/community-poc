@@ -3,11 +3,9 @@ module Community
   class Question < ApplicationRecord
     include Written
 
-    # Da mais antiga para a mais nova.
+    # Da mais antiga para a mais nova. O banco as apaga junto com a conversa.
     has_many :answers, -> { order(:created_at, :id) }
     belongs_to :accepted_answer, class_name: "Community::Answer", optional: true
-
-    after_commit :signal_change, on: %i[ update destroy ], if: -> { destroyed? || saved_changes? }
 
     # Só vêm preenchidos na lista.
     attribute :answers_count, :integer

@@ -4,6 +4,12 @@
     para o botão da resposta toggled. -%>
 <h1 class="conversation__title">Conversa sobre <%= question.topic_name %></h1>
 <%= render "community/questions/message", message: question, author: authors[question.user_id] %>
+<% if question.written_by?(current_profile.id) %>
+  <div class="controls">
+    <%= render "ui/link_button", label: "Editar", href: edit_question_path(question, list_params), variant: :text %>
+    <%= render "ui/link_button", label: "Apagar", href: delete_question_path(question, list_params), variant: :text %>
+  </div>
+<% end %>
 
 <section class="conversation__answers" aria-labelledby="answers_title">
   <h2 id="answers_title" class="conversation__heading"><%= question.answers.empty? ? "Ninguém respondeu ainda" : t("community.answers", count: question.answers.size) %></h2>
@@ -12,7 +18,7 @@
     <% question.answers.each do |answer| %>
       <%= tag.li id: answer.dom_id, class: "answers__item", tabindex: -1, autofocus: answer == focus do %>
         <%= render "community/questions/message", message: answer, author: authors[answer.user_id] %>
-        <%= render "community/answers/acceptance", question:, answer:, focus: answer == toggled %>
+        <%= render "community/answers/controls", question:, answer:, focus: answer == toggled %>
       <% end %>
     <% end %>
   </ol>

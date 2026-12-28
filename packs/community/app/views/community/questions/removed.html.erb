@@ -1,0 +1,3 @@
+<%= turbo_frame_tag Community::Question.new(id: params[:question_id]).block_id do %>
+  <%= render "community/questions/removed" %>
+<% end %>

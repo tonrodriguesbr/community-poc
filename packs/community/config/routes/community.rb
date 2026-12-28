@@ -1,6 +1,9 @@
 scope module: :community, format: false, constraints: { id: /\d+/ } do
-  resources :questions, path: "comunidade", path_names: { new: "nova" }, only: %i[ index show new create ] do
-    resources :answers, path: "respostas", only: %i[ index create ]
+  resources :questions, path: "comunidade", path_names: { new: "nova", edit: "editar" } do
+    get :delete, path: "apagar", on: :member
+    resources :answers, path: "respostas", path_names: { edit: "editar" }, except: %i[ show new ] do
+      get :delete, path: "apagar", on: :member
+    end
     resource :acceptance, path: "resposta-aceita", only: %i[ update destroy ]
   end
 end

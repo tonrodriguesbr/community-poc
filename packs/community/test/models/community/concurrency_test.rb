@@ -47,6 +47,63 @@ class Community::ConcurrencyTest < ActiveSupport::TestCase
     assert_equal 0, Community::Answer.count
   end
 
+  test "answering, editing, accepting or removing while the conversation is being removed finds nothing" do
+    [ ->(question, _) { reply(question, body: "Tarde") },
+      ->(_, answer) { answer.edit(user_id: BETO, body: "Tarde") },
+      ->(question, answer) { question.accept(answer.id, user_id: ANA) },
+      ->(_, answer) { answer.remove(user_id: BETO) },
+      ->(question, _) { question.remove(user_id: ANA) } ].each do |late_action|
+      question = publish
+      answer = reply(question)
+      late_question = Community::Question.find(question.id)
+
+      _, error = while_uncommitted(-> { question.remove(user_id: ANA) }) do
+        assert_raises(ActiveRecord::RecordNotFound) { late_action.call(late_question, answer) }
+      end
+
+      assert_kind_of ActiveRecord::RecordNotFound, error
+      assert_equal [ 0, 0 ], [ Community::Question.count, Community::Answer.count ]
+    end
+  end
+
+  test "removing the conversation while someone answers, edits, accepts or removes takes everything" do
+    [ ->(question, _) { reply(question, body: "Na hora") },
+      ->(_, answer) { answer.edit(user_id: BETO, body: "Na hora") },
+      ->(question, answer) { question.accept(answer.id, user_id: ANA) },
+      ->(_, answer) { answer.remove(user_id: BETO) } ].each do |action|
+      question = publish
+      answer, accepted = reply(question), reply(question, body: "Aceita")
+      question.accept(accepted.id, user_id: ANA)
+      late_question = Community::Question.find(question.id)
+
+      while_uncommitted(-> { action.call(question, answer) }) { late_question.remove(user_id: ANA) }
+
+      assert_equal [ 0, 0 ], [ Community::Question.count, Community::Answer.count ]
+    end
+  end
+
+  test "removing the accepted answer and the conversation at once does not leave one waiting for the other" do
+    question = publish
+    accepted = reply(question)
+    question.accept(accepted.id, user_id: ANA)
+    removing_answer = nil
+
+    # Quem apaga a resposta chega entre a trava da conversa e a remoção dela.
+    ApplicationRecord.transaction do
+      Community::Question.lock.find(question.id)
+      removing_answer = Thread.new do
+        ApplicationRecord.connection_pool.with_connection do
+          assert_raises(ActiveRecord::RecordNotFound) { accepted.remove(user_id: BETO) }
+        end
+      end
+      wait_until_blocked
+      Community::Question.find(question.id).remove(user_id: ANA)
+    end
+    removing_answer.value
+
+    assert_equal [ 0, 0 ], [ Community::Question.count, Community::Answer.count ]
+  end
+
   private
     # Roda o bloco enquanto first já gravou, mas ainda não confirmou. É o pior momento para ele.
     def while_uncommitted(first, &block)

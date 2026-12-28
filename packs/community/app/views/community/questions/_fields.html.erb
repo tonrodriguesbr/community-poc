@@ -9,5 +9,5 @@
   <%= tag.p error, id: "topic_note", class: "field__error" if error %>
 </div>
 <%= render "ui/text_area", name: "body", label: "Texto", value: question.body, rows: 10,
-      hint: t("community.markdown_hint"), error: question.errors.full_messages_for(:body).first,
+      hint: t("community.markdown_hint"), error: question.body_error,
       autofocus: error.nil? && question.errors.any? %>

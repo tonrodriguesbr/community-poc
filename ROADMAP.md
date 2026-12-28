@@ -256,6 +256,7 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 - [x] Conversa sem aula nem minuto, com um assunto obrigatório de uma lista fixa
 - [x] Filtros por assunto e "sem resposta". As de atividade mais recente vêm primeiro, em páginas, sem rolagem infinita
 - [x] Respostas em tempo real e resposta aceita funcionam como na aula
+- [x] Quem escreveu edita ou apaga a própria conversa e a própria resposta
 - [x] Quem escreve aparece com o que faz, se tiver contado no primeiro acesso
 - [x] Seed com 12 conversas em todos os assuntos, para o espaço não nascer vazio
 
@@ -421,6 +422,8 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | Se a sessão acaba com uma conversa aberta, a página e o texto ficam, com um aviso e o link para entrar em outra aba |
 | 2026-12-28 | Os filtros e a página da lista ficam no endereço: `assunto`, `sem_resposta` e `pagina`. Um link enviado a outra pessoa abre a mesma lista. O que não vale é ignorado, e depois da última página vem a última |
 | 2026-12-28 | As 12 conversas do seed são das contas fictícias, com datas nas duas semanas anteriores à que ele roda. Rodar de novo não muda nem duplica nada |
+| 2026-12-28 | Apagar uma conversa apaga do banco também as respostas, de qualquer pessoa: fora de contexto elas não servem, e quem apagou não quer que vejam mais. Quem apaga confirma antes, em uma página que diz quantas são |
+| 2026-12-28 | Editar deixa a marca "Editada", sem guardar as versões anteriores, que manteriam o texto que a pessoa quis tirar |
 | 2026-12-28 | Em tela estreita, o menu abre por um botão, com o `popover` do navegador, que funciona sem JavaScript |
 
 ## Em aberto

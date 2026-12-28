@@ -5,9 +5,11 @@ import { cable } from "@hotwired/turbo-rails"
 // comum, com a sessão deste navegador. Só o bloco delas é trocado, e o formulário fica fora dele.
 export default class extends Controller {
   static targets = [ "frame", "form" ]
-  static values = { stream: String, url: String }
+  static values = { stream: String, url: String, focus: String }
 
   async connect() {
+    this.focusOnLoad()
+
     const refresh = () => this.refresh()
     const subscription = await cable.subscribeTo(
       { channel: "Turbo::StreamsChannel", signed_stream_name: this.streamValue },
@@ -32,6 +34,14 @@ export default class extends Controller {
     // Só o reload mantém o que não mudou: definir o endereço, sozinho, trocaria o bloco inteiro.
     this.frameTarget.src ??= this.urlValue
     this.frameTarget.reload()
+  }
+
+  // Depois de editar uma resposta, mostra onde ela está. O Turbo sobe a página ao abrir, e o foco vem depois.
+  focusOnLoad() {
+    if (!this.hasFocusValue) return
+
+    const id = this.focusValue
+    document.addEventListener("turbo:load", () => document.getElementById(id)?.focus(), { once: true })
   }
 
   // A aba voltou a ficar à vista.

@@ -383,6 +383,9 @@ flowchart TD
 - **Publicar o mesmo texto de novo:** no mesmo assunto, abre a conversa que já existe; na mesma conversa, mostra a resposta que já existe.
 - **Respostas:** da mais antiga para a mais nova. As dos outros chegam sem recarregar a página nem mexer no que a pessoa está escrevendo.
 - **Resposta aceita:** só quem começou a conversa marca, troca e desfaz, e pode ser a própria resposta. Ela ganha a etiqueta "Resposta aceita" sem mudar de lugar, a lista mostra que a conversa foi resolvida, e a ordem da lista não muda.
+- **Editar:** só quem escreveu, a qualquer momento. O texto ganha a marca "Editada", que não aparece se nada mudou. Mudar o assunto leva a conversa para o outro filtro, sem mudar a ordem da lista. Um texto igual a outro que a pessoa já publicou no mesmo lugar é recusado.
+- **Apagar:** só quem escreveu, depois de confirmar em uma página que mostra o texto. Apagar uma conversa apaga também as respostas, de qualquer pessoa: fora de contexto elas não servem, e a página diz quantas são. Não dá para desfazer.
+- **Conversa apagada com a página aberta:** "Esta conversa foi apagada" entra no lugar dela. O que a pessoa estava escrevendo continua à vista, sem ser publicado.
 - **Sessão encerrada com a conversa aberta:** o texto fica na tela, com um aviso e o link para entrar em outra aba. Depois de entrar, dá para publicar.
 - **Conta que não existe mais:** a conversa continua, com "Conta removida" no lugar do nome.
 - **Separado dos cursos:** pergunta de aula não aparece aqui, nem na lista nem na contagem, porque só quem tem acesso ao curso pode vê-la.

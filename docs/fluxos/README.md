@@ -108,6 +108,7 @@ Os papéis valem por curso: em um curso onde não é instrutora nem matriculada,
 | Investigar o incidente | Só com conta | Sim | Sim | Sim |
 | Ver o resultado do incidente | Só depois do próprio diagnóstico | Só depois do próprio diagnóstico | Só depois do próprio diagnóstico | Só depois do próprio diagnóstico |
 | Aceitar resposta | Só na própria conversa do espaço geral | Só na própria pergunta | Só na própria pergunta | Só na própria pergunta |
+| Editar ou apagar uma conversa, pergunta ou resposta | Só o que escreveu no espaço geral | Só o que escreveu | Só o que escreveu | Só o que escreveu |
 | Ver o curso em rascunho | Não | Não | Sim | Sim |
 | Editar, publicar e arquivar o curso | Não | Não | Sim | Sim |
 | Criar, editar e arquivar decisões no vídeo | Não | Não | Sim | Sim |
@@ -142,5 +143,6 @@ O roadmap não cobria estes casos. Usei a opção mais simples em cada um; mude 
 | Fórum do curso ainda vazio | A página do curso mostra só o link para abri-lo, e o catálogo não mostra aviso |
 | Pessoa sem apresentação | Aparece só com o nome |
 | Conta que não existe mais | O que ela escreveu continua, com "Conta removida" |
+| Apagar uma conversa que outras pessoas responderam | As respostas são apagadas junto |
 | Dúvida de aula publicada no espaço geral | Fica onde está; não há como mover na POC |
 | Conversa inadequada no espaço geral | O responsável pelo app remove pelo console, como no resto da plataforma |

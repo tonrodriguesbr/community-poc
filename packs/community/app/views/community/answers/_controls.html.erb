@@ -1,0 +1,21 @@
+<%# locals: (question:, answer:, focus:) -%>
+<%# A etiqueta da resposta aceita, para todos. Aceitar, só para quem começou a conversa. Editar e apagar,
+    só para quem escreveu a resposta. -%>
+<% accepted = question.accepted_answer_id == answer.id %>
+<% asker = question.written_by?(current_profile.id) %>
+<% author = answer.written_by?(current_profile.id) %>
+<% if accepted || asker || author %>
+  <div class="controls">
+    <% if accepted %><p class="label controls__accepted">Resposta aceita</p><% end %>
+    <% if asker %>
+      <%= form_with url: question_acceptance_path(question, list_params), method: accepted ? :delete : :put do %>
+        <%= hidden_field_tag :answer_id, answer.id, id: nil unless accepted %>
+        <%= render "ui/button", label: accepted ? "Desfazer" : "Aceitar resposta", variant: accepted ? :text : :secondary, autofocus: focus %>
+      <% end %>
+    <% end %>
+    <% if author %>
+      <%= render "ui/link_button", label: "Editar", href: edit_question_answer_path(question, answer, list_params), variant: :text %>
+      <%= render "ui/link_button", label: "Apagar", href: delete_question_answer_path(question, answer, list_params), variant: :text %>
+    <% end %>
+  </div>
+<% end %>

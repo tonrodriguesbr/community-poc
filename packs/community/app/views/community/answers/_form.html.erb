@@ -2,6 +2,6 @@
 <%= form_with url: question_answers_path(question, list_params), id: "reply", class: "writing__form", html: { novalidate: true },
       data: { community__conversation_target: "form" } do %>
   <%= render "ui/text_area", name: "body", label: "Sua resposta", value: answer&.body, rows: 5,
-        hint: t("community.markdown_hint"), error: answer&.errors&.full_messages_for(:body)&.first %>
+        hint: t("community.markdown_hint"), error: answer&.body_error %>
   <div class="writing__actions"><%= render "ui/button", label: "Responder" %></div>
 <% end %>

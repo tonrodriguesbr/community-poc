@@ -1,6 +1,8 @@
 module Community
   # A resposta que resolveu a conversa.
   class AcceptancesController < ApplicationController
+    rescue_from ActiveRecord::RecordNotFound, with: :show_removed
+
     before_action :set_question
 
     def update

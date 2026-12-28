@@ -68,6 +68,11 @@
   text-decoration: none;
 }
 
+.button--link.button--text {
+  text-decoration: underline;
+  text-decoration-color: var(--mist-2);
+}
+
 .button--link.button--primary {
   color: var(--ink);
 }
