@@ -1,0 +1,18 @@
+<%# locals: (conversations:) -%>
+<% reasons = {
+     answered_you: "Responderam à sua pergunta", current_lesson: "É da aula que você está fazendo",
+     can_help: "Você disse que pode ajudar com isso", wants_to_learn: "Você quer aprender sobre isso",
+     unanswered: "Ninguém respondeu ainda", recent: "Recente na Comunidade"
+   } %>
+<section class="week__conversations" aria-labelledby="conversations_title">
+  <h2 id="conversations_title" class="label">Conversas para você</h2>
+  <ul class="week__conversation-list">
+    <% conversations.each do |conversation| %>
+      <li class="week__conversation">
+        <p class="week__reason"><%= reasons.fetch(conversation.reason) %></p>
+        <%= link_to conversation.excerpt, question_path(conversation.id), class: "week__excerpt" %>
+        <p class="label"><%= conversation.origin %></p>
+      </li>
+    <% end %>
+  </ul>
+</section>

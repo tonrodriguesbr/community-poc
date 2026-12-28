@@ -84,7 +84,7 @@ module Identity
       touch(:onboarding_closed_at) unless onboarding_closed_at
     end
 
-    def preferences = Preferences.new(learning_topics: topics("learn").map(&:key), weekly_time:, pending_step:)
+    def preferences = Preferences.new(learning_topics: topics("learn").map(&:key), helping_topics: topics("help").map(&:key), weekly_time:, pending_step:)
 
     def profile = Profile.new(id:, name:, headline:, current_work:)
 

@@ -101,7 +101,7 @@ flowchart TD
     class L,M,N,O fim
 ```
 
-No M2, a tela tem dois blocos, continuar e incidente, e uma linha com o aviso do primeiro acesso para quem não terminou. As conversas entram no M3.
+A tela tem dois blocos, continuar e incidente, e uma linha com o aviso do primeiro acesso para quem não terminou. As conversas vêm depois: em tela estreita, ao rolar.
 
 As conversas são escolhidas nesta ordem, até completar três:
 
@@ -111,6 +111,13 @@ As conversas são escolhidas nesta ordem, até completar três:
 4. é de um assunto que ela quer aprender;
 5. ninguém respondeu ainda;
 6. as mais recentes do espaço geral.
+
+Dentro de cada motivo, vem primeiro a da atividade mais recente. Uma conversa aparece uma vez só, com o primeiro motivo que serve.
+
+- **De onde vêm:** do espaço geral e dos cursos a que a pessoa tem acesso. Os motivos por assunto valem só para o espaço geral.
+- **"Alguém respondeu":** a última resposta é de outra pessoa. Sai quando ela aceita uma resposta, responde de volta ou passam 14 dias.
+- **O que fica de fora:** nos outros motivos, as conversas que a pessoa começou e as que já respondeu. Em "pode ajudar", também as resolvidas.
+- **Nenhuma conversa, ou a comunidade fora do ar:** o bloco não aparece.
 
 Para quem disse ter menos de 1 hora por semana, o incidente é a ação principal: vem em primeiro lugar, mesmo com um curso em andamento, até a pessoa concluí-lo. Os cursos sugeridos começam pelos assuntos que a pessoa quer aprender e, dentro de cada grupo, seguem a ordem do catálogo; um curso sem assunto vem depois. Sem essas respostas, vale a ordem padrão.
 

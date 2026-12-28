@@ -109,8 +109,10 @@ community-poc/
     ├── community/                   # mesma forma: question, answer, written
     │                                # (o que as duas têm em comum), markdown,
     │                                # question_list (filtros e páginas),
+    │                                # weekly_picks (as de Sua semana),
     │                                # no_access. Em javascript/, a conversa
-    │                                # aberta e a discussão da aula
+    │                                # aberta, a discussão da aula, o minuto da
+    │                                # pergunta e os blocos do fórum
     └── practice/                    # mesma forma: incident, clue, cause,
                                      # investigation, clue_opening
 ```
@@ -263,7 +265,7 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 
 **Sua semana**
 
-- [ ] Até três conversas dos cursos da pessoa e do espaço geral, com o motivo de cada uma ("é da aula que você está fazendo", "você disse que pode ajudar com isso")
+- [x] Até três conversas dos cursos da pessoa e do espaço geral, com o motivo de cada uma ("é da aula que você está fazendo", "você disse que pode ajudar com isso")
 
 **Pronto quando:** duas pessoas em navegadores diferentes conversam sobre um trecho da aula sem recarregar a página. Uma conta nova, sem curso nenhum, começa uma conversa no espaço geral e recebe resposta. Se a discussão falhar, a aula continua funcionando.
 
@@ -436,6 +438,8 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | Clicar em `12:34` conta como avançar à mão: a posição é salva dali, com um atalho para voltar enquanto a página está aberta. Quem sai sem usar o atalho perde o ponto anterior |
 | 2026-12-28 | Com menos de 1 minuto assistido depois de um salto, o fim do vídeo não conclui a aula: um clique em uma pergunta dos últimos segundos concluiria o curso de quem só foi ver o trecho |
 | 2026-12-28 | O seed matricula contas fictícias nos dois cursos e cria 8 perguntas nas aulas. O minuto só aparece onde os capítulos publicados pelo autor do vídeo mostram o assunto naquele trecho |
+| 2026-12-28 | "Responderam à sua pergunta" fica em Sua semana até a pessoa aceitar, responder de volta ou passarem 14 dias. Sem um fim, a mesma conversa ocuparia o primeiro lugar para sempre |
+| 2026-12-28 | Em tela estreita, as conversas de Sua semana ficam abaixo do que já existia, ao rolar: em 375x667 não sobra espaço |
 
 ## Em aberto
 

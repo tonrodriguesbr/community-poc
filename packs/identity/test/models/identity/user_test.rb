@@ -129,7 +129,7 @@ class Identity::UserTest < ActiveSupport::TestCase
     assert user.choose_topics(learn: %w[ rails postgresql ], help: %w[ rails ])
 
     assert_equal [ [ "PostgreSQL", "Rails" ], [ "Rails" ] ], topics_of(user)
-    assert_equal %w[ postgresql rails ], user.preferences.learning_topics
+    assert_equal [ %w[ postgresql rails ], %w[ rails ] ], user.preferences.then { [ it.learning_topics, it.helping_topics ] }
   end
 
   test "a new choice replaces the one before, and an empty one clears it" do

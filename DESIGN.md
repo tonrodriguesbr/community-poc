@@ -137,6 +137,7 @@ O padrão a guardar: quanto maior o título, mais apertadas as letras; quanto me
 | Resposta aceita | Etiqueta `blue` com texto `paper` |
 | Selo Instrutor | Etiqueta mono com borda `mist-2`, ao lado do nome, só nas perguntas de aula |
 | Sua semana | Um bloco `gold` para a ação principal, com o botão em `ink`; o resto em cartões com linha. O aviso do primeiro acesso é uma linha de texto, sem `gold` |
+| Conversas em Sua semana | Depois dos blocos, em colunas coladas com linha de 1px, sem `gold`: o motivo em `mist`, o começo do texto em até 2 linhas e a origem em mono |
 | Pessoa em uma conversa | Quadrado com as iniciais em mono e borda de 1px, nome em destaque e o que ela faz em `mist` |
 | Comunidade e fórum do curso | Lista à esquerda, com a conversa aberta em bloco `blue`; a conversa à direita sobre `ink-2`. Em tela estreita, a conversa vem antes da lista |
 | Filtros da lista | Uma linha de opções com borda de 1px; as escolhidas em bloco `blue`. "Sem resposta" fica separado dos assuntos |
