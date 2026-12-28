@@ -4,6 +4,7 @@ import { Turbo } from "@hotwired/turbo-rails"
 const API_URL = "https://www.youtube.com/iframe_api"
 
 const SAVE_EVERY = 10_000 // ms
+const LOAD_LIMIT = 10_000 // ms
 
 // Com start no último segundo, o player não toca nem avisa que terminou.
 const END_MARGIN = 2 // s
@@ -32,15 +33,23 @@ function loadApi() {
 // Toca o vídeo a partir do ponto salvo e envia a posição enquanto a pessoa assiste. O que gravar
 // é decisão do servidor. Uma falha no envio nunca chega ao player.
 export default class extends Controller {
-  static targets = [ "frame", "resumed", "signedOut" ]
+  static targets = [ "frame", "unavailable", "resumed", "signedOut" ]
   // Sem saveUrl, nada é enviado: quem ensina e não é matriculado só assiste.
   static values = { videoId: String, start: Number, saveUrl: String, completeUrl: String }
 
   async connect() {
     // A última posição que o servidor confirmou.
     this.known = this.startValue
+    this.loading = setTimeout(() => this.showUnavailable(), LOAD_LIMIT)
 
-    const YT = await loadApi()
+    try {
+      this.createPlayer(await loadApi())
+    } catch {
+      this.showUnavailable()
+    }
+  }
+
+  createPlayer(YT) {
     // A pessoa pode ter saído enquanto o script carregava.
     if (!this.element.isConnected) return
 
@@ -50,12 +59,19 @@ export default class extends Controller {
       width: "100%",
       height: "100%",
       playerVars: { playsinline: 1, start: this.startValue },
-      events: { onStateChange: ({ data }) => this.changeState(data) }
+      events: {
+        onReady: () => this.showAvailable(),
+        onStateChange: ({ data }) => this.changeState(data),
+        // Removido, privado ou sem incorporação: o YouTube não usa um código confiável para cada
+        // caso, então qualquer erro leva ao mesmo aviso.
+        onError: () => this.fail()
+      }
     })
   }
 
   disconnect() {
     this.leave()
+    clearTimeout(this.loading)
     clearInterval(this.timer)
     this.player?.destroy()
     this.player = undefined
@@ -128,7 +144,29 @@ export default class extends Controller {
     this.known = seconds
   }
 
+  // Com erro, o tempo que o player informa não vale: nada é salvo nem concluído sozinho.
+  fail() {
+    this.failed = true
+    this.showUnavailable()
+  }
+
+  showUnavailable() {
+    clearTimeout(this.loading)
+    this.unavailableTarget.hidden = false
+  }
+
+  showAvailable() {
+    clearTimeout(this.loading)
+    if (!this.failed) this.unavailableTarget.hidden = true
+  }
+
   changeState(state) {
+    if (state === this.states.PLAYING) {
+      this.failed = false
+      this.showAvailable()
+    }
+    if (this.failed) return
+
     // Antes de tocar, o player passa pelo tempo 0. Salvar ali apagaria o ponto onde a pessoa parou.
     if (state === this.states.PLAYING && !this.started) {
       this.started = true
@@ -147,7 +185,7 @@ export default class extends Controller {
 
   // Em que segundo a pessoa está, ou undefined quando ainda não dá para saber.
   get position() {
-    if (!this.started) return
+    if (!this.started || this.failed) return
     // Quem terminou recomeça do início.
     if (this.ended) return 0
 

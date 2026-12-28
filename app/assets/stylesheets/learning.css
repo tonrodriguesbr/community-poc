@@ -170,7 +170,8 @@
 .lesson__text {
   display: grid;
   gap: 16px;
-  max-width: 60ch;
+  /* No máximo 72 letras por linha: ch é a largura do "0", maior que a da letra média. */
+  max-width: 48ch;
   color: var(--paper);
 }
 

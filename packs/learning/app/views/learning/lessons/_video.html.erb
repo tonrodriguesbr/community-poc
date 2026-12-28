@@ -17,6 +17,11 @@
     <%= link_to "Vídeo de #{lesson.external_video_author} no YouTube", lesson.video_url, target: "_blank", rel: "noopener" %>
   </p>
 
+  <div class="player__message" hidden data-learning--player-target="unavailable">
+    <%= render "ui/notice", message: safe_join([ "Não foi possível carregar o vídeo aqui. ",
+          link_to("Ver no YouTube", lesson.video_url, target: "_blank", rel: "noopener") ]) %>
+  </div>
+
   <% if enrolled %>
     <p class="player__message" role="status" hidden data-learning--player-target="resumed">Continuando de onde você parou.</p>
     <div class="player__message" hidden data-learning--player-target="signedOut">

@@ -192,14 +192,14 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 
 ### M1. Aula com progresso
 
-- [ ] Módulo `Learning`: `Course` > `Section` > `Lesson` (com `external_video_id`)
-- [ ] Verificação de código privado ligada no CI
-- [ ] Curso com um ou mais instrutores, mostrados na página do curso
-- [ ] Matrícula criada ao começar um curso
-- [ ] Seed com 2 cursos e 6 a 8 vídeos que permitam incorporação
-- [ ] Páginas de catálogo, curso e aula
-- [ ] Player que salva a posição e retoma de onde parou
-- [ ] Aula concluída atualiza a barra de progresso sem recarregar a página
+- [x] Módulo `Learning`: `Course` > `Section` > `Lesson` (com `external_video_id`)
+- [x] Verificação de código privado ligada no CI
+- [x] Curso com um ou mais instrutores, mostrados na página do curso
+- [x] Matrícula criada ao começar um curso
+- [x] Seed com 2 cursos e 6 a 8 vídeos que permitam incorporação
+- [x] Páginas de catálogo, curso e aula
+- [x] Player que salva a posição e retoma de onde parou
+- [x] Aula concluída atualiza a barra de progresso sem recarregar a página
 
 **Pronto quando:** entro, assisto um pouco, saio, volto e o vídeo continua do mesmo ponto.
 
