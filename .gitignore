@@ -2,10 +2,8 @@
 __pycache__/
 
 /.bundle
-/log/*
-!/log/.keep
-/tmp/*
-!/tmp/.keep
+/log/
+/tmp/
 /public/assets
 
 # Segredos: os valores ficam só no ambiente.
