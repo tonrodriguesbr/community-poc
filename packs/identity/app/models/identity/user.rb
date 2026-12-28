@@ -26,8 +26,12 @@ module Identity
     # Quantas pessoas a busca mostra.
     SEARCH_LIMIT = 10
 
-    # Sem maiúsculas nem acentos: cada letra acentuada vira a letra mais a marca, e as marcas saem.
-    PLAIN = "regexp_replace(lower(normalize(%s, NFD)), '[\\u0300-\\u036f]', '', 'g')"
+    # Compara sem maiúsculas nem acentos: cada letra acentuada vira a letra mais a marca, e as marcas saem.
+    MATCHES = <<~'SQL'
+      strpos(regexp_replace(lower(normalize(name, NFD)), '[\u0300-\u036f]', '', 'g'),
+             regexp_replace(lower(normalize(:term, NFD)), '[\u0300-\u036f]', '', 'g')) > 0
+      OR email = :email
+    SQL
 
     # Por parte do nome ou pelo e-mail inteiro. Parte de um e-mail não acha ninguém: diria de quem ele é.
     scope :search, ->(term) {
@@ -35,7 +39,7 @@ module Identity
       if term.size < Identity::SHORTEST_SEARCH
         none
       else
-        where("strpos(#{PLAIN % "name"}, #{PLAIN % ":term"}) > 0 OR email = :email", term:, email: term.downcase)
+        where(MATCHES, term:, email: term.downcase)
           .order(Arel.sql(%(name COLLATE "pt-BR-x-icu")), :id).limit(SEARCH_LIMIT)
       end
     }
