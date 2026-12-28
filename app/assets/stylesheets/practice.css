@@ -51,7 +51,7 @@
   display: grid;
   gap: 16px;
   /* No máximo 72 letras por linha: ch é a largura do "0", maior que a da letra média. */
-  max-width: 60ch;
+  max-width: 48ch;
 }
 
 .incident__heading {
@@ -164,6 +164,10 @@ label.causes__option {
 
 label.causes__option:hover {
   background: var(--ink-3);
+}
+
+.causes__error {
+  margin-bottom: 12px;
 }
 
 .causes__option input {

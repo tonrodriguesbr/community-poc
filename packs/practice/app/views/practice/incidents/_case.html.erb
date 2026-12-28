@@ -1,5 +1,7 @@
 <%# locals: (investigation:, cause_id: nil) -%>
 <% error = investigation.errors[:cause].first %>
+<%# Com erro, o foco vai para as causas. Sem isto, o Turbo voltaria ao topo, longe da mensagem. %>
+<% content_for :head, turbo_refresh_scroll_tag(:preserve) if error %>
 <div class="incident">
   <div class="incident__content">
     <%= render "practice/incidents/intro", investigation: %>
@@ -10,6 +12,7 @@
   <%= form_with url: new_incident_diagnosis_path(investigation.incident_id), method: :get, class: "diagnosis" do %>
     <%= tag.fieldset class: "causes", aria: { describedby: ("cause_error" if error) } do %>
       <legend class="incident__heading">O que causou o problema?</legend>
+      <%= tag.p error, id: "cause_error", class: "field__error causes__error", role: "alert" if error %>
       <% investigation.options.each_with_index do |option, index| %>
         <label class="causes__option">
           <%= radio_button_tag :cause_id, option.id, option.id.to_s == cause_id.to_s, autofocus: error.present? && index.zero? %>
@@ -17,7 +20,6 @@
         </label>
       <% end %>
     <% end %>
-    <%= tag.p error, id: "cause_error", class: "field__error", role: "alert" if error %>
     <%= render "ui/button", label: "Dar o diagnóstico" %>
   <% end %>
 </div>
