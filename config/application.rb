@@ -28,6 +28,11 @@ module CommunityPoc
     # Common ones are `templates`, `generators`, or `middleware`, for example.
     config.autoload_lib(ignore: %w[assets tasks])
 
+    # O JavaScript de cada pack. O nome no importmap fica em config/importmap.rb.
+    pack_scripts = Dir[root.join("packs/*/app/javascript")]
+    config.assets.paths.concat pack_scripts
+    config.importmap.cache_sweepers.concat pack_scripts
+
     config.time_zone = "America/Sao_Paulo"
 
     config.i18n.default_locale = :"pt-BR"

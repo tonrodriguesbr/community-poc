@@ -25,6 +25,9 @@ group :development, :test do
 
   # Confere as dependências entre os packs
   gem "packwerk", require: false
+
+  # Confere o uso de código privado de outro pack
+  gem "packwerk-extensions", "~> 0.4.0", require: false
 end
 
 group :development do

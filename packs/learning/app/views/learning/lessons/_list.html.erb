@@ -1,0 +1,25 @@
+<%# locals: (course:, completed_ids: [], linked: true, current: nil) -%>
+<%# Módulo sem aulas não aparece. A numeração segue o curso inteiro. -%>
+<% number = 0 %>
+<nav class="lesson-list" aria-label="Aulas do curso">
+  <% course.sections.includes(:lessons).select { |section| section.lessons.any? }.each do |section| %>
+    <section>
+      <h2 class="lesson-list__section"><%= section.title %></h2>
+      <ol class="lesson-list__lessons">
+        <% section.lessons.each do |lesson| %>
+          <li class="<%= class_names("lesson-list__lesson", "lesson-list__lesson--current": lesson == current) %>">
+            <span class="lesson-list__number"><%= format("%02d", number += 1) %></span>
+            <% if lesson == current %>
+              <span aria-current="page"><%= lesson.title %></span>
+            <% else %>
+              <%= link_to_if linked, lesson.title, lesson_path(lesson) %>
+            <% end %>
+            <% if lesson.id.in?(completed_ids) %>
+              <span class="lesson-list__done" role="img" aria-label="Concluída">✓</span>
+            <% end %>
+          </li>
+        <% end %>
+      </ol>
+    </section>
+  <% end %>
+</nav>

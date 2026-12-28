@@ -2,4 +2,4 @@
 
 <h1>Sua semana</h1>
 <p class="week__person"><%= current_profile.name %></p>
-<p>Os cursos chegam em breve.</p>
+<%= render "ui/link_button", label: "Ver cursos", href: courses_path %>

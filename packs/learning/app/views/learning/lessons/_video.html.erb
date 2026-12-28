@@ -1,0 +1,34 @@
+<%# locals: (lesson:, position:, enrolled:) -%>
+<%= tag.div data: {
+      controller: "learning--player",
+      learning__player_video_id_value: lesson.external_video_id,
+      learning__player_start_value: position,
+      learning__player_save_url_value: (lesson_position_path(lesson) if enrolled),
+      learning__player_complete_url_value: (lesson_completion_path(lesson) if enrolled),
+      action: "turbo:before-visit@document->learning--player#save visibilitychange@document->learning--player#save " \
+              "pagehide@window->learning--player#leave pageshow@window->learning--player#restore"
+    } do %>
+  <%# Nada pode ficar por cima do vídeo: é uma exigência dos termos do YouTube. %>
+  <div class="player">
+    <div data-learning--player-target="frame"></div>
+  </div>
+
+  <p class="player__credit">
+    <%= link_to "Vídeo de #{lesson.external_video_author} no YouTube", lesson.video_url, target: "_blank", rel: "noopener" %>
+  </p>
+
+  <div class="player__message" hidden data-learning--player-target="unavailable">
+    <%= render "ui/notice", message: safe_join([ "Não foi possível carregar o vídeo aqui. ",
+          link_to("Ver no YouTube", lesson.video_url, target: "_blank", rel: "noopener") ]) %>
+  </div>
+
+  <% if enrolled %>
+    <p class="player__message" role="status" hidden data-learning--player-target="resumed">Continuando de onde você parou.</p>
+    <%# O link é o desta aula: ela pede login e guarda o endereço para depois, o que não acontece em
+        um pré-carregamento do Turbo. %>
+    <div class="player__message" hidden data-learning--player-target="signedOut" data-turbo-prefetch="false">
+      <%= render "ui/notice", message: safe_join([ "Sua sessão acabou. ",
+            link_to("Entre de novo", lesson_path(lesson)), " para salvar onde parou." ]) %>
+    </div>
+  <% end %>
+<% end %>

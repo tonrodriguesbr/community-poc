@@ -58,7 +58,9 @@ community-poc/
 │                                    # _course_forum, _forum_waiting,
 │                                    # _forum_unanswered_count
 ├── config/routes.rb                 # draw(:identity), draw(:learning)...
-├── db/migrate/                      # um banco, tabelas com prefixo
+├── db/
+│   ├── migrate/                     # um banco, tabelas com prefixo
+│   └── seeds.rb                     # chama o seed de cada módulo
 ├── public/fonts/                    # Geist e Geist Mono, usadas pelo app e
 │                                    # pelas páginas de erro
 └── packs/
@@ -81,6 +83,7 @@ community-poc/
     │   ├── config/
     │   │   ├── routes/identity.rb
     │   │   └── locales/             # nomes dos campos em português
+    │   ├── db/seeds.rb              # contas dos instrutores de demonstração
     │   ├── lib/tasks/               # comandos de terminal: redefinir senha
     │   └── test/
     ├── learning/
@@ -98,6 +101,7 @@ community-poc/
     │   │   ├── views/learning/
     │   │   └── javascript/          # player, reordenação
     │   ├── config/routes/learning.rb
+    │   ├── db/seeds.rb              # cursos de demonstração
     │   └── test/
     ├── community/                   # mesma forma: question, answer
     └── practice/                    # mesma forma: incident, clue, cause,
@@ -188,14 +192,14 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 
 ### M1. Aula com progresso
 
-- [ ] Módulo `Learning`: `Course` > `Section` > `Lesson` (com `external_video_id`)
-- [ ] Verificação de código privado ligada no CI
-- [ ] Curso com um ou mais instrutores, mostrados na página do curso
-- [ ] Matrícula criada ao começar um curso
-- [ ] Seed com 2 cursos e 6 a 8 vídeos que permitam incorporação
-- [ ] Páginas de catálogo, curso e aula
-- [ ] Player que salva a posição e retoma de onde parou
-- [ ] Aula concluída atualiza a barra de progresso sem recarregar a página
+- [x] Módulo `Learning`: `Course` > `Section` > `Lesson` (com `external_video_id`)
+- [x] Verificação de código privado ligada no CI
+- [x] Curso com um ou mais instrutores, mostrados na página do curso
+- [x] Matrícula criada ao começar um curso
+- [x] Seed com 2 cursos e 6 a 8 vídeos que permitam incorporação
+- [x] Páginas de catálogo, curso e aula
+- [x] Player que salva a posição e retoma de onde parou
+- [x] Aula concluída atualiza a barra de progresso sem recarregar a página
 
 **Pronto quando:** entro, assisto um pouco, saio, volto e o vídeo continua do mesmo ponto.
 
@@ -381,12 +385,17 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | A lista de assuntos é fixa e fica em `Identity`, porque interesses, cursos e conversas usam a mesma, e os outros módulos já dependem dele. Começa com PostgreSQL, Filas e jobs, Arquitetura, Observabilidade, Testes e Rails |
 | 2026-12-28 | O primeiro acesso entra no M2 e o espaço geral no M3, e os dois passam a esforço grande. O corte por falta de tempo continua vindo do fim |
 | 2026-12-28 | A página do curso mostra duas conversas do fórum, no lugar da contagem de perguntas sem resposta, e o catálogo mostra quantas pessoas esperam ajuda: gente conversando convida mais do que um número. A contagem de perguntas fica só na Gestão de cursos, onde serve de lista de trabalho. Em troca, o catálogo faz um pedido a mais por curso da pessoa |
+| 2026-12-28 | A coluna `topic` do curso entra no M2, junto com `Identity.topics`, a lista que ela usa |
+| 2026-12-28 | A aula de vídeo guarda o nome do canal, e a página mostra "Vídeo de <canal> no YouTube" com link. O crédito do próprio player some quando ele não carrega |
+| 2026-12-28 | Cada módulo tem o próprio seed, em `packs/<módulo>/db/seeds.rb`, chamado pelo da raiz. Um só arquivo na raiz usaria código privado dos módulos. As contas de instrutor têm nomes fictícios e uma senha aleatória que ninguém vê |
+| 2026-12-28 | O seed do M1 tem 2 cursos e 8 vídeos em português e inglês: PostgreSQL (índices e planos de execução) e Rails (filas, Hotwire e arquitetura) |
+| 2026-12-28 | Aula de texto em parágrafos simples, sem Markdown, que exigiria uma gem. Dá para rever no M4, junto com o editor |
 
 ## Em aberto
 
 - [ ] Qual é a data limite para apresentar?
 - [ ] Quantas horas por semana cabem até lá?
-- [ ] Quais vídeos, cursos e incidentes entram no seed? Os incidentes precisam ser convincentes para um sênior
+- [ ] Quais incidentes entram no seed? Eles precisam ser convincentes para um sênior
 - [ ] Onde publicar o app? Decidir até o M6
 - [ ] Se o e-mail de segunda-feira entrar: qual serviço de e-mail usar, e como confirmar o endereço no cadastro? Hoje dá para criar conta com o e-mail de outra pessoa
 - [ ] Qual é o nome do projeto?

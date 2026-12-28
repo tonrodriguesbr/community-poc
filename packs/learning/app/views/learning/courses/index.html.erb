@@ -1,0 +1,17 @@
+<% content_for :title, "Cursos" %>
+
+<h1>Cursos</h1>
+
+<% if @courses.empty? %>
+  <p class="catalog__empty">Nenhum curso ainda.</p>
+<% else %>
+  <ul class="catalog">
+    <% @courses.each do |course| %>
+      <li class="catalog__course">
+        <h2 class="catalog__title"><%= link_to course.title, course_path(course) %></h2>
+        <p><%= course.description %></p>
+        <p class="label"><%= pluralize(course.lessons_count, "aula", plural: "aulas") %></p>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

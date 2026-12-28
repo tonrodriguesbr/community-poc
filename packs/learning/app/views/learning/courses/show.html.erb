@@ -1,0 +1,42 @@
+<% content_for :title, @course.title %>
+<% turbo_exempts_page_from_cache %>
+
+<div class="course">
+  <header class="course__intro">
+    <h1><%= @course.title %></h1>
+    <p class="course__description"><%= @course.description %></p>
+    <p>Com <span class="course__instructors"><%= @instructors.map(&:name).to_sentence %></span></p>
+
+    <% if @stage == :completed %>
+      <p class="label course__done">Curso concluído</p>
+    <% end %>
+
+    <% if @entry_lesson %>
+      <% case @stage %>
+      <% when :in_progress %>
+        <%= render "ui/link_button", label: "Continuar", href: lesson_path(@entry_lesson) %>
+      <% when :completed %>
+        <%= render "ui/link_button", label: "Rever", href: lesson_path(@entry_lesson) %>
+      <% when :teaching %>
+        <%= render "ui/link_button", label: "Ver aulas", href: lesson_path(@entry_lesson) %>
+      <% else %>
+        <% if authenticated? %>
+          <%= form_with url: course_enrollment_path(@course) do %>
+            <%= render "ui/button", label: "Começar curso" %>
+          <% end %>
+        <% else %>
+          <%# A aula exige login e guarda o endereço pedido. Depois de entrar, quem ainda não é
+              matriculado cai de volta nesta página. Sem o pré-carregamento do Turbo: o login não
+              guarda o endereço de um pedido desses, e o clique reaproveitaria a resposta dele. %>
+          <div data-turbo-prefetch="false">
+            <%= render "ui/link_button", label: "Começar curso", href: lesson_path(@entry_lesson) %>
+          </div>
+        <% end %>
+      <% end %>
+    <% end %>
+  </header>
+
+  <div class="course__outline">
+    <%= render "learning/courses/outline", course: @course, enrollment: @enrollment, linked: @accessible %>
+  </div>
+</div>
