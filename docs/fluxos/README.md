@@ -141,5 +141,6 @@ O roadmap não cobria estes casos. Usei a opção mais simples em cada um; mude 
 | Primeiro acesso adiado ou incompleto | Nada fica bloqueado; Sua semana mostra um aviso, que a pessoa pode dispensar |
 | Fórum do curso ainda vazio | A página do curso mostra só o link para abri-lo, e o catálogo não mostra aviso |
 | Pessoa sem apresentação | Aparece só com o nome |
+| Conta que não existe mais | O que ela escreveu continua, com "Conta removida" |
 | Dúvida de aula publicada no espaço geral | Fica onde está; não há como mover na POC |
 | Conversa inadequada no espaço geral | O responsável pelo app remove pelo console, como no resto da plataforma |

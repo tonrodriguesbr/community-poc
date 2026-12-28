@@ -37,6 +37,33 @@
   font: 500 12px/1 var(--font-mono);
 }
 
+/* O menu fechado não aparece; aberto, fica logo abaixo da barra. */
+.topbar__menu {
+  position: absolute;
+  inset: 64px 0 auto;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 4px var(--page-gutter) 16px;
+  border: solid var(--line-dark);
+  border-width: 1px 0;
+  background: var(--ink-2);
+  color: inherit;
+  font-size: 16px;
+}
+
+.topbar__menu > a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  border-bottom: 1px solid var(--line-dark-soft);
+  text-decoration: none;
+}
+
+.topbar__logout {
+  margin-top: 16px;
+}
+
 /* Fora da vista, mas não do leitor de tela. */
 .topbar__name {
   position: absolute;
@@ -82,8 +109,35 @@
     gap: 20px;
   }
 
-  .topbar__person {
+  .topbar__toggle {
+    display: none;
+  }
+
+  /* Os itens do menu entram na linha da barra, com o nome da pessoa antes de "Sair". */
+  .topbar__menu {
+    display: contents;
+    font-size: inherit;
+  }
+
+  .topbar__menu > a {
+    min-height: 0;
+    border: 0;
     text-decoration: underline;
+    text-decoration-color: var(--mist-2);
+  }
+
+  .topbar__menu > a:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .topbar__person {
+    order: 1;
+    text-decoration: underline;
+  }
+
+  .topbar__logout {
+    order: 2;
+    margin-top: 0;
   }
 
   .topbar__initials {

@@ -12,6 +12,13 @@ module Identity
     # A medida é a do JSON que vai para lá, porque nele um caractere como & ocupa 6 bytes.
     MAX_BYTES = 750
 
+    # Só vale guardar o que a pessoa abriu. O Turbo também pede páginas sozinho: quando o mouse passa
+    # sobre um link e quando atualiza um bloco da página. Isso apagaria o endereço guardado, e o bloco
+    # abriria sem a página em volta.
+    def self.navigation?(request)
+      request.get? && request.headers["X-Sec-Purpose"] != "prefetch" && request.headers["Turbo-Frame"].blank?
+    end
+
     def self.for(path)
       path = path.to_s
       path.match?(INTERNAL) && path.to_json.bytesize <= MAX_BYTES ? path : HOME

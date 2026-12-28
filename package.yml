@@ -4,3 +4,4 @@ dependencies:
   - packs/identity
   - packs/learning
   - packs/practice
+  - packs/community

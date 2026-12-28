@@ -14,6 +14,13 @@ class Identity::ReturnPathTest < ActiveSupport::TestCase
     end
   end
 
+  test "keeps only what the person opened, and not what Turbo asks for on its own" do
+    assert navigation?
+    assert_not navigation?("REQUEST_METHOD" => "POST")
+    assert_not navigation?("HTTP_X_SEC_PURPOSE" => "prefetch")
+    assert_not navigation?("HTTP_TURBO_FRAME" => "conversation_12")
+  end
+
   test "goes home when nothing was asked for" do
     assert_equal "/", Identity::ReturnPath.for(nil)
     assert_equal "/", Identity::ReturnPath.for("")
@@ -61,6 +68,8 @@ class Identity::ReturnPathTest < ActiveSupport::TestCase
   end
 
   private
+    def navigation?(env = {}) = Identity::ReturnPath.navigation?(ActionDispatch::TestRequest.create(env))
+
     # Vai e volta do cookie da sessão, que guarda JSON.
     def after_onboarding(path)
       kept = JSON.parse(Identity::ReturnPath.keep(path, user_id: 1).to_json)

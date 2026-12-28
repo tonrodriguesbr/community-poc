@@ -1,0 +1,19 @@
+<% content_for :title, "Começar uma conversa" %>
+<% turbo_exempts_page_from_cache %>
+<%# Sem isto, o Turbo voltaria ao topo depois de levar o foco ao campo com erro. %>
+<% content_for :head, turbo_refresh_scroll_tag(:preserve) if @question.errors.any? %>
+
+<div class="writing">
+  <header class="writing__intro">
+    <h1>Começar uma conversa</h1>
+    <p>Todos os membros veem e podem responder.</p>
+  </header>
+
+  <%= form_with url: questions_path, class: "writing__form", html: { novalidate: true } do %>
+    <%= render "community/questions/fields", question: @question %>
+    <div class="writing__actions">
+      <%= render "ui/button", label: "Publicar" %>
+      <%= render "ui/link_button", label: "Voltar", href: questions_path, variant: :secondary %>
+    </div>
+  <% end %>
+</div>

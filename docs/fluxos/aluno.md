@@ -351,7 +351,7 @@ A página Comunidade reúne conversas entre todos os membros, sobre qualquer ass
 flowchart TD
     A(["Abre Comunidade"]) --> B{"Está logado?"}
     B -->|"não"| C["Login ou cadastro"] --> A
-    B -->|"sim"| D["Conversas, das mais recentes para as mais antigas"]
+    B -->|"sim"| D["Conversas, da atividade mais recente para a mais antiga"]
     D --> E["Filtra por assunto ou sem resposta"]
     E --> F{"Há conversas?"}
     F -->|"não"| G["Aviso, com convite para começar uma"]
@@ -378,6 +378,10 @@ flowchart TD
 
 - **Quem participa:** todo membro com conta, sem matrícula em curso nenhum. Visitante não vê as conversas.
 - **Assunto:** um só, obrigatório, da mesma lista do primeiro acesso.
+- **Ordem:** pela última resposta ou, sem nenhuma, pelo começo da conversa. No mesmo instante, a mais nova vem primeiro.
+- **Texto:** até 5.000 caracteres, em Markdown: código, negrito, itálico, listas, citação e links `http` ou `https`, que abrem em outra aba. Título vira negrito, imagem vira o texto alternativo e HTML aparece como texto. Com mais de 20 níveis de citação ou lista, o texto aparece como foi escrito.
+- **Publicar o mesmo texto de novo:** no mesmo assunto, abre a conversa que já existe.
+- **Conta que não existe mais:** a conversa continua, com "Conta removida" no lugar do nome.
 - **Separado dos cursos:** pergunta de aula não aparece aqui, nem na lista nem na contagem, porque só quem tem acesso ao curso pode vê-la.
 - **Sem selo Instrutor:** o selo vale dentro do curso. Aqui a pessoa aparece com o que contou no primeiro acesso.
 - **Sem rolagem infinita:** a lista é dividida em páginas.

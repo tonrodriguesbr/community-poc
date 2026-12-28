@@ -1,0 +1,251 @@
+/* Telas de packs/community: lista, conversa e formulários */
+.community {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+
+.community__header {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+
+.community__intro {
+  max-width: 60ch;
+}
+
+.community__list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-content: start;
+}
+
+.community__title {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+}
+
+.questions {
+  padding: 0;
+  border-top: var(--border-dark);
+  list-style: none;
+}
+
+.questions__item {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  padding: 20px 16px;
+  border-bottom: var(--border-dark);
+}
+
+.questions__item:hover {
+  background: var(--ink-3);
+}
+
+.questions__item:has([aria-current]) {
+  background: var(--blue);
+  color: var(--paper);
+}
+
+.questions__meta,
+.questions__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.questions__footer .person__initials {
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
+}
+
+.questions__link {
+  font-weight: 500;
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+/* O item inteiro abre a conversa. */
+.questions__link::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+/* O contorno do foco acompanha a área que dá para clicar. */
+.questions__link:focus-visible {
+  outline: none;
+}
+
+.questions__link:focus-visible::after {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+
+.person {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+}
+
+.person__initials {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--mist-2);
+  color: var(--paper);
+  font: 500 14px/1 var(--font-mono);
+}
+
+.person__lines {
+  display: grid;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.person__name {
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.questions__item:has([aria-current]) .person__initials {
+  border-color: currentColor;
+}
+
+.conversation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-content: start;
+  align-self: start;
+  padding: 24px 20px;
+  border: var(--border-dark);
+  background: var(--ink-2);
+}
+
+.conversation__title {
+  font-size: 21px;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+}
+
+.message {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.message__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+/* O que Community::Markdown devolve. */
+.markdown {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  /* No máximo 72 letras por linha: ch é a largura do "0", maior que a da letra média. */
+  max-width: 60ch;
+  color: var(--paper);
+}
+
+.markdown__raw {
+  white-space: pre-wrap;
+}
+
+.markdown strong {
+  font-weight: 600;
+}
+
+.markdown a {
+  text-decoration-color: currentColor;
+}
+
+.markdown code {
+  padding: 1px 5px;
+  background: var(--ink);
+  font: 400 .875em/1.6 var(--font-mono);
+}
+
+.markdown pre {
+  padding: 16px;
+  overflow-x: auto;
+  border: var(--border-dark);
+  background: var(--ink);
+  overflow-wrap: normal;
+}
+
+.markdown pre code {
+  padding: 0;
+  font-size: 13px;
+}
+
+.markdown :is(ul, ol) {
+  padding-left: 24px;
+}
+
+.markdown :is(li, blockquote) > * + * {
+  margin-top: 8px;
+}
+
+.markdown blockquote {
+  padding-left: 16px;
+  border-left: 2px solid var(--mist-2);
+  color: var(--mist);
+}
+
+.writing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  max-width: 720px;
+}
+
+.writing__intro {
+  display: grid;
+  gap: 12px;
+}
+
+.writing__form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.writing__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+@media (min-width: 1000px) {
+  .community--open {
+    grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
+    gap: 48px;
+  }
+
+  /* A conversa vem antes no HTML, e aqui fica à direita. */
+  .community--open .conversation {
+    grid-area: 1 / 2;
+    padding: 28px 24px;
+  }
+
+  .community--open .community__list {
+    grid-area: 1 / 1;
+  }
+}

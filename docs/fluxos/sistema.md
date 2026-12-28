@@ -144,14 +144,16 @@ erDiagram
         bigint course_id "copiado da aula; vazio no espaço geral"
         string topic "só no espaço geral"
         int video_second "opcional, só com aula"
-        text body
+        text body "Markdown, como foi escrito"
         bigint accepted_answer_id FK "vazio até aceitar"
+        datetime edited_at "vazio se nunca mudou"
     }
     community_answers {
         bigint id PK
         bigint question_id FK
         bigint user_id
-        text body
+        text body "Markdown, como foi escrito"
+        datetime edited_at "vazio se nunca mudou"
     }
     learning_decision_points {
         bigint id PK
@@ -249,11 +251,11 @@ Toda tabela tem `created_at` e `updated_at`, preenchidos pelo Rails. O diagrama 
 
 `learning_lessons.external_video_author` guarda o nome do canal, para a página da aula dar o crédito mesmo quando o player não carrega. Uma restrição `CHECK` exige o ID e o canal na aula de vídeo, e o texto na aula de texto.
 
-`community_questions.accepted_answer_id` tem chave estrangeira, porque as duas tabelas são de `Community`. Se a resposta for apagada, o campo volta a ser nulo.
+`community_questions.accepted_answer_id` tem chave estrangeira, porque as duas tabelas são de `Community`. Se a resposta for apagada, o campo volta a ser nulo. Se a conversa for apagada, as respostas dela saem junto.
 
 `community_questions.course_id` repete um dado de `Learning` para dizer a qual fórum a pergunta pertence sem consultar cada aula. É seguro porque uma aula nunca muda de curso, só de módulo dentro dele.
 
-Uma linha de `community_questions` é uma pergunta de aula ou uma conversa do espaço geral. Uma restrição `CHECK` no banco garante que seja só uma das duas: ou tem `lesson_id` e `course_id`, sem `topic`; ou tem só `topic`, sem aula, curso nem minuto. A mesma tabela serve às duas porque respostas, resposta aceita e tempo real são iguais.
+Uma linha de `community_questions` é uma pergunta de aula ou uma conversa do espaço geral. Uma restrição `CHECK` no banco garante que seja só uma das duas: ou tem `lesson_id` e `course_id`, sem `topic`; ou tem só `topic`, sem aula, curso nem minuto. A mesma tabela serve às duas porque respostas, resposta aceita e tempo real são iguais. Na primeira parte do M3 só existe o espaço geral: `topic` é obrigatório, e as colunas da aula e o `CHECK` nascem na segunda, com quem os usa.
 
 `topic` guarda a `key` de um assunto da lista de `Identity.topics`, conferido no model de cada módulo. A lista fica no código; vira tabela só se alguém precisar editá-la pela tela. O assunto do curso vem do seed até o M4 e depois é escolhido no formulário do curso.
 
@@ -268,6 +270,8 @@ Ser instrutor é um vínculo em `learning_course_instructors`, não um papel em 
 | `learning_course_instructors` | `course_id`, `user_id` |
 | `learning_enrollments` | `user_id`, `course_id` |
 | `learning_lesson_progresses` | `user_id`, `lesson_id` |
+| `community_questions` | `user_id`, `topic`, `md5(body)` |
+| `community_answers` | `question_id`, `user_id`, `md5(body)` |
 | `learning_decision_points` | `lesson_id`, `video_second`, só onde `archived_at` é nulo |
 | `learning_decision_answers` | `decision_point_id`, `user_id` |
 | `practice_incidents` | `published_on` |

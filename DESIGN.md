@@ -130,13 +130,15 @@ O padrão a guardar: quanto maior o título, mais apertadas as letras; quanto me
 
 | Tela | Como usar |
 |---|---|
+| Menu | Links na barra, a partir de 800px. Abaixo disso, só as iniciais da pessoa e o botão "Menu", que abre um painel `ink-2` logo abaixo da barra |
 | Lista de aulas | Linhas de 1px, número em mono; a aula atual em bloco `blue` |
 | Aula | Vídeo sobre `ink`; discussão ao lado, separada por linha |
 | Minuto do vídeo | Etiqueta mono com borda `gold`: `12:34` |
 | Resposta aceita | Etiqueta `blue` com texto `paper` |
 | Sua semana | Um bloco `gold` para a ação principal, com o botão em `ink`; o resto em cartões com linha. O aviso do primeiro acesso é uma linha de texto, sem `gold` |
 | Pessoa em uma conversa | Quadrado com as iniciais em mono e borda de 1px, nome em destaque e o que ela faz em `mist` |
-| Comunidade e fórum do curso | Lista à esquerda, com a conversa aberta em bloco `blue`; a conversa à direita sobre `ink-2`. Em tela estreita, uma embaixo da outra |
+| Comunidade e fórum do curso | Lista à esquerda, com a conversa aberta em bloco `blue`; a conversa à direita sobre `ink-2`. Em tela estreita, a conversa vem antes da lista |
+| Texto de uma conversa | Geist 16px em `paper`. Código em Geist Mono sobre `ink`, com borda e rolagem própria no bloco; citação em `mist` com uma linha à esquerda |
 | Fórum na página do curso | Duas conversas em cartões com linha; "Ninguém respondeu ainda" em `gold`. No catálogo, só um link em texto |
 | Primeiro acesso | Uma etapa por tela, com barra de progresso; ao lado, cartão `paper` que mostra como a comunidade vai ver a pessoa. "Preencher depois" sempre visível |
 | Incidente: pistas | Grade colada, com tipo em rótulo mono e título; aberta, o conteúdo aparece em Geist Mono sobre `ink-2`, com rolagem própria |

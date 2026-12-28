@@ -1,0 +1,18 @@
+<% content_for :title, @question.excerpt.truncate(60, separator: " ", omission: "…") %>
+<% turbo_exempts_page_from_cache %>
+
+<%# A conversa vem antes da lista, como em tela estreita. Em tela larga, a lista fica à esquerda. %>
+<div class="community community--open">
+  <article class="conversation">
+    <h1 class="conversation__title">Conversa sobre <%= @question.topic_name %></h1>
+    <%= render "community/questions/message", message: @question, author: @authors[@question.user_id] %>
+  </article>
+
+  <section class="community__list" aria-labelledby="community_title">
+    <header class="community__header">
+      <h2 id="community_title" class="community__title"><%= link_to "Comunidade", questions_path %></h2>
+      <%= render "ui/link_button", label: "Começar uma conversa", href: new_question_path, variant: :secondary %>
+    </header>
+    <%= render "community/questions/list", questions: @questions, authors: @authors, current: @question %>
+  </section>
+</div>

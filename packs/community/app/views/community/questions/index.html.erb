@@ -1,0 +1,12 @@
+<% content_for :title, "Comunidade" %>
+<% turbo_exempts_page_from_cache %>
+
+<div class="community">
+  <header class="community__header">
+    <h1>Comunidade</h1>
+    <p class="community__intro">Conversas entre todos os membros, sobre qualquer assunto do trabalho.</p>
+    <%= render "ui/link_button", label: "Começar uma conversa", href: new_question_path %>
+  </header>
+
+  <%= render "community/questions/list", questions: @questions, authors: @authors %>
+</div>

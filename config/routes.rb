@@ -5,6 +5,7 @@ Rails.application.routes.draw do
   draw :identity
   draw :learning
   draw :practice
+  draw :community
 
   get "up", to: "rails/health#show", as: :rails_health_check
 end

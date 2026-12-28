@@ -1,0 +1,13 @@
+<%# locals: (question:) -%>
+<% error = question.errors[:topic].first %>
+<div class="field">
+  <%= label_tag :topic, "Assunto", class: "field__label" %>
+  <%= select_tag :topic, options_from_collection_for_select(Identity.topics, :key, :name, question.topic),
+        prompt: "Escolha um assunto", autofocus: error.present?,
+        class: [ "field__input", "field__input--error": error ],
+        aria: { invalid: (true if error), describedby: ("topic_note" if error) } %>
+  <%= tag.p error, id: "topic_note", class: "field__error" if error %>
+</div>
+<%= render "ui/text_area", name: "body", label: "Texto", value: question.body, rows: 10,
+      hint: t("community.markdown_hint"), error: question.errors.full_messages_for(:body).first,
+      autofocus: error.nil? && question.errors.any? %>

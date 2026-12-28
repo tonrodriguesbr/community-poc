@@ -1,0 +1,22 @@
+<%# locals: (questions:, authors:, current: nil) -%>
+<% if questions.empty? %>
+  <p>Ninguém começou uma conversa ainda. Comece a primeira.</p>
+<% else %>
+  <ol class="questions">
+    <% questions.each do |question| %>
+      <li class="questions__item">
+        <p class="label questions__meta">
+          <span><%= question.topic_name %></span>
+          <span><%= question.answers_count == 1 ? "1 resposta" : "#{question.answers_count} respostas" %></span>
+        </p>
+        <%# O link cobre o item inteiro. %>
+        <%= link_to question.excerpt, question_path(question), class: "questions__link",
+              aria: { current: ("page" if question == current) } %>
+        <div class="questions__footer">
+          <%= render "community/people/person", profile: authors[question.user_id] %>
+          <p class="label">Última atividade <%= time_tag question.last_activity_at, format: :short %></p>
+        </div>
+      </li>
+    <% end %>
+  </ol>
+<% end %>

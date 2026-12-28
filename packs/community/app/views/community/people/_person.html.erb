@@ -1,0 +1,9 @@
+<%# locals: (profile:) -%>
+<%# Quem escreveu. Sem profile, a conta não existe mais. -%>
+<div class="person">
+  <span class="person__initials" aria-hidden="true"><%= profile&.initials || "–" %></span>
+  <p class="person__lines">
+    <span class="person__name"><%= profile&.name || "Conta removida" %></span>
+    <% if profile&.headline %><span class="person__headline"><%= profile.headline %></span><% end %>
+  </p>
+</div>
