@@ -135,6 +135,7 @@ O padrão a guardar: quanto maior o título, mais apertadas as letras; quanto me
 | Aula | Vídeo sobre `ink`; discussão abaixo dele, separada por linha, e lista de aulas ao lado. Em tela estreita, a lista vem depois da discussão. O único `gold` é o de concluir a aula |
 | Minuto do vídeo | Etiqueta mono com borda `gold`: `12:34` |
 | Resposta aceita | Etiqueta `blue` com texto `paper` |
+| Selo Instrutor | Etiqueta mono com borda `mist-2`, ao lado do nome, só nas perguntas de aula |
 | Sua semana | Um bloco `gold` para a ação principal, com o botão em `ink`; o resto em cartões com linha. O aviso do primeiro acesso é uma linha de texto, sem `gold` |
 | Pessoa em uma conversa | Quadrado com as iniciais em mono e borda de 1px, nome em destaque e o que ela faz em `mist` |
 | Comunidade e fórum do curso | Lista à esquerda, com a conversa aberta em bloco `blue`; a conversa à direita sobre `ink-2`. Em tela estreita, a conversa vem antes da lista |

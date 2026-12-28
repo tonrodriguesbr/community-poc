@@ -162,7 +162,14 @@
   font-weight: 600;
 }
 
-.questions__item:has([aria-current]) .person__initials {
+.person__instructor {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 2px 6px;
+  border: 1px solid var(--mist-2);
+}
+
+.questions__item:has([aria-current]) :is(.person__initials, .person__instructor) {
   border-color: currentColor;
 }
 
@@ -346,6 +353,10 @@
 .writing__intro {
   display: grid;
   gap: 12px;
+}
+
+.writing__refusal:empty {
+  display: none;
 }
 
 .writing__quote {

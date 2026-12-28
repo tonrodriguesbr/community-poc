@@ -1,0 +1,5 @@
+<%# locals: (url:, back:) -%>
+<%= form_with url:, method: :delete, class: "writing__actions" do %>
+  <%= render "ui/button", label: "Apagar de vez", variant: in_lesson? ? :secondary : :primary %>
+  <%= render "ui/link_button", label: "Voltar", href: back, variant: in_lesson? ? :text : :secondary %>
+<% end %>

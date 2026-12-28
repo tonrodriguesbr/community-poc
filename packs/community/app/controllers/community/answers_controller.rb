@@ -4,7 +4,7 @@ module Community
     without_session_renewal only: :index
     prepend_before_action :keep_session_cookie, only: :index, if: :turbo_frame_request?
 
-    rescue_from(ActiveRecord::RecordNotFound) { |error| action_name.in?(%w[ index create ]) ? show_removed(error) : raise(error) }
+    rescue_from(ActiveRecord::RecordNotFound) { |error| action_name == "index" || request.format.turbo_stream? ? show_removed(error) : raise(error) }
 
     before_action :set_question
     before_action :set_own_answer, only: %i[ edit update delete destroy ]

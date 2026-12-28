@@ -225,6 +225,9 @@ flowchart TD
 - **Quem participa:** quem tem acesso ao curso. Uma pergunta de aula não aparece para mais ninguém, nem no espaço geral.
 - **Onde fica:** abaixo do vídeo. A pergunta abre no mesmo lugar da lista, e o vídeo continua.
 - **Tudo o mais é como no [espaço geral](#9-conversar-no-espaço-geral-m3):** texto, ordem, tempo real, resposta aceita, editar e apagar.
+- **Selo Instrutor:** aparece ao lado do nome de quem ensina naquele curso, na pergunta e na resposta. Quem deixa de ensinar perde o selo, e o texto fica.
+- **Editar a pergunta:** muda só o texto. A aula e o minuto ficam, porque as respostas falam daquele trecho.
+- **Texto apagado durante a edição:** o aviso aparece acima do campo, e o que a pessoa escreveu continua à vista. No espaço geral, também.
 - **Publicar o mesmo texto de novo:** na mesma aula e no mesmo minuto, abre a pergunta que já existe.
 - **Sessão encerrada com a aula aberta:** o vídeo, a discussão e o texto ficam, com o aviso e o link para entrar em outra aba. Vale também ao concluir a aula.
 - **Discussão fora do ar:** só o espaço dela mostra o aviso.

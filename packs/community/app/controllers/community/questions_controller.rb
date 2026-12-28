@@ -1,5 +1,8 @@
 module Community
   class QuestionsController < ApplicationController
+    # Só para o que a pessoa envia. Um link para o que foi apagado é a página de não encontrado.
+    rescue_from(ActiveRecord::RecordNotFound) { |error| request.format.turbo_stream? ? show_removed(error) : raise(error) }
+
     before_action :set_question, only: %i[ show edit update delete destroy ]
     before_action(only: %i[ edit update delete destroy ]) { @question.require_author(current_user_id) }
 

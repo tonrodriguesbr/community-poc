@@ -46,8 +46,10 @@ export default class extends Controller {
   focusOnLoad() {
     if (!this.hasFocusValue) return
 
-    const id = this.focusValue
-    document.addEventListener("turbo:load", () => document.getElementById(id)?.focus(), { once: true })
+    const focus = () => document.getElementById(this.focusValue)?.focus()
+    // Na aula, a conversa abre dentro de um bloco, e a página não carrega de novo.
+    if (this.element.closest("turbo-frame")) focus()
+    else document.addEventListener("turbo:load", focus, { once: true })
   }
 
   // A aba voltou a ficar à vista.

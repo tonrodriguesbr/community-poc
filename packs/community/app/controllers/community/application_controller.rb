@@ -35,6 +35,7 @@ module Community
       def show_removed(error)
         raise error unless turbo_frame_request? || request.format.turbo_stream?
 
+        @removed_answer = error.model == Answer.name
         show_notice "community/questions/removed", status: :not_found
       end
 
@@ -57,7 +58,7 @@ module Community
       # Um pedido de bloco recebe o bloco; um envio, a troca dele. Um formulário do Turbo aceita os dois
       # formatos, e o Rails escolheria a página inteira.
       def show_notice(template, status:)
-        render template, formats: request.get? ? :html : :turbo_stream, status:
+        render template, formats: request.format.turbo_stream? ? :turbo_stream : :html, status:
       end
 
       # Um campo de texto do formulário. Em outro formato, como uma lista ou um arquivo, não vale.

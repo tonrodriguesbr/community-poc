@@ -1,5 +1,7 @@
-<%# locals: (focus: false) -%>
-<%# No lugar da conversa e das respostas. Com focus, fica à vista de quem acabou de tentar publicar. -%>
-<%= content_tag in_lesson? ? :h3 : :h1, "Esta #{in_lesson? ? "pergunta" : "conversa"} foi apagada",
+<%# locals: (focus: false, answer: false) -%>
+<%# No lugar da conversa e das respostas ou, com answer, acima da resposta que a pessoa tentava mudar. Com
+    focus, fica à vista de quem acabou de enviar. -%>
+<% removed = answer ? "resposta" : in_lesson? ? "pergunta" : "conversa" %>
+<%= content_tag in_lesson? ? :h3 : :h1, "Esta #{removed} foi apagada",
       class: "conversation__title", tabindex: -1, autofocus: focus %>
-<p>As respostas saíram junto, e nada mais é publicado nela.</p>
+<p><%= answer ? "O que você escreveu aqui não é mais publicado." : "As respostas saíram junto, e nada mais é publicado nela." %></p>

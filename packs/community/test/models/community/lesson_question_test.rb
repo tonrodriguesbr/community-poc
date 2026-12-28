@@ -207,6 +207,17 @@ class Community::LessonQuestionTest < ActiveSupport::TestCase
     assert_equal [ 0, 0 ], [ Community::Question.count, Community::Answer.count ]
   end
 
+  test "shows as instructor only who teaches the course of the question now" do
+    add_course 1, members: [ ANA, INSTRUCTOR ], instructors: [ INSTRUCTOR ], lessons: { LESSON => true }
+    question = ask
+
+    assert_equal [ true, false, false, false ], [ INSTRUCTOR, ANA, STRANGER, nil ].map { question.instructor?(it) }
+    assert_not publish.instructor?(INSTRUCTOR)
+
+    @courses[COURSE].instructors.clear
+    assert_not question.instructor?(INSTRUCTOR)
+  end
+
   # Tempo real
 
   test "every change signals who has the list of that lesson open, without text or person" do

@@ -431,6 +431,8 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | A pergunta de aula e a conversa do espaço geral têm o mesmo endereço, `/comunidade/:id`. O acesso é conferido em um só lugar |
 | 2026-12-28 | Sem sessão, o fim do vídeo e "Concluir aula" não levam mais à tela de entrar: a página fica, com um aviso e o link para entrar em outra aba. Sair dela apagaria uma pergunta sendo escrita |
 | 2026-12-28 | O aviso de sessão encerrada passa de `Community` para `Identity`, como parte do contrato de autenticação, porque a aula também o usa |
+| 2026-12-28 | O selo Instrutor aparece também nas perguntas, e não só nas respostas: quem ensina também pergunta. É calculado a cada exibição, e não gravado |
+| 2026-12-28 | Editar uma pergunta de aula muda só o texto, e não o minuto: as respostas falam daquele trecho |
 
 ## Em aberto
 

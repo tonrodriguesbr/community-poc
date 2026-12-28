@@ -16,7 +16,7 @@
         <%= link_to question.excerpt, question_path(question, list_params), class: "questions__link",
               aria: { current: ("page" if question == current) } %>
         <div class="questions__footer">
-          <%= render "community/people/person", profile: authors[question.user_id] %>
+          <%= render "community/people/person", profile: authors[question.user_id], instructor: question.instructor?(question.user_id) %>
           <p class="label">Última atividade <%= time_tag question.last_activity_at, format: :short %></p>
         </div>
       </li>

@@ -76,6 +76,9 @@ module Community
 
     def general? = lesson_id.nil?
 
+    # Se a pessoa ensina no curso desta pergunta, agora. No espaço geral, ninguém aparece como instrutor.
+    def instructor?(user_id) = !general? && Learning.instructor_ids(course_id).include?(user_id)
+
     # O espaço geral é de todos os membros. A pergunta de aula é só de quem tem acesso ao curso, também
     # para quem a escreveu.
     def require_access(user_id)
