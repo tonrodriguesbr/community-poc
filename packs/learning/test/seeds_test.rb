@@ -24,13 +24,13 @@ class Learning::SeedsTest < ActiveSupport::TestCase
     [ 5, 4 ].zip(Learning::Course.order(:id)) do |count, course|
       members = course.enrollments.pluck(:user_id)
       assert_equal [ count, count ], [ members.size, members.uniq.size ]
-      assert_empty members - Identity::User.where("email LIKE '%.membro@example.com'").ids
+      assert_empty members - fictitious
       assert_empty members & course.instructor_ids
     end
   end
 
   test "leaves the enrollment and the progress of a real account as they are" do
-    ana = Identity::User.create!(name: "Ana", email: "ana@real.test", password: "senha-de-teste").id
+    ana = 1_000_000
     course = Learning::Course.order(:id).first
     course.start(ana)
     before = Learning::Enrollment.where(user_id: ana).map(&:attributes)
@@ -41,6 +41,10 @@ class Learning::SeedsTest < ActiveSupport::TestCase
 
   private
     def seed = %w[ identity learning ].each { load Rails.root.join("packs/#{it}/db/seeds.rb") }
+
+    def fictitious
+      %w[ bruna caio dalva elias fernanda gil helena igor ].map { Identity.profile_by_email("#{it}.membro@example.com").id }
+    end
 
     def topics = Learning::Course.order(:id).pluck(:title, :topic).to_h
 end
