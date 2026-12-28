@@ -16,22 +16,26 @@ module Learning
     # Salva em que segundo a pessoa está. from é a última posição que a página dela conhecia:
     # assim, uma aba esquecida não apaga o avanço feito em outro aparelho.
     #
-    # Devolve :saved, :forbidden (não é matriculada), :invalid (não é uma posição) ou :stale.
-    def self.record_position(user_id:, lesson:, seconds:, from:)
+    # video_id é o vídeo que a página toca: a posição de um vídeo não serve para outro.
+    #
+    # Devolve :saved, :forbidden (não é matriculada), :invalid (não é uma posição), :video_changed ou :stale.
+    def self.record_position(user_id:, lesson:, seconds:, from:, video_id:)
       return :forbidden unless lesson.enrollment_of(user_id)
 
       seconds, from = parse_position(seconds), parse_position(from)
       return :invalid unless seconds && from
 
-      saved = transaction do
+      result = transaction do
         lesson.lock_for_progress!
+        next :video_changed if lesson.external_video_id != video_id
+
         progress = find_or_create_by!(user_id:, lesson:).lock!
         raise ActiveRecord::Rollback if progress.far_from?(from)
 
         progress.move_to(seconds)
+        :saved
       end
-
-      saved ? :saved : :stale
+      result || :stale
     end
 
     # Conclui a aula e, se era a última pendente, o curso. Devolve false para quem não é matriculado.
@@ -47,6 +51,10 @@ module Learning
       end
       true
     end
+
+    # A aula trocou de vídeo: todos recomeçam do início. updated_at fica, porque ninguém a assistiu agora, e é
+    # ele que diz onde cada pessoa parou.
+    def self.restart(lesson) = where(lesson:).update_all(position_seconds: 0)
 
     # Em que segundo o vídeo abre. Sem registro, do início.
     def self.position_of(user_id:, lesson:) = where(user_id:, lesson:).pick(:position_seconds) || 0

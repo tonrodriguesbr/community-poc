@@ -470,6 +470,9 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | Um módulo com aulas já começadas não sai do editor: as aulas dele são arquivadas, e os alunos deixam de vê-lo. O histórico das aulas depende dele |
 | 2026-12-28 | Para os outros módulos, uma aula arquivada é como uma que não existe: `Learning.lessons` não a traz, e o fórum mostra "Aula removida", sem `Community` mudar |
 | 2026-12-28 | No editor, uma mudança em outro bloco atualiza a lista de módulos sem recriá-la: um formulário aberto fica como está, com o que foi escrito. Uma pergunta aberta fecha, porque pode falar de algo que mudou |
+| 2026-12-28 | Uma aula já começada pode trocar de vídeo, com uma confirmação que vale só para aquele vídeo: a posição de todos volta ao início, sem volta. Substitui a decisão que proibia a troca |
+| 2026-12-28 | Uma pergunta com minuto guarda de que vídeo ele é. Se a aula trocou de vídeo, o minuto aparece com "do vídeo anterior", sem link: apagá-lo perderia o que a pessoa marcou, e o link abriria o trecho errado |
+| 2026-12-28 | O vídeo entra no índice único da pergunta de aula: o mesmo texto no mesmo minuto de outro vídeo é outra pergunta |
 
 ## Em aberto
 

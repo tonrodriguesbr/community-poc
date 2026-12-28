@@ -202,7 +202,10 @@ flowchart TD
     B -->|"adiciona aula"| E["Entra como pendente"]
     E --> F(["Quem já concluiu o curso continua concluído"])
 
-    B -->|"troca o vídeo"| G["Zera a posição salva e arquiva as decisões"]
+    B -->|"troca o vídeo"| Q{"Algum aluno já começou a aula?"}
+    Q -->|"não"| C
+    Q -->|"sim"| R["Avisa que a posição volta ao início e pede a confirmação"]
+    R --> G["Zera a posição salva e arquiva as decisões"]
     G --> H(["Quem já concluiu a aula continua concluído"])
 
     B -->|"remove aula"| I{"Algum aluno tem progresso nela?"}
@@ -219,12 +222,12 @@ flowchart TD
     classDef tela fill:#f3f1eb,stroke:#0f1114,color:#0f1114
     classDef sistema fill:#2747d6,stroke:#2747d6,color:#f3f1eb
     classDef fim fill:#c2a060,stroke:#0f1114,color:#0f1114
-    class J,L tela
+    class J,L,R tela
     class C,E,G,M sistema
     class D,F,H,K,N,P fim
 ```
 
-Uma aula com progresso de algum aluno não é apagada: "Remover" explica por quê e oferece arquivar. Ela também ainda não troca de vídeo. O título, o texto e o nome do canal podem mudar. Sem progresso, a aula pode sair ou trocar de vídeo, também em um curso com alunos.
+Uma aula com progresso de algum aluno não é apagada: "Remover" explica por quê e oferece arquivar. Para trocar de vídeo, ela pede uma confirmação. O título, o texto e o nome do canal podem mudar sem aviso. Sem progresso, a aula pode sair ou trocar de vídeo direto, também em um curso com alunos.
 
 - **Confirmação:** diz o título e, em um módulo, as aulas que saem junto. Se alguém pôs ou tirou uma aula dele depois, nada é apagado nem arquivado, e a pergunta volta com a lista atual.
 - **Última aula de um curso publicado ou arquivado:** não pode sair nem ser arquivada.
@@ -235,7 +238,13 @@ Uma aula com progresso de algum aluno não é apagada: "Remover" explica por qu�
 - **Duas pessoas na mesma aula:** vale o último envio. Se uma remove o que a outra edita, a outra vê o aviso e não perde o texto.
 - **Tipo da aula:** não muda depois de criada.
 
-Trocar o vídeo arquiva as decisões da aula (M5), porque os minutos deixam de fazer sentido. A tela avisa antes de salvar.
+Trocar o vídeo de uma aula que alguém já começou:
+
+- **Confirmação:** o primeiro envio não salva nada. O formulário fica, com o aviso e o botão "Trocar o vídeo e salvar". Vale só para o vídeo que o aviso mostrou: se o link muda de novo, ele volta.
+- **Posição:** a de todos volta ao início, e isso não se desfaz. Quem já concluiu a aula ou o curso continua com eles concluídos, e "Continuar" leva à mesma aula de antes.
+- **Página aberta com o vídeo antigo:** ele continua tocando, e chegar ao fim dele conclui a aula. A posição não é mais salva, e a página avisa "O vídeo desta aula mudou", com o link para abrir a aula em outra aba.
+- **Perguntas com minuto:** o minuto fica, com "do vídeo anterior" e sem link. Se o vídeo antigo voltar, o link volta.
+- **Decisões da aula (M5):** são arquivadas, porque os minutos deixam de fazer sentido.
 
 ## 6. Responder dúvidas dos alunos (M3)
 

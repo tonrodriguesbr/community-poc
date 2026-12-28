@@ -19,7 +19,7 @@ module Learning
       end
 
       def update
-        @lesson.revise(**content)
+        @lesson.revise(**content, confirmed_video_id: text_param(:confirmed_video_id))
         render_blocks invalid: @lesson.errors.any?
       end
 

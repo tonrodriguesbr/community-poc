@@ -72,7 +72,7 @@ class Learning::ConcurrencyTest < ActiveSupport::TestCase
   test "a lesson stays when someone starts it while it is removed" do
     enroll(ANA, @course)
     lesson = @course.first_lesson
-    save = -> { Learning::LessonProgress.record_position(user_id: ANA, lesson:, seconds: 10, from: 0) }
+    save = -> { Learning::LessonProgress.record_position(user_id: ANA, lesson:, seconds: 10, from: 0, video_id: lesson.external_video_id) }
 
     results = while_uncommitted(save) { Learning::Course.find(@course.id).remove_lesson(Learning::Lesson.find(lesson.id)) }
 
@@ -104,7 +104,7 @@ class Learning::ConcurrencyTest < ActiveSupport::TestCase
     enroll(ANA, @course)
     3.times { create_lesson(@course.sections.first, position: it + 3) }
 
-    [ ->(lesson) { Learning::LessonProgress.record_position(user_id: ANA, lesson:, seconds: 10, from: 0) },
+    [ ->(lesson) { Learning::LessonProgress.record_position(user_id: ANA, lesson:, seconds: 10, from: 0, video_id: lesson.external_video_id) },
       ->(lesson) { Learning::LessonProgress.complete(user_id: ANA, lesson:) } ].each do |study|
       lesson = @course.first_lesson
       stale = Learning::Lesson.find(lesson.id)
@@ -123,7 +123,7 @@ class Learning::ConcurrencyTest < ActiveSupport::TestCase
   test "the video stays when someone starts the lesson while it is changed" do
     enroll(ANA, @course)
     lesson = @course.first_lesson
-    save = -> { Learning::LessonProgress.record_position(user_id: ANA, lesson:, seconds: 10, from: 0) }
+    save = -> { Learning::LessonProgress.record_position(user_id: ANA, lesson:, seconds: 10, from: 0, video_id: lesson.external_video_id) }
 
     _, revised = while_uncommitted(save) do
       Learning::Lesson.find(lesson.id).revise(title: "Outro", link: "https://youtu.be/_G9wgHlFSQA", external_video_author: "Canal")
@@ -131,6 +131,20 @@ class Learning::ConcurrencyTest < ActiveSupport::TestCase
 
     assert_not revised
     assert_equal "dQw4w9WgXcQ", lesson.reload.external_video_id
+  end
+
+  test "a position of the old video does not land on the new one while it is swapped" do
+    enroll(ANA, @course)
+    lesson = @course.first_lesson
+    save = -> { Learning::LessonProgress.record_position(user_id: ANA, lesson: Learning::Lesson.find(lesson.id), seconds: 20, from: 10, video_id: "dQw4w9WgXcQ") }
+    save.()
+
+    swapped, saved = while_uncommitted(-> {
+      lesson.revise(title: "Outro", link: "youtu.be/_G9wgHlFSQA", external_video_author: "Canal", confirmed_video_id: "_G9wgHlFSQA")
+    }) { save.() }
+
+    assert_equal [ true, :video_changed ], [ swapped, saved ]
+    assert_equal 0, Learning::LessonProgress.position_of(user_id: ANA, lesson:)
   end
 
   test "completing the other lesson while the last pending one is removed completes the course" do
@@ -226,7 +240,7 @@ class Learning::ConcurrencyTest < ActiveSupport::TestCase
   test "two first positions at once keep one record" do
     lesson = @course.first_lesson
     enroll(ANA, @course)
-    save = ->(seconds) { Learning::LessonProgress.record_position(user_id: ANA, lesson:, seconds:, from: 0) }
+    save = ->(seconds) { Learning::LessonProgress.record_position(user_id: ANA, lesson:, seconds:, from: 0, video_id: lesson.external_video_id) }
 
     results = while_uncommitted(-> { save.(10) }) { save.(12) }
 
@@ -239,7 +253,7 @@ class Learning::ConcurrencyTest < ActiveSupport::TestCase
     enroll(ANA, @course)
 
     while_uncommitted(-> { Learning::LessonProgress.complete(user_id: ANA, lesson:) }) do
-      Learning::LessonProgress.record_position(user_id: ANA, lesson:, seconds: 12, from: 0)
+      Learning::LessonProgress.record_position(user_id: ANA, lesson:, seconds: 12, from: 0, video_id: lesson.external_video_id)
     end
 
     progress = Learning::LessonProgress.where(user_id: ANA).sole
@@ -259,7 +273,7 @@ class Learning::ConcurrencyTest < ActiveSupport::TestCase
   end
 
   private
-    def study(lesson, seconds: 10) = Learning::LessonProgress.record_position(user_id: ANA, lesson:, seconds:, from: 0)
+    def study(lesson, seconds: 10) = Learning::LessonProgress.record_position(user_id: ANA, lesson:, seconds:, from: 0, video_id: lesson.external_video_id)
 
     def complete(lesson) = Learning::LessonProgress.complete(user_id: ANA, lesson:)
 

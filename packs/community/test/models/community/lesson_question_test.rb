@@ -70,6 +70,44 @@ class Community::LessonQuestionTest < ActiveSupport::TestCase
     assert_equal 0, Community::Question.count
   end
 
+  test "keeps the video of the minute, and only with a minute" do
+    assert_equal "video 7", ask(video_second: "754").reload.external_video_id
+    assert_nil ask(external_video_id: "video 7").reload.external_video_id
+  end
+
+  test "refuses a minute of a video the lesson does not have now, and keeps the minute and the text" do
+    [ "outro", "", nil ].each do |external_video_id|
+      question = ask(video_second: "754", external_video_id:)
+
+      assert_not question.persisted?, external_video_id.inspect
+      assert_equal [ Community::Question::VIDEO_CHANGED ], question.errors[:video_second]
+      assert_equal [ 754, "Não entendi." ], [ question.video_second, question.body ]
+    end
+    assert ask(external_video_id: "outro").persisted?
+  end
+
+  test "a minute is of the lesson only while it has that video" do
+    question, whole = ask(video_second: "754"), ask
+    now = -> { Learning.lessons([ LESSON ]).first }
+    assert question.minute_in?(now.())
+
+    @courses[COURSE].lessons[LESSON] = "novo"
+    assert_not question.minute_in?(now.())
+    assert_not whole.minute_in?(now.())
+    assert_not Community::Question.new(video_second: 1).minute_in?(now.())
+
+    @courses[COURSE].lessons[LESSON] = "video 7"
+    assert question.minute_in?(now.())
+  end
+
+  test "the same text in the same minute of another video is a new question" do
+    before = ask(video_second: "754")
+    @courses[COURSE].lessons[LESSON] = "novo"
+
+    assert_not_equal before, ask(video_second: "754")
+    assert_equal 2, Community::Question.count
+  end
+
   test "asking again in the same lesson and minute gives the question that exists" do
     [ nil, "754" ].each { |video_second| assert_equal ask(video_second:), ask(video_second:, body: "\nNão entendi. \r\n") }
 
@@ -264,10 +302,10 @@ class Community::LessonQuestionTest < ActiveSupport::TestCase
   # Banco
 
   test "the database refuses a row that is of a lesson and of the general space, or of neither" do
-    whole = { user_id: ANA, body: "Direto", topic: nil, lesson_id: LESSON, course_id: COURSE, video_second: nil }
+    whole = { user_id: ANA, body: "Direto", topic: nil, lesson_id: LESSON, course_id: COURSE, video_second: nil, external_video_id: nil }
 
     [ { topic: "rails" }, { lesson_id: nil }, { course_id: nil }, { lesson_id: nil, course_id: nil }, { video_second: -1 }, { video_second: 86_401 },
-      { topic: "rails", lesson_id: nil, course_id: nil, video_second: 5 } ].each do |change|
+      { topic: "rails", lesson_id: nil, course_id: nil, video_second: 5 }, { external_video_id: "a" } ].each do |change|
       assert_raises(ActiveRecord::CheckViolation, change.inspect) { insert(whole.merge(change)) }
     end
     assert insert(whole)

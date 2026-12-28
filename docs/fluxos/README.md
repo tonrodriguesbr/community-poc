@@ -140,6 +140,9 @@ O roadmap não cobria estes casos. Usei a opção mais simples em cada um; mude 
 | Endereço de uma aula arquivada | Diz que ela saiu do curso, com o link para a página dele |
 | Aula removida ou arquivada com a página dela aberta | A página fica, com o que a pessoa escreve; concluir ou perguntar diz que a aula saiu do curso |
 | Pergunta de uma aula removida ou arquivada | Continua no fórum do curso, com "Aula removida" no lugar do título |
+| Trocar o vídeo de uma aula já começada | Pede confirmação; a posição de todos volta ao início, e o que foi concluído continua |
+| Página aberta com o vídeo antigo | Continua tocando, sem salvar a posição, com o aviso de que o vídeo mudou |
+| Pergunta com minuto de um vídeo que a aula não tem mais | O minuto aparece com "do vídeo anterior", sem link |
 | Trocar o vídeo de uma aula com decisões | As decisões são arquivadas, porque os minutos mudam |
 | Decisão com respostas | Só o minuto pode mudar; pergunta e opções ficam travadas |
 | Semana sem incidente novo | Sua semana mostra o mais recente que a pessoa não concluiu |

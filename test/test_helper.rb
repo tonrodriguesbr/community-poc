@@ -53,7 +53,7 @@ module CoursesTestHelper
   end
 
   private
-    # As pessoas são só IDs. Cada aula é o ID dela e se tem vídeo.
+    # As pessoas são só IDs. Cada aula é o ID dela e o vídeo: qualquer texto, true se tanto faz, ou false.
     def fake_courses
       @courses = {}
       @watching = {}
@@ -69,7 +69,10 @@ module CoursesTestHelper
       end
       Learning.define_singleton_method(:lessons) do |ids|
         courses.flat_map { |course_id, course|
-          course.lessons.map { |id, video| Learning::LessonSummary.new(id:, title: "Aula #{id}", course_id:, video:) }
+          course.lessons.map do |id, video|
+            external_video_id = video == true ? "video #{id}" : video.presence
+            Learning::LessonSummary.new(id:, title: "Aula #{id}", course_id:, video: !!video, external_video_id:)
+          end
         }.select { it.id.to_s.in?(ids.map(&:to_s)) }
       end
       Learning.define_singleton_method(:continue_watching) do |user_id|

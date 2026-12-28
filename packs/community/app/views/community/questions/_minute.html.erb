@@ -1,14 +1,18 @@
 <%# locals: (question:) -%>
-<%# O trecho do vídeo de que a pergunta fala. Na aula, leva o vídeo até lá; fora dela, abre a aula ali. -%>
+<%# O trecho do vídeo de que a pergunta fala. Na aula, leva o vídeo até lá; fora dela, abre a aula ali. Se a
+    aula saiu do curso ou trocou de vídeo, não há aonde levar. -%>
 <% if question.video_second %>
-  <% minute = Learning.minute(question.video_second) %>
-  <% if in_lesson? %>
-    <%= tag.button minute, type: "button", class: "label minute__label", aria: { label: "#{minute}, ver este trecho do vídeo" },
-          data: { action: "community--discussion#seek", community__discussion_seconds_param: question.video_second } %>
-  <% elsif lesson_of(question).nil? %>
+  <% minute, lesson = Learning.minute(question.video_second), lesson_of(question) %>
+  <% if lesson.nil? %>
     <span class="label minute__label"><%= minute %></span>
+  <% elsif !question.minute_in?(lesson) %>
+    <span class="minute__old"><span class="label minute__label"><%= minute %></span> do vídeo anterior</span>
+  <% elsif in_lesson? %>
+    <%= tag.button minute, type: "button", class: "label minute__label", aria: { label: "#{minute}, ver este trecho do vídeo" },
+          data: { action: "community--discussion#seek", community__discussion_seconds_param: question.video_second,
+                  video: question.external_video_id } %>
   <% else %>
-    <%= link_to minute, lesson_path(question.lesson_id, segundo: question.video_second), class: "label minute__label",
+    <%= link_to minute, lesson_path(lesson.id, segundo: question.video_second), class: "label minute__label",
           aria: { label: "#{minute}, ver este trecho do vídeo" } %>
   <% end %>
 <% end %>

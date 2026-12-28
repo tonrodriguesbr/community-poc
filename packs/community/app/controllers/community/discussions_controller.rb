@@ -22,7 +22,8 @@ module Community
     end
 
     def create
-      @question = Question.ask(user_id: current_user_id, lesson_id: @lesson.id, body: text_param(:body), video_second: params[:video_second])
+      @question = Question.ask(user_id: current_user_id, lesson_id: @lesson.id, body: text_param(:body),
+        video_second: params[:video_second], external_video_id: text_param(:video_id))
 
       if @question.persisted?
         redirect_to question_path(@question), status: :see_other

@@ -264,7 +264,7 @@ class Learning::ArchivingTest < ActiveSupport::TestCase
     def complete(lesson, user_id: ANA) = assert(Learning::LessonProgress.complete(user_id:, lesson:))
 
     def study(lesson, user_id: ANA, seconds: 10, from: 0)
-      Learning::LessonProgress.record_position(user_id:, lesson:, seconds:, from:)
+      Learning::LessonProgress.record_position(user_id:, lesson:, seconds:, from:, video_id: lesson.external_video_id)
     end
 
     def archive_section(section, start: nil)

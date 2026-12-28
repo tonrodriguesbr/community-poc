@@ -92,7 +92,8 @@ class LearningTest < ActiveSupport::TestCase
     text.update!(title: "Leitura", kind: "text", body: "Texto")
     other = create_course(title: "Rails").first_lesson
 
-    assert_equal [ [ video.id, "Aula", @course.id, true ], [ text.id, "Leitura", @course.id, false ], [ other.id, "Aula", other.course.id, true ] ],
+    assert_equal [ [ video.id, "Aula", @course.id, true, "dQw4w9WgXcQ" ], [ text.id, "Leitura", @course.id, false, nil ],
+      [ other.id, "Aula", other.course.id, true, "dQw4w9WgXcQ" ] ],
       Learning.lessons([ other.id, 0, text.id, video.id ]).sort_by(&:id).map { it.to_h.values }
     assert_empty Learning.lessons([])
   end
@@ -130,7 +131,8 @@ class LearningTest < ActiveSupport::TestCase
     lesson = @course.first_lesson
     lesson.update!(title: "Só esta")
 
-    assert_equal Learning::LessonSummary.new(id: lesson.id, title: "Só esta", course_id: @course.id, video: true), Learning.lesson_by_title("Só esta")
+    assert_equal Learning::LessonSummary.new(id: lesson.id, title: "Só esta", course_id: @course.id, video: true,
+      external_video_id: "dQw4w9WgXcQ"), Learning.lesson_by_title("Só esta")
     assert_nil Learning.lesson_by_title("Outra")
   end
 
@@ -256,6 +258,6 @@ class LearningTest < ActiveSupport::TestCase
     end
 
     def watch(lesson, seconds, user_id: ANA)
-      assert_equal :saved, Learning::LessonProgress.record_position(user_id:, lesson:, seconds:, from: 0)
+      assert_equal :saved, Learning::LessonProgress.record_position(user_id:, lesson:, seconds:, from: 0, video_id: lesson.external_video_id)
     end
 end

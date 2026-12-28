@@ -38,4 +38,9 @@
   <% if enrolled %>
     <p class="player__message" role="status" hidden data-learning--player-target="resumed">Continuando de onde você parou.</p>
   <% end %>
+
+  <%# Em outra aba: o que a pessoa escreveu na discussão continua nesta. %>
+  <p class="player__message" role="status" hidden data-learning--player-target="changed">
+    O vídeo desta aula mudou. <%= link_to "Abrir a aula com o vídeo novo", lesson_path(lesson), target: "_blank" %>
+  </p>
 <% end %>
