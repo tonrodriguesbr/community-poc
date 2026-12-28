@@ -1,0 +1,19 @@
+#!/usr/bin/env ruby
+# Roda os testes de todos os packs. O bin/rails test sai com sucesso mesmo sem executar
+# nenhum teste, então aqui isso vira falha.
+
+Dir.chdir File.expand_path("..", __dir__)
+
+tests = Dir["packs/*/test/**/*_test.rb"]
+abort "Nenhum teste encontrado em packs/*/test." if tests.empty?
+
+executed = 0
+IO.popen([ "bin/rails", "test", *tests ], err: [ :child, :out ]) do |output|
+  output.each_line do |line|
+    puts line
+    executed = $1.to_i - $2.to_i if line =~ /(\d+) runs, .* (\d+) skips/
+  end
+end
+
+exit 1 unless $?.success?
+abort "Nenhum teste de pack foi executado." unless executed.positive?
