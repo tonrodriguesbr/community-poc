@@ -7,12 +7,13 @@ module Identity
     # tabulação e quebra de linha no meio deles.
     INTERNAL = %r{\A/(?![/\\])[^[:cntrl:]]*\z}
 
-    # Fica guardado em um cookie, que tem no máximo 4 KB.
-    MAX_LENGTH = 2_000
+    # Fica guardado em um cookie, que tem no máximo 4 KB depois de cifrado e leva também o token
+    # CSRF. A medida é a do JSON que vai para lá, porque nele um caractere como & ocupa 6 bytes.
+    MAX_BYTES = 1_500
 
     def self.for(path)
       path = path.to_s
-      path.length <= MAX_LENGTH && path.match?(INTERNAL) ? path : HOME
+      path.match?(INTERNAL) && path.to_json.bytesize <= MAX_BYTES ? path : HOME
     end
   end
 end
