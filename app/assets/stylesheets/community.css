@@ -106,6 +106,14 @@
   gap: 8px 16px;
 }
 
+/* O minuto fica junto da aula. Só o número de respostas vai para a direita, ou para baixo se não couber. */
+.questions__place {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
 .questions__waiting {
   color: var(--gold);
 }

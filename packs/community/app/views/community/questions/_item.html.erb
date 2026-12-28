@@ -2,12 +2,14 @@
 <%# Uma conversa em uma lista. Com inviting, destaca a que ninguém respondeu. -%>
 <li class="questions__item">
   <p class="label questions__meta">
-    <% if question.general? %>
-      <span><%= question.topic_name %></span>
-    <% elsif !in_lesson? %>
-      <span><%= render "community/questions/lesson", question: %></span>
-    <% end %>
-    <%= render "community/questions/minute", question: %>
+    <span class="questions__place">
+      <% if question.general? %>
+        <span><%= question.topic_name %></span>
+      <% elsif !in_lesson? %>
+        <span><%= render "community/questions/lesson", question: %></span>
+      <% end %>
+      <%= render "community/questions/minute", question: %>
+    </span>
     <% if inviting && question.answers_count.zero? %>
       <span class="questions__waiting">Ninguém respondeu ainda</span>
     <% else %>
