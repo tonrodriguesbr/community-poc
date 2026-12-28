@@ -8,6 +8,7 @@
 
   <%# novalidate: quem valida é o servidor, para o erro sair em português junto do campo. %>
   <%= form_with url: signup_path, class: "auth__form", html: { novalidate: true } do %>
+    <%= render "ui/notice", message: @notice if @notice %>
     <%= render "ui/field", name: "name", label: "Nome", value: @user.name, autocomplete: "name",
           error: @user.errors.full_messages_for(:name).first %>
     <%= render "ui/field", name: "email", label: "E-mail", type: "email", value: @user.email, autocomplete: "email",

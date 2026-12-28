@@ -22,6 +22,21 @@ module Identity
       false
     end
 
+    # Troca a senha por uma provisória, que é devolvida, e encerra as sessões da conta.
+    # Sem conta com esse e-mail, devolve nil.
+    def self.reset_password(email)
+      find_by(email:)&.reset_password
+    end
+
+    def reset_password
+      SecureRandom.base58(16).tap do |temporary|
+        transaction do
+          update!(password: temporary)
+          sessions.delete_all
+        end
+      end
+    end
+
     def profile = Profile.new(id:, name:)
   end
 end

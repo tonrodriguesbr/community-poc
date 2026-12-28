@@ -1,6 +1,9 @@
 module Identity
   class RegistrationsController < ApplicationController
     allow_unauthenticated_access
+    before_action :redirect_authenticated, only: :new
+
+    rate_limit(**ATTEMPTS, only: :create, with: -> { refuse_attempt })
 
     def new
       @user = User.new
@@ -11,10 +14,18 @@ module Identity
 
       if @user.register
         start_session_for @user
-        redirect_to root_path, status: :see_other
+        redirect_to_requested_page
       else
         render :new, status: :unprocessable_content
       end
     end
+
+    private
+      # Sem a senha: calcular o hash dela é caro, e é isso que o limite evita.
+      def refuse_attempt
+        @user = User.new(params.permit(:name, :email))
+        @notice = TOO_MANY_ATTEMPTS
+        render :new, status: :too_many_requests
+      end
   end
 end

@@ -96,6 +96,41 @@ class Identity::UserTest < ActiveSupport::TestCase
     assert_equal({ id: user.id, name: "Ana" }, user.profile.to_h)
   end
 
+  test "authenticates with the right password, whatever the case of the email" do
+    user = create_user(email: "ana@x.com")
+
+    assert_equal user, Identity::User.authenticate_by(email: " ANA@x.com ", password: "segredo-da-ana")
+  end
+
+  test "does not authenticate a wrong password or an unknown email" do
+    create_user(email: "ana@x.com")
+
+    assert_nil Identity::User.authenticate_by(email: "ana@x.com", password: "errada-errada")
+    assert_nil Identity::User.authenticate_by(email: "bia@x.com", password: "segredo-da-ana")
+    assert_nil Identity::User.authenticate_by(email: "", password: "")
+  end
+
+  test "resetting the password replaces it and ends every session of that account" do
+    user = create_user(email: "ana@x.com")
+    2.times { user.sessions.create! }
+    other = create_user(email: "bia@x.com").sessions.create!
+
+    temporary = Identity::User.reset_password(" ANA@x.com ")
+
+    assert_equal user, Identity::User.authenticate_by(email: "ana@x.com", password: temporary)
+    assert_nil Identity::User.authenticate_by(email: "ana@x.com", password: "segredo-da-ana")
+    assert_equal [ other ], Identity::Session.all.to_a
+  end
+
+  test "resetting the password of an unknown email changes nothing" do
+    create_user(email: "ana@x.com").sessions.create!
+
+    assert_no_changes -> { [ Identity::User.pluck(:password_digest), Identity::Session.count ] } do
+      assert_nil Identity::User.reset_password("bia@x.com")
+      assert_nil Identity::User.reset_password(nil)
+    end
+  end
+
   private
     def build_user(**attributes)
       Identity::User.new(name: "Ana", email: "ana@x.com", password: "segredo-da-ana", **attributes)
