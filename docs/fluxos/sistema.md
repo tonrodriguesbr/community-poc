@@ -68,7 +68,9 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 
 `Learning` e `Community` não sabem que `Practice` existe. Se `weekly_incident` falhar, Sua semana aparece sem o bloco do incidente, e o erro vai para o log.
 
-**Travas em `Learning`:** quem muda o que um aluno pode estar fazendo trava as linhas nesta ordem: curso, matrículas em andamento, aulas. Concluir uma aula trava a matrícula, a aula e depois o progresso, na mesma ordem, para um não esperar pelo outro. A trava da aula, ao concluir ou salvar a posição, é compartilhada (`FOR SHARE`): os alunos não esperam uns pelos outros, só por quem arquiva a aula naquele instante. Remover, arquivar e restaurar uma aula seguem a ordem inteira.
+**Travas em `Learning`:** quem muda o que um aluno pode estar fazendo trava as linhas nesta ordem: curso, matrículas em andamento, aulas. Concluir uma aula trava a matrícula, a aula e depois o progresso, na mesma ordem, para um não esperar pelo outro. A trava da aula, ao concluir ou salvar a posição, é compartilhada (`FOR SHARE`): os alunos não esperam uns pelos outros, só por quem arquiva a aula naquele instante. Remover, arquivar e restaurar uma aula seguem a ordem inteira. Matricular, publicar, arquivar o curso e apagar um rascunho travam o curso.
+
+**Rascunho apagado:** as perguntas feitas nele ficam em `community_questions`, sem aparecer em nenhuma tela: `Learning` não conhece `Community`, e o acesso a elas depende de um curso que não existe mais.
 
 **Ordem do curso:** quem muda a ordem envia o item e o que fica depois dele, e não a lista inteira. Com o curso travado, o servidor põe um antes do outro e numera a lista de novo, contando também as arquivadas, para nenhuma posição se repetir. Assim, duas mudanças ao mesmo tempo valem as duas. Se a referência não está mais naquele módulo, nada muda, e a resposta (422) traz a ordem atual.
 

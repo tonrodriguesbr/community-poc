@@ -51,6 +51,36 @@ class Learning::ConcurrencyTest < ActiveSupport::TestCase
     assert_empty @course.enrollments
   end
 
+  test "who starts a course while it is archived either got in before or does not get in" do
+    results = while_uncommitted(-> { @course.start(ANA) }) { Learning::Course.find(@course.id).archive }
+    assert_equal :archived, results.last
+    assert_equal [ ANA ], @course.enrollments.pluck(:user_id)
+
+    @course.reload.publish(from: "archived")
+    while_uncommitted(-> { @course.archive }) { Learning::Course.find(@course.id).start(BETO) }
+    assert_equal [ ANA ], @course.enrollments.pluck(:user_id)
+    assert_predicate @course.reload, :archived?
+  end
+
+  test "a draft published while an admin deletes it is either gone or whole" do
+    @admins << ADMIN
+    @course.draft!
+    delete = ->(course) { course.delete_draft(by: ADMIN, section_ids: course.sections.ids, lesson_ids: course.lessons.ids) }
+
+    results = while_uncommitted(-> { @course.publish }) { delete.(Learning::Course.find(@course.id)) }
+    assert_equal [ :published, :kept ], results
+    assert_equal 2, @course.lessons.count
+
+    @course.draft!
+    stale = Learning::Course.find(@course.id)
+    results = while_uncommitted(-> { delete.(@course) }) do
+      stale.publish
+    rescue ActiveRecord::RecordNotFound
+      :gone
+    end
+    assert_equal [ :deleted, :gone ], results
+  end
+
   test "publishing twice at once publishes" do
     @course.draft!
 

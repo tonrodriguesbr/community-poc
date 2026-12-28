@@ -123,6 +123,8 @@ O roadmap não cobria estes casos. Usei a opção mais simples em cada um; mude 
 |---|---|
 | Visitante sem conta | Vê o catálogo e o curso, mas precisa entrar para assistir |
 | Curso arquivado com alunos | Sai do catálogo; quem já está matriculado continua, inclusive no fórum |
+| Curso arquivado | Pode ser publicado de novo, com os mesmos alunos; nunca volta para rascunho |
+| Rascunho apagado | Só pelo admin e sem alunos; as perguntas feitas nele deixam de aparecer |
 | Curso concluído | A pessoa continua com acesso às aulas e ao fórum |
 | Instrutor ou admin abre uma aula sem matrícula | Vê tudo, mas a visita não conta como progresso |
 | Curso com vários instrutores | Todos têm as mesmas permissões |

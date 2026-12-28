@@ -10,10 +10,12 @@ scope module: :learning, format: false, constraints: { id: /\d+/ } do
   end
 
   scope "gestao", module: :manage, as: :manage do
-    resources :courses, path: "cursos", path_names: { new: "novo", edit: "editar" }, except: :destroy do
+    resources :courses, path: "cursos", path_names: { new: "novo", edit: "editar" } do
+      get :remove, path: "remover", on: :member
       resource :publication, path: "publicacao", only: %i[ create destroy ] do
         get :remove, path: "remover"
       end
+      resource :archiving, path: "arquivamento", controller: "course_archivings", path_names: { new: "novo" }, only: %i[ new create ]
       resources :sections, path: "modulos", only: :create
       resources :instructors, path: "instrutores", controller: "course_instructors", only: %i[ index create destroy ]
     end

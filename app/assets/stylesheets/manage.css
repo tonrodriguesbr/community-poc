@@ -329,7 +329,7 @@
 }
 
 /* Muda junto com o estado do curso, sem tocar no formulário aberto. */
-.editor:not(:has([data-status="published"])) .editor-form__live,
+.editor:has([data-status="draft"]) .editor-form__live,
 .editor-section__archived .editor-form__live {
   display: none;
 }

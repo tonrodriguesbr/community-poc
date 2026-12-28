@@ -1,7 +1,7 @@
 module Learning
   module Manage
     class CoursesController < ApplicationController
-      before_action :require_admin, only: %i[ new create ]
+      before_action :require_admin, only: %i[ new create remove destroy ]
 
       def index
         @courses = manageable_courses.with_lessons_count.in_management_order
@@ -41,6 +41,23 @@ module Learning
         @course.describe(**details)
         @course.save
         render_blocks invalid: @course.errors.any?
+      end
+
+      def remove
+        @course = manageable_courses.find(params[:id])
+        require_frame @course
+      end
+
+      # Só rascunhos. O navegador vai para a lista, porque o editor não existe mais.
+      def destroy
+        @course = manageable_courses.find(params[:id])
+        @result = @course.delete_draft(by: current_user_id, section_ids: Array(params[:section_ids]), lesson_ids: Array(params[:lesson_ids]))
+
+        if @result == :deleted
+          redirect_to manage_courses_path, status: :see_other
+        else
+          render_blocks invalid: true
+        end
       end
 
       private

@@ -281,7 +281,7 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 - [x] Papel de admin em `Identity`: cria cursos, escolhe os instrutores e acessa todos os cursos
 - [x] Criar curso exige pelo menos um instrutor; o admin pode trocar a equipe depois
 - [x] Cada instrutor acessa e edita só os cursos em que foi colocado
-- [ ] Editar (título, descrição e assunto) curso (feito) e arquivar (parte 2)
+- [x] Editar (título, descrição e assunto) e arquivar curso, publicar de novo e apagar um rascunho
 - [x] Criar, editar, remover e reordenar módulos e aulas na mesma tela
 - [x] Aula de vídeo: colar o link do YouTube e ver a prévia
 - [x] Aula de texto
@@ -476,6 +476,8 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | Mudar a ordem envia só o item e o que fica depois dele. Enviar a lista inteira apagaria o que outra pessoa mudou no mesmo instante |
 | 2026-12-28 | Arrastar é feito com os eventos de ponteiro do navegador, sem biblioteca: servem para mouse e dedo. "Subir" e "Descer" fazem o mesmo pelo teclado |
 | 2026-12-28 | Retirar um instrutor não pede confirmação: o acesso some na hora, e adicionar a pessoa de novo desfaz |
+| 2026-12-28 | "Publicar" envia o estado que a página mostrava. Sem isso, uma aba antiga com "Rascunho" traria de volta ao catálogo um curso que outra pessoa arquivou |
+| 2026-12-28 | Apagar um rascunho deixa as perguntas dele no banco, sem aparecer: `Learning` não conhece `Community`, e só quem ensina ou é admin pergunta em um rascunho |
 
 ## Em aberto
 

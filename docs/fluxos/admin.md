@@ -208,6 +208,13 @@ stateDiagram-v2
 
 Um curso que já teve alunos não volta para rascunho, então nunca chega ao estado em que pode ser apagado. O editor explica isso no lugar do link "Voltar para rascunho". Sem alunos, o link pede confirmação. Se alguém começa o curso no mesmo instante, só uma das duas coisas acontece.
 
+- **Arquivar:** o admin e os instrutores podem, com uma confirmação. O curso sai do catálogo e das sugestões e não aceita matrícula nova. Quem já é aluno continua com as aulas, o progresso, o fórum e "Continuar" em Sua semana; para os outros, a página do curso não existe mais.
+- **Alguém começa o curso no instante em que ele é arquivado:** ou a pessoa se matriculou antes e continua com ele, ou não se matriculou.
+- **Curso arquivado no editor:** dá para mudar tudo, com os mesmos avisos de um curso publicado, menos voltar para rascunho.
+- **Publicar de novo:** segue as regras da primeira vez, com a pergunta sobre módulos sem aulas. Os alunos e o progresso são os mesmos.
+- **Página desatualizada:** "Publicar" vale só para o estado que a página mostrava. Quem ainda vê "Rascunho" não traz de volta um curso que outra pessoa arquivou: nada muda, e a página mostra o estado atual.
+- **Apagar rascunho:** só o admin, e só sem alunos. A confirmação lista os módulos e as aulas que saem junto e avisa que as perguntas feitas nele deixam de aparecer. Se algo entrou ou saiu depois, nada é apagado, e ela volta com a lista atual. Quem estava com o editor aberto vê, no próximo envio, que o curso não existe mais, e o texto fica.
+
 ## 5. Mudar um curso que já tem alunos (M4)
 
 ```mermaid

@@ -1,11 +1,12 @@
 module Learning
   module Manage
-    # O curso no catálogo ou de volta ao rascunho.
+    # O curso no catálogo, também de novo depois de arquivado, ou de volta ao rascunho.
     class PublicationsController < ApplicationController
       before_action :set_course
 
       def create
-        @result = @course.publish(confirmed: Array(params[:section_ids]))
+        @result = @course.publish(confirmed: Array(params[:section_ids]), from: params[:status])
+        @stale = @result == :changed
         render_blocks :show, invalid: @result != :published
       end
 
@@ -15,6 +16,7 @@ module Learning
 
       def destroy
         @result = @course.unpublish
+        @stale = @result == :archived
         render_blocks :show, invalid: @result != :draft
       end
 

@@ -1,0 +1,5 @@
+<% if @result == :changed %>
+  <%= turbo_stream.replace "course_publication", partial: "learning/manage/courses/draft_removal", locals: { course: @course, changed: true } %>
+<% else %>
+  <%= turbo_stream.replace "course_publication", partial: "learning/manage/publications/publication", locals: { course: @course, result: @result, stale: true } %>
+<% end %>

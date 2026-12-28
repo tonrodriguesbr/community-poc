@@ -131,7 +131,7 @@ module Learning
     def remove_section(section, confirmed:)
       with_lock do
         section.lock!
-        next :changed unless same_lessons?(section.lessons, confirmed)
+        next :changed unless same_ids?(section.lessons, confirmed)
 
         remove(section.lessons) { section.destroy! }
       end
@@ -141,7 +141,7 @@ module Learning
     #
     # Devolve :archived, também se já estava, :not_started, se ela pode ser removida, ou :last_lesson.
     def archive_lesson(lesson)
-      with_lock { lesson.reload.archived? ? :archived : archive([ lesson ], started: [ lesson ]) }
+      with_lock { lesson.reload.archived? ? :archived : archive_all([ lesson ], started: [ lesson ]) }
     end
 
     # Arquiva as aulas de um módulo em que alguém já começou alguma. O módulo fica, sem os alunos o verem.
@@ -151,9 +151,9 @@ module Learning
     def archive_section(section, confirmed:)
       with_lock do
         section.lock!
-        next :changed unless same_lessons?(section.active_lessons, confirmed)
+        next :changed unless same_ids?(section.active_lessons, confirmed)
 
-        archive(section.active_lessons, started: section.lessons)
+        archive_all(section.active_lessons, started: section.lessons)
       end
     end
 
@@ -205,14 +205,16 @@ module Learning
       end
     end
 
-    # Mostra o curso no catálogo e abre as matrículas. confirmed são os módulos sem aulas que a pessoa já
-    # aceitou publicar assim: se outro ficou vazio depois, ela precisa ver.
+    # Mostra o curso no catálogo e abre as matrículas, também de novo, depois de arquivado. from é o estado que
+    # a página mostrava: quem publica um rascunho não pode trazer de volta o que outra pessoa arquivou.
+    # confirmed são os módulos sem aulas que a pessoa já aceitou publicar assim: se outro ficou vazio depois,
+    # ela precisa ver.
     #
-    # Devolve :published, também se já estava, :archived, :no_lessons ou :unconfirmed.
-    def publish(confirmed: [])
+    # Devolve :published, também se já estava, :changed, :no_lessons ou :unconfirmed.
+    def publish(confirmed: [], from: "draft")
       with_lock do
         next :published if published?
-        next :archived if archived?
+        next :changed unless from == status
         next :no_lessons if lessons.none?
         next :unconfirmed if (empty_sections.map { it.id.to_s } - confirmed.map(&:to_s)).any?
 
@@ -236,6 +238,37 @@ module Learning
     end
 
     def unpublishable? = published? && enrollments.none?
+
+    # Tira o curso do catálogo e fecha as matrículas. Quem já é aluno continua com tudo. A trava é a mesma de
+    # quem se matricula: ou a pessoa entrou antes, ou não entra mais.
+    #
+    # Devolve :archived, também se já estava, ou :draft, que não tem alunos e não sai do catálogo.
+    def archive
+      with_lock do
+        next :draft if draft?
+
+        archived! unless archived?
+        :archived
+      end
+    end
+
+    # Apaga um rascunho, com os módulos, as aulas e os vínculos de quem ensina. Só o admin (by); para os outros,
+    # é como se o endereço não existisse. section_ids e lesson_ids são o que a confirmação mostrou.
+    #
+    # Devolve :deleted, :kept, se o curso não é mais um rascunho sem alunos, ou :changed, se o conteúdo é outro.
+    def delete_draft(by:, section_ids:, lesson_ids:)
+      raise ActiveRecord::RecordNotFound unless Identity.admin?(by)
+
+      with_lock do
+        next :kept unless deletable?
+        next :changed unless same_ids?(sections, section_ids) && same_ids?(every_lesson, lesson_ids)
+
+        destroy!
+        :deleted
+      end
+    end
+
+    def deletable_by?(user_id) = deletable? && Identity.admin?(user_id)
 
     # Os que os alunos não veem, também os que só têm aulas arquivadas.
     def empty_sections = sections.where.missing(:active_lessons)
@@ -320,6 +353,8 @@ module Learning
         with_lock(&)
       end
 
+      def deletable? = draft? && enrollments.none?
+
       def started?(some_lessons) = LessonProgress.exists?(lesson_id: some_lessons.map(&:id))
 
       # O módulo com esse ID, ou nulo se ele não existe mais. Com erro se é de outro curso.
@@ -339,12 +374,12 @@ module Learning
         ordered.each.with_index(1) { |item, position| item.update_columns(position:) unless item.position == position }
       end
 
-      def same_lessons?(some_lessons, confirmed) = some_lessons.map { it.id.to_s }.sort == confirmed.map(&:to_s).uniq.sort
+      def same_ids?(records, confirmed) = records.map { it.id.to_s }.sort == confirmed.map(&:to_s).uniq.sort
 
       def remove(removed, &destroy) = take_out(removed, as: :removed, obstacle: -> { removal_obstacle(removed) }, &destroy)
 
       # started são as aulas em que basta alguém ter progresso para estas serem arquivadas.
-      def archive(archived, started:)
+      def archive_all(archived, started:)
         obstacle = -> { started?(started) ? (:last_lesson if last_lessons?(archived)) : :not_started }
 
         take_out(archived, as: :archived, obstacle:) { archived.each { it.update!(archived_at: Time.current) } }

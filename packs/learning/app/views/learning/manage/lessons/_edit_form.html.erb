@@ -2,7 +2,7 @@
 <%= turbo_frame_tag "lesson_#{lesson.id}", class: "editor-lesson__details" do %>
   <%= form_with url: manage_lesson_path(lesson), method: :patch, class: "editor-form", html: { novalidate: true } do %>
     <%= render "learning/manage/lessons/fields", lesson:, prefix: "lesson_#{lesson.id}", kinds: [ lesson.kind ] %>
-    <p class="editor-form__live">O curso está publicado: os alunos verão a mudança assim que você salvar.</p>
+    <p class="editor-form__live">Os alunos deste curso verão a mudança assim que você salvar.</p>
     <% if lesson.swap_unconfirmed? %>
       <%# O botão confirma o vídeo que a pessoa vê agora. Se ela mudar o link de novo, o servidor pergunta de novo. %>
       <p class="notice" role="alert">
