@@ -1,8 +1,9 @@
-<%# locals: (name:, label:, type: "text", value: nil, autocomplete: nil, maxlength: nil, hint: nil, error: nil) -%>
-<% note_id = "#{name}_note" if error || hint %>
+<%# locals: (name:, label:, id: name, type: "text", value: nil, autocomplete: nil, maxlength: nil, hint: nil, error: nil) -%>
+<% note_id = "#{id}_note" if error || hint %>
 <div class="field">
-  <%= label_tag name, label, class: "field__label" %>
+  <%= label_tag id, label, class: "field__label" %>
   <%= text_field_tag name, value,
+        id: id,
         type: type,
         autocomplete: autocomplete,
         maxlength: maxlength,

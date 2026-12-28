@@ -1,0 +1,18 @@
+<%= turbo_frame_tag "instructor_results" do %>
+  <% short = @term.size < Identity::SHORTEST_SEARCH %>
+  <p class="field__hint" role="status">
+    <%= short ? "Escreva pelo menos #{Identity::SHORTEST_SEARCH} letras." : t("learning.people_found", count: @profiles.size) %>
+  </p>
+  <% if @profiles.any? %>
+    <ul class="picker__people">
+      <% @profiles.each do |profile| %>
+        <li class="picker__person" data-learning--picker-target="result" data-person="<%= profile.id %>">
+          <%= render "learning/manage/instructors/person", profile: %>
+          <%# O mesmo botão escolhe e desfaz: se ele sumisse, quem usa o teclado perderia o lugar. %>
+          <%= tag.button type: "button", class: "button button--text", data: { action: "learning--picker#toggle" } do %><span data-label>Escolher</span><span class="visually-hidden"> <%= profile.name %></span><% end %>
+          <template><%= render "learning/manage/instructors/chosen", profile: %></template>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+<% end %>

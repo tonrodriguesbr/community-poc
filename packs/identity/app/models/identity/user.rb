@@ -5,6 +5,9 @@ module Identity
     has_many :sessions, dependent: :delete_all
     has_many :interests, dependent: :delete_all
 
+    # Só muda pelo console. Nenhuma tela, rota ou seed grava este campo.
+    enum :role, %w[ member admin ].index_by(&:itself), default: "member", validate: true
+
     # Vazio é "Prefiro não dizer", e vira nil. Só a própria pessoa vê.
     enum :weekly_time, %w[ under_1h from_1h_to_3h over_3h ].index_by(&:itself), validate: { allow_nil: true }
 
@@ -19,6 +22,23 @@ module Identity
     validates :password, length: { minimum: 8 }, unless: -> { password.nil? || password.empty? }
     validates :headline, length: { maximum: 60 }
     validates :current_work, length: { maximum: 140 }
+
+    # Quantas pessoas a busca mostra.
+    SEARCH_LIMIT = 10
+
+    # Sem maiúsculas nem acentos: cada letra acentuada vira a letra mais a marca, e as marcas saem.
+    PLAIN = "regexp_replace(lower(normalize(%s, NFD)), '[\\u0300-\\u036f]', '', 'g')"
+
+    # Por parte do nome ou pelo e-mail inteiro. Parte de um e-mail não acha ninguém: diria de quem ele é.
+    scope :search, ->(term) {
+      term = term.to_s.delete("\0").squish
+      if term.size < Identity::SHORTEST_SEARCH
+        none
+      else
+        where("strpos(#{PLAIN % "name"}, #{PLAIN % ":term"}) > 0 OR email = :email", term:, email: term.downcase)
+          .order(Arel.sql(%(name COLLATE "pt-BR-x-icu")), :id).limit(SEARCH_LIMIT)
+      end
+    }
 
     # Dois cadastros simultâneos passam juntos pela validação. O índice único recusa o segundo,
     # que recebe o mesmo erro no campo.

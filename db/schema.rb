@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_180001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -70,7 +70,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_170000) do
     t.string "current_work", limit: 140
     t.string "weekly_time"
     t.datetime "onboarding_closed_at"
+    t.string "role", default: "member", null: false
     t.index ["email"], name: "index_identity_users_on_email", unique: true
+    t.check_constraint "role::text = ANY (ARRAY['member'::character varying, 'admin'::character varying]::text[])", name: "identity_users_role_known"
     t.check_constraint "weekly_time::text = ANY (ARRAY['under_1h'::character varying, 'from_1h_to_3h'::character varying, 'over_3h'::character varying]::text[])", name: "identity_users_weekly_time_known"
   end
 
@@ -89,6 +91,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_170000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "topic"
+    t.uuid "submission_token"
+    t.index ["submission_token"], name: "index_learning_courses_on_submission_token", unique: true
   end
 
   create_table "learning_enrollments", force: :cascade do |t|
@@ -122,7 +126,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_170000) do
     t.integer "position", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.uuid "submission_token"
     t.index ["section_id"], name: "index_learning_lessons_on_section_id"
+    t.index ["submission_token"], name: "index_learning_lessons_on_submission_token", unique: true
     t.check_constraint "kind::text = 'video'::text AND external_video_id IS NOT NULL AND external_video_author IS NOT NULL OR kind::text = 'text'::text AND body IS NOT NULL", name: "learning_lessons_content_matches_kind"
   end
 
@@ -132,7 +138,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_170000) do
     t.integer "position", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.uuid "submission_token"
     t.index ["course_id"], name: "index_learning_sections_on_course_id"
+    t.index ["submission_token"], name: "index_learning_sections_on_submission_token", unique: true
   end
 
   create_table "practice_causes", force: :cascade do |t|

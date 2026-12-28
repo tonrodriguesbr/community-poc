@@ -10,6 +10,16 @@ module Identity
   # O perfil da conta com esse e-mail, ou nil.
   def self.profile_by_email(email) = User.find_by(email:)&.profile
 
+  # Se a conta tem o papel de admin agora. Falso sem conta com esse ID.
+  def self.admin?(user_id) = User.admin.exists?(id: user_id)
+
+  # Quantas letras a busca de pessoas exige.
+  SHORTEST_SEARCH = 2
+
+  # Até 10 pessoas, por parte do nome, sem diferenciar maiúsculas nem acentos, ou pelo e-mail inteiro.
+  # Vazio se o termo é curto demais. Só para quem é admin: quem chama confere.
+  def self.search_profiles(term) = User.search(term).map(&:profile)
+
   # De quem é esta sessão, ou nil se ela acabou ou não existe. Não conta como uso: é para o tempo real,
   # que a página abre sozinha. As telas usam Identity::Authentication.
   def self.user_id_for_session(session_id) = Session.resume(session_id, renew: false)&.user_id

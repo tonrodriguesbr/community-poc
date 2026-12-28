@@ -1,0 +1,12 @@
+<% content_for :title, @course.title %>
+<% turbo_exempts_page_from_cache %>
+
+<div class="editor">
+  <header class="editor__header">
+    <%= link_to "Gestão de cursos", manage_courses_path, class: "lesson__course" %>
+    <h1><%= @course.title %></h1>
+    <p class="label"><%= t("learning.statuses.#{@course.status}") %></p>
+    <p class="course__description"><%= @course.description %></p>
+    <p>Com <span class="course__instructors"><%= @instructors.map(&:name).to_sentence %></span></p>
+  </header>
+</div>

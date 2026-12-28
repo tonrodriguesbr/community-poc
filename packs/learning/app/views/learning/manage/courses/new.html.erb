@@ -1,0 +1,27 @@
+<% content_for :title, "Criar curso" %>
+<% turbo_exempts_page_from_cache %>
+<%# Sem isto, o Turbo voltaria ao topo depois de levar o foco ao campo com erro. %>
+<% content_for :head, turbo_refresh_scroll_tag(:preserve) if @course.errors.any? %>
+
+<%= render layout: "learning/manage/courses/writing_page", locals: { class_name: "course-form" } do %>
+  <header class="course-form__intro">
+    <h1>Criar curso</h1>
+    <p>O curso nasce como rascunho. Só quem ensina e os admins o veem até ser publicado.</p>
+  </header>
+
+  <%= form_with url: manage_courses_path, class: "course-form__fields", html: { novalidate: true } do %>
+    <%= hidden_field_tag :submission_token, @course.submission_token, id: nil %>
+    <%= render "learning/manage/courses/fields", course: @course %>
+    <%= render "learning/manage/instructors/picker", chosen: @instructors, error: @course.errors[:course_instructors].first,
+          autofocus: @course.errors.attribute_names.first == :course_instructors %>
+
+    <div class="course-form__actions">
+      <%= render "ui/button", label: "Criar curso" %>
+      <%= render "ui/link_button", label: "Voltar", href: manage_courses_path, variant: :secondary %>
+    </div>
+  <% end %>
+
+  <%# Um formulário não cabe dentro de outro: o campo e o botão da busca apontam para este. %>
+  <%= form_with url: manage_instructors_path, method: :get, id: "instructor_search", data: { turbo_frame: "instructor_results" } do %>
+  <% end %>
+<% end %>

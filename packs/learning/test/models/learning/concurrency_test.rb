@@ -5,6 +5,7 @@ require_relative "../../course_factory"
 # porque uma conexão não vê o que a outra ainda não confirmou.
 class Learning::ConcurrencyTest < ActiveSupport::TestCase
   include CourseFactory
+  include AccountsTestHelper
 
   self.use_transactional_tests = false
 
@@ -20,6 +21,18 @@ class Learning::ConcurrencyTest < ActiveSupport::TestCase
 
     assert_equal [ @course.first_lesson ] * 2, lessons
     assert_equal 1, @course.enrollments.count
+  end
+
+  test "the same course form sent twice at once creates one course" do
+    @admins << ADMIN
+    @accounts << INSTRUCTOR
+    token = SecureRandom.uuid
+    create = ->(title) { Learning::Course.create_by(ADMIN, token:, title:, description: "", topic: "", instructor_ids: [ "10" ]) }
+
+    first, second = while_uncommitted(-> { create.("Um") }) { create.("Dois") }
+
+    assert_equal first, second
+    assert_equal [ "Dois" ], Learning::Course.where(submission_token: token).pluck(:title)
   end
 
   test "two first positions at once keep one record" do

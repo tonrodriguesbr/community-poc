@@ -4,6 +4,7 @@ module CourseFactory
   BETO = 2
   INSTRUCTOR = 10
   OTHER_INSTRUCTOR = 11
+  ADMIN = 20
 
   private
     def build_course(title: "PostgreSQL", status: "published", instructors: [ INSTRUCTOR ], topic: nil)

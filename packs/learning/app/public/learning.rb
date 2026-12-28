@@ -3,11 +3,15 @@ module Learning
   # Prefixo das tabelas: Learning::Lesson grava em learning_lessons.
   def self.table_name_prefix = "learning_"
 
-  # Regra única de acesso às aulas de um curso: matriculados e instrutores dele.
+  # Regra única de acesso às aulas de um curso: matriculados, instrutores dele e admin.
   def self.course_accessible?(user_id:, course_id:) = Course.accessible_to(user_id).exists?(id: course_id)
 
-  # Todos os cursos a que a pessoa tem acesso, pela mesma regra, sem ordem garantida.
-  def self.course_ids_of(user_id) = Course.accessible_to(user_id).ids
+  # Os cursos que a pessoa faz, fez ou ensina, sem ordem garantida. O admin tem acesso a todos, mas aqui só
+  # vêm os dele: com os dos outros, as conversas de Sua semana deixariam de ser sobre o que ele faz.
+  def self.course_ids_of(user_id) = Course.joined_by(user_id).ids
+
+  # Se a pessoa tem algum curso para gerir: é admin ou ensina em algum.
+  def self.manages_courses?(user_id) = Identity.admin?(user_id) || CourseInstructor.exists?(user_id:)
 
   # Quem ensina o curso, com ou sem matrícula. Vazio se o curso não existe.
   def self.instructor_ids(course_id) = CourseInstructor.where(course_id:).pluck(:user_id)

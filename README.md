@@ -38,6 +38,16 @@ Ainda não há recuperação por e-mail. O responsável pelo app troca a senha p
 bin/rails identity:reset_password EMAIL=ana@exemplo.com
 ```
 
+## Dar o papel de admin
+
+O admin cria cursos, escolhe quem ensina e acessa todos eles. Nenhuma tela dá esse papel:
+
+```bash
+bin/rails runner 'Identity::User.find_by!(email: "ana@exemplo.com").update!(role: "admin")'
+```
+
+Para tirar, o mesmo comando com `"member"`. Vale a partir do próximo pedido da pessoa.
+
 ## Produção
 
 Ainda não há deploy. Os segredos vêm só do ambiente: `SECRET_KEY_BASE` e `DATABASE_URL`.

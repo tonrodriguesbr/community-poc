@@ -97,13 +97,18 @@ community-poc/
     │   │   │   └── learning/        # objetos só de leitura
     │   │   ├── models/learning/     # course, course_instructor, section,
     │   │   │                        # lesson, enrollment, lesson_progress,
+    │   │   │                        # submitted_once (reenvio sem duplicar),
+    │   │   │                        # typed_text (limpa o que foi digitado),
     │   │   │                        # decision_point, decision_option,
     │   │   │                        # decision_answer
     │   │   ├── controllers/learning/
     │   │   │   └── manage/          # área do admin e dos instrutores
     │   │   ├── views/learning/
-    │   │   └── javascript/          # player, reordenação
-    │   ├── config/routes/learning.rb
+    │   │   └── javascript/          # player, escolha de instrutores, telas em
+    │   │                            # que se escreve, reordenação
+    │   ├── config/
+    │   │   ├── routes/learning.rb
+    │   │   └── locales/
     │   ├── db/seeds.rb              # cursos de demonstração
     │   └── test/
     ├── community/                   # mesma forma: question, answer, written
@@ -249,7 +254,7 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 - [x] Respostas aparecem em tempo real para quem está na página
 - [x] Quem perguntou marca a resposta aceita
 - [x] Fórum do curso, que reúne as perguntas das suas aulas, com filtro "sem resposta"
-- [x] Só matriculados e instrutores do curso acessam a discussão e o fórum; o admin também, quando o papel existir (M4)
+- [x] Só matriculados, instrutores do curso e admin acessam a discussão e o fórum
 - [x] A página do curso mostra duas conversas do fórum, com o link para abri-lo
 - [x] O catálogo mostra, em cada curso da pessoa, quantas pessoas esperam ajuda no fórum
 
@@ -271,7 +276,7 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 
 ### M4. Gestão de cursos
 
-- [ ] Papel de admin em `Identity`: cria cursos, escolhe os instrutores e acessa todos os cursos
+- [x] Papel de admin em `Identity`: cria cursos, escolhe os instrutores e acessa todos os cursos
 - [ ] Criar curso exige pelo menos um instrutor; o admin pode trocar a equipe depois
 - [ ] Cada instrutor acessa e edita só os cursos em que foi colocado
 - [ ] Editar (título, descrição e assunto) e arquivar curso
@@ -441,6 +446,13 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | "Responderam à sua pergunta" fica em Sua semana até a pessoa aceitar, responder de volta ou passarem 14 dias. Sem um fim, a mesma conversa ocuparia o primeiro lugar para sempre |
 | 2026-12-28 | Em tela estreita, as conversas de Sua semana ficam abaixo do que já existia, ao rolar: em 375x667 não sobra espaço |
 | 2026-12-28 | O minuto assistido depois de um salto fica guardado no navegador, para quem espia o fim do vídeo não concluir a aula na visita seguinte. Em outro aparelho a conta não existe: guardá-la no servidor pediria uma coluna nova |
+| 2026-12-28 | O M4 é construído em duas partes: primeiro criar, montar, publicar e corrigir um curso; depois o que mexe com quem já é aluno: reordenar, trocar a equipe, arquivar e a contagem de perguntas |
+| 2026-12-28 | O papel fica na coluna `role`, com `member` ou `admin`, e só muda pelo console. O seed não cria admin, porque ninguém vê a senha das contas dele. Como fazer isso em produção fica para decidir até o M6 |
+| 2026-12-28 | O admin tem acesso a todos os cursos, mas Sua semana só mostra a ele conversas dos cursos em que é matriculado ou instrutor: as dos outros tomariam o lugar das dele |
+| 2026-12-28 | A busca de instrutor acha por parte do nome ou pelo e-mail inteiro, e nunca mostra o e-mail. Parte de um e-mail não acha ninguém |
+| 2026-12-28 | Título de até 120 letras e descrição de até 1.000. O servidor recusa o que passa disso e devolve o texto inteiro |
+| 2026-12-28 | O formulário que cria um curso, um módulo ou uma aula leva um código feito pelo servidor, único no banco. Um reenvio encontra o que já foi criado e fica com o que foi enviado por último. Um título único não serviria: dois cursos podem ter o mesmo título de propósito |
+| 2026-12-28 | As telas da Gestão em que se escreve usam o controller `learning--writing`: se o servidor falha ou não responde, a página e o texto ficam, com um aviso |
 
 ## Em aberto
 
@@ -448,4 +460,5 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 - [ ] Quantas horas por semana cabem até lá?
 - [ ] Onde publicar o app? Decidir até o M6
 - [ ] Se o e-mail de segunda-feira entrar: qual serviço de e-mail usar, e como confirmar o endereço no cadastro? Hoje dá para criar conta com o e-mail de outra pessoa
+- [ ] Como dar o papel de admin em produção? Decidir até o M6
 - [ ] Qual é o nome do projeto?

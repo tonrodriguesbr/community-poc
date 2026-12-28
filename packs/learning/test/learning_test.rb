@@ -4,6 +4,7 @@ require_relative "course_factory"
 class LearningTest < ActiveSupport::TestCase
   include CourseFactory
   include PreferencesTestHelper
+  include AccountsTestHelper
 
   setup { @course = create_course }
 
@@ -27,6 +28,36 @@ class LearningTest < ActiveSupport::TestCase
     @course.archived!
 
     assert Learning.course_accessible?(user_id: ANA, course_id: @course.id)
+  end
+
+  test "an admin has access to every course, in any state, without an enrollment" do
+    @admins << ADMIN
+
+    [ @course, create_course(status: "draft"), create_course(status: "archived") ].each do |course|
+      assert Learning.course_accessible?(user_id: ADMIN, course_id: course.id), course.status
+    end
+    assert_equal false, Learning.course_accessible?(user_id: ADMIN, course_id: 0)
+  end
+
+  test "the courses of an admin are only the ones they do or teach" do
+    @admins << ADMIN
+    assert_empty Learning.course_ids_of(ADMIN)
+
+    doing, taught = create_course(title: "Fazendo"), create_course(title: "Ensina", instructors: [ ADMIN ])
+    enroll(ADMIN, doing)
+    assert_equal [ doing.id, taught.id ], Learning.course_ids_of(ADMIN).sort
+  end
+
+  test "admins and instructors manage courses, and nobody else" do
+    @admins << ADMIN
+    enroll(ANA, @course)
+
+    [ ADMIN, INSTRUCTOR ].each { assert_equal true, Learning.manages_courses?(it) }
+    [ ANA, OTHER_INSTRUCTOR, nil ].each { assert_equal false, Learning.manages_courses?(it), it.inspect }
+
+    @course.course_instructors.create!(user_id: BETO)
+    @course.course_instructors.find_by!(user_id: INSTRUCTOR).destroy
+    assert_equal false, Learning.manages_courses?(INSTRUCTOR)
   end
 
   test "the courses of a person are the ones they have access to, by the same rule" do

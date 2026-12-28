@@ -6,7 +6,7 @@ O **admin** cria cursos, escolhe os instrutores e acessa todos os cursos. O **in
 
 Os fluxos 3 a 7 valem para os dois.
 
-Até o M4, os cursos e os vínculos de instrutor vêm do seed. Os incidentes vêm sempre do seed, sem tela de criação.
+O papel de admin é dado pelo console, com o [comando do README](../../README.md#dar-o-papel-de-admin), e vale a partir do próximo pedido da pessoa. Os incidentes vêm sempre do seed, sem tela de criação.
 
 ## 1. Entrar na gestão de cursos (M4)
 
@@ -32,7 +32,9 @@ flowchart TD
     class E erro
 ```
 
-A verificação é feita no servidor a cada ação. Esconder o botão não basta.
+A verificação é feita no servidor a cada ação. Esconder o botão não basta. O link "Gestão", no menu, só aparece para quem é admin ou ensina em algum curso.
+
+A lista mostra primeiro os rascunhos, depois os publicados e os arquivados, cada grupo em ordem alfabética.
 
 ## 2. Criar e montar o curso (M4)
 
@@ -68,7 +70,11 @@ flowchart TD
     class D,M erro
 ```
 
-A busca só encontra quem já tem conta. O admin pode se escolher como instrutor.
+A busca só encontra quem já tem conta, por parte do nome, sem diferenciar maiúsculas nem acentos, ou pelo e-mail inteiro. Mostra até 10 pessoas, com o nome e o que fazem, e nunca o e-mail. O admin pode se escolher como instrutor.
+
+- **Limites:** título com até 120 letras e descrição com até 1.000. O que passa disso é recusado, sem cortar o texto.
+- **Reenvio:** clicar duas vezes, ou enviar de novo depois de uma falha, não cria outro curso.
+- **Falha ou sessão encerrada:** a página fica, com o que foi escrito e um aviso.
 
 ### Trocar os instrutores
 

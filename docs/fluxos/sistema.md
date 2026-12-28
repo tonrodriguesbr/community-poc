@@ -48,8 +48,8 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 | `Identity` | `profile_by_email(email)` | O perfil da conta com esse e-mail, ou nulo. Usada só pelo seed, para achar os instrutores e os membros fictícios |
 | `Identity` | `topics` | Lista fixa de assuntos, para interesses, cursos e conversas. Cada `Identity::Topic` tem a `key`, que as tabelas guardam, e o `name`, que as telas mostram |
 | `Identity` | `preferences(user_id)` | Um `Identity::Preferences` com os assuntos que a pessoa quer aprender, os em que pode ajudar e o tempo por semana, com `short_on_time?` para menos de 1 hora, e a etapa do primeiro acesso para lembrar (`pending_step`), nula se não falta nenhuma ou se o aviso foi encerrado. Sem conta com esse ID, vem tudo vazio. Usada só para montar a tela da própria pessoa |
-| `Identity` | `admin?(user_id)` | Liberar a criação de cursos e o acesso a todos eles |
-| `Identity` | `search_profiles(term)` | Admin busca quem será instrutor |
+| `Identity` | `admin?(user_id)` | Liberar a criação de cursos e o acesso a todos eles. Falso para nulo e para conta que não existe |
+| `Identity` | `search_profiles(term)` | Admin busca quem será instrutor: até 10 perfis, por parte do nome ou pelo e-mail inteiro. Vazio com menos de 2 letras (`SHORTEST_SEARCH`). Quem chama confere se é admin |
 | `Learning` | `courses(ids)` | Título de cada curso e se está publicado, em lote, para o link nos incidentes. Não garante a ordem e não traz cursos que não existem |
 | `Learning` | `lessons(ids)` | Título e curso de cada aula, e se ela tem vídeo, em lote. Não garante a ordem e não traz aulas que não existem |
 | `Learning` | `course_by_title(title)` | O curso com esse título, ou nulo. Usada só pelo seed, porque o ID de um curso muda de um banco para outro |
@@ -57,7 +57,8 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 | `Learning` | `instructor_ids(course_id)` | Selo Instrutor nas respostas |
 | `Learning` | `lesson_by_title(title)` | A aula com esse título, ou nada. Só para o seed |
 | `Learning` | `minute(seconds)` | O segundo do vídeo como texto: `12:34` ou `1:02:30` |
-| `Learning` | `course_ids_of(user_id)` | Todos os cursos a que a pessoa tem acesso, pela mesma regra de `course_accessible?` |
+| `Learning` | `course_ids_of(user_id)` | Os cursos em que a pessoa é matriculada ou instrutora. O admin tem acesso a todos, mas aqui só vêm os dele: é o que monta as conversas de Sua semana |
+| `Learning` | `manages_courses?(user_id)` | Se a pessoa é admin ou ensina em algum curso, para o menu mostrar "Gestão" |
 | `Learning` | `continue_watching(user_id)` | Sua semana: a aula onde a pessoa parou e o segundo salvo, no curso em andamento com a atividade mais recente. Nulo se não houver |
 | `Learning` | `suggested_courses(user_id)` | Sua semana: até 2 cursos publicados, primeiro os dos assuntos que a pessoa quer aprender e, em cada grupo, na ordem do catálogo. Sem os que ela já fez, faz ou ensina |
 | `Community` | `relevant_questions(user_id:, limit: 3)` | Sua semana: conversas dos cursos da pessoa e do espaço geral. Cada `Community::RelevantQuestion` traz o ID, o começo do texto, o curso ou assunto e o motivo (`:answered_you`, `:current_lesson`, `:can_help`, `:wants_to_learn`, `:unanswered` ou `:recent`); a frase é da tela |
@@ -78,7 +79,7 @@ erDiagram
         string name
         string email
         string password_digest "hash da senha, nunca a senha"
-        string role "member ou admin, a partir do M4"
+        string role "member ou admin; só muda pelo console"
         string headline "o que faz; opcional, até 60 caracteres"
         string current_work "opcional, até 140 caracteres"
         string weekly_time "under_1h, from_1h_to_3h, over_3h; opcional; só a própria pessoa vê"
@@ -104,6 +105,7 @@ erDiagram
         string topic "opcional, para a sugestão; a partir do M2"
         text description
         string status "draft, published, archived"
+        uuid submission_token "do formulário que o criou; opcional"
     }
     learning_course_instructors {
         bigint id PK
@@ -115,6 +117,7 @@ erDiagram
         bigint course_id FK
         string title
         int position
+        uuid submission_token "do formulário que o criou; opcional"
     }
     learning_lessons {
         bigint id PK
@@ -125,7 +128,8 @@ erDiagram
         string external_video_author "só em vídeo; canal, para o crédito"
         text body "só em texto"
         int position
-        datetime archived_at "a partir do M4"
+        uuid submission_token "do formulário que a criou; opcional"
+        datetime archived_at "a partir da parte 2 do M4"
     }
     learning_enrollments {
         bigint id PK
@@ -260,7 +264,7 @@ Toda tabela tem `created_at` e `updated_at`, preenchidos pelo Rails. O diagrama 
 
 Uma linha de `community_questions` é uma pergunta de aula ou uma conversa do espaço geral. Uma restrição `CHECK` no banco garante que seja só uma das duas: ou tem `lesson_id` e `course_id`, sem `topic`; ou tem só `topic`, sem aula, curso nem minuto. A mesma tabela serve às duas porque respostas, resposta aceita e tempo real são iguais. Toda leitura ou mudança de uma pergunta de aula passa antes por `Learning.course_accessible?`, também para quem a escreveu.
 
-`topic` guarda a `key` de um assunto da lista de `Identity.topics`, conferido no model de cada módulo. A lista fica no código; vira tabela só se alguém precisar editá-la pela tela. O assunto do curso vem do seed até o M4 e depois é escolhido no formulário do curso.
+`topic` guarda a `key` de um assunto da lista de `Identity.topics`, conferido no model de cada módulo. A lista fica no código; vira tabela só se alguém precisar editá-la pela tela. O assunto do curso é escolhido no formulário dele.
 
 Ser instrutor é um vínculo em `learning_course_instructors`, não um papel em `identity_users`. A exigência de pelo menos um instrutor por curso é conferida em `Learning`, porque o banco não garante isso sozinho.
 
@@ -270,6 +274,7 @@ Ser instrutor é um vínculo em `learning_course_instructors`, não um papel em 
 |---|---|
 | `identity_users` | `email` |
 | `identity_interests` | `user_id`, `topic`, `kind` |
+| `learning_courses`, `learning_sections`, `learning_lessons` | `submission_token`, em cada tabela |
 | `learning_course_instructors` | `course_id`, `user_id` |
 | `learning_enrollments` | `user_id`, `course_id` |
 | `learning_lesson_progresses` | `user_id`, `lesson_id` |
@@ -282,6 +287,8 @@ Ser instrutor é um vínculo em `learning_course_instructors`, não um papel em 
 | `practice_causes` | `incident_id`, só onde `actual` é verdadeiro |
 | `practice_investigations` | `incident_id`, `user_id` |
 | `practice_clue_openings` | `investigation_id`, `clue_id` |
+
+`submission_token` é criado pelo servidor ao abrir um formulário de criação. Um reenvio, por clique duplo ou depois de uma resposta perdida, encontra a linha que já existe e a atualiza com o que foi enviado por último.
 
 Os índices com "só onde" são parciais: valem apenas para as linhas que atendem à condição. Assim, uma decisão arquivada não ocupa o minuto, e um incidente nunca tem duas causas reais. Ter pelo menos uma causa real é conferido no model.
 

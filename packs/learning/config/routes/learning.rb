@@ -8,4 +8,9 @@ scope module: :learning, format: false, constraints: { id: /\d+/ } do
     resource :position, path: "posicao", only: :update
     resource :completion, path: "conclusao", only: :create
   end
+
+  scope "gestao", module: :manage, as: :manage do
+    resources :courses, path: "cursos", path_names: { new: "novo" }, only: %i[ index new create show ]
+    resources :instructors, path: "instrutores", only: :index
+  end
 end

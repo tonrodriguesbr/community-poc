@@ -131,6 +131,8 @@ O padrão a guardar: quanto maior o título, mais apertadas as letras; quanto me
 | Tela | Como usar |
 |---|---|
 | Menu | Links na barra, a partir de 800px. Abaixo disso, só as iniciais da pessoa e o botão "Menu", que abre um painel `ink-2` logo abaixo da barra |
+| Gestão de cursos | Cartões do catálogo, com o estado em rótulo mono acima do título. "Criar curso" é o único `gold`, e só o admin o vê |
+| Escolher instrutores | Pessoas em linhas de 1px, com o que fazem em `mist`; "Escolher" e "Tirar" são links em texto |
 | Lista de aulas | Linhas de 1px, número em mono; a aula atual em bloco `blue` |
 | Aula | Vídeo sobre `ink`; discussão abaixo dele, separada por linha, e lista de aulas ao lado. Em tela estreita, a lista vem depois da discussão. O único `gold` é o de concluir a aula |
 | Minuto do vídeo | Etiqueta mono com borda `gold`: `12:34`. Em uma lista, fica logo depois do título da aula |

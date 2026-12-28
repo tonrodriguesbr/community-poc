@@ -9,8 +9,8 @@
 
 **Quem é quem:**
 
-- **Admin:** papel da conta, dado pelo console, que nasce no M4. Cria cursos, escolhe os instrutores e acessa todos os cursos. Não precisa ser instrutor.
-- **Instrutor:** vínculo com um curso, dado pelo admin (até o M4, pelo seed). Um curso tem um ou mais, e todos sempre têm acesso a ele, sem matrícula.
+- **Admin:** papel da conta, dado pelo console. Cria cursos, escolhe os instrutores e acessa todos os cursos. Não precisa ser instrutor.
+- **Instrutor:** vínculo com um curso, dado pelo admin. Um curso tem um ou mais, e todos sempre têm acesso a ele, sem matrícula.
 - **Aluno:** quem se matriculou no curso.
 
 A mesma pessoa pode ser instrutora em um curso e aluna em outro. Não há painel geral de usuários.

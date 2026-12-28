@@ -1,0 +1,105 @@
+/* A Gestão de cursos, em packs/learning */
+.manage-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.course-form,
+.course-form__fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.course-form {
+  max-width: 720px;
+}
+
+.course-form__intro {
+  display: grid;
+  gap: 12px;
+}
+
+.course-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+}
+
+.editor__header {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+
+/* Quem vai ensinar: as pessoas escolhidas, a busca e o que ela trouxe. */
+.picker {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.picker > legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.picker turbo-frame {
+  display: grid;
+  gap: 12px;
+}
+
+.picker__people {
+  padding: 0;
+  border-top: var(--border-dark);
+  list-style: none;
+}
+
+.picker__people:not(:has(li)),
+.picker turbo-frame:not(:has(p)) {
+  display: none;
+}
+
+.picker__person {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: var(--border-dark);
+}
+
+.picker__lines {
+  display: grid;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.picker__name {
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.picker__search {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.picker__search .button {
+  height: 48px;
+}

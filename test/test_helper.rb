@@ -16,6 +16,30 @@ module PreferencesTestHelper
     end
 end
 
+# Para Learning, que pergunta a Identity quem é admin e quem tem conta. Dentro de cada teste valem só
+# estas contas: mude @admins e @accounts, com os IDs.
+module AccountsTestHelper
+  extend ActiveSupport::Concern
+
+  included do
+    setup { fake_accounts }
+    teardown { @original_identity.each { |name, method| Identity.define_singleton_method(name, method) } }
+  end
+
+  private
+    def fake_accounts
+      @admins, @accounts = [], []
+      @original_identity = %i[ admin? profiles ].index_with { Identity.method(it) }
+
+      admins, accounts = @admins, @accounts
+      Identity.define_singleton_method(:admin?) { |user_id| admins.include?(user_id) }
+      Identity.define_singleton_method(:profiles) do |ids|
+        accounts.select { it.to_s.in?(ids.map(&:to_s)) }
+          .map { |id| Identity::Profile.new(id:, name: "Pessoa #{id}", headline: nil, current_work: nil) }
+      end
+    end
+end
+
 # Para Community, que pergunta a Learning quem tem acesso a cada curso e não conhece as matrículas.
 # Dentro de cada teste valem só estes cursos: mude @courses para matricular, tirar ou trocar alguém.
 module CoursesTestHelper

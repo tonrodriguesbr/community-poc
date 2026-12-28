@@ -1,0 +1,22 @@
+<%# locals: (chosen:, error:, autofocus: false) -%>
+<%# Quem vai ensinar. A escolha fica só na página, em campos escondidos, até o curso ser criado. -%>
+<%= tag.fieldset class: "picker", data: { controller: "learning--picker", action: "turbo:frame-load->learning--picker#sync" },
+      aria: { describedby: ("instructors_error" if error) } do %>
+  <legend class="field__label">Instrutores</legend>
+  <%= tag.p error, id: "instructors_error", class: "field__error" if error %>
+
+  <ul class="picker__people" data-learning--picker-target="chosen"><%= render partial: "learning/manage/instructors/chosen", collection: chosen, as: :profile %></ul>
+
+  <div class="picker__search">
+    <div class="field">
+      <%= label_tag :instructor_term, "Buscar por nome ou e-mail", class: "field__label" %>
+      <%= search_field_tag :termo, nil, id: "instructor_term", form: "instructor_search", autocomplete: "off", autofocus:,
+            class: "field__input", data: { learning__picker_target: "term" }, aria: { describedby: "instructor_term_note" } %>
+    </div>
+    <%= tag.button "Buscar", type: "submit", form: "instructor_search", class: "button button--secondary" %>
+  </div>
+  <p id="instructor_term_note" class="field__hint">Parte do nome ou o e-mail inteiro. A pessoa precisa ter uma conta, e você pode se escolher.</p>
+
+  <%= turbo_frame_tag "instructor_results" %>
+  <p class="visually-hidden" role="status" data-learning--picker-target="status"></p>
+<% end %>
