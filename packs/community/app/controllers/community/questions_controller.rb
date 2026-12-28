@@ -7,13 +7,10 @@ module Community
     before_action(only: %i[ edit update delete destroy ]) { @question.require_author(current_user_id) }
 
     def index
-      @authors = authors_of(*list.questions)
+      set_authors(*list.questions)
     end
 
     def show
-      # A tela do fórum do curso ainda não existe: fora da aula, a pergunta leva a ela.
-      return redirect_to lesson_path(@question.lesson_id) unless @question.general? || in_lesson?
-
       set_page
       render "community/discussions/question" if in_lesson?
     end
@@ -45,7 +42,7 @@ module Community
 
     # A confirmação. Só destroy apaga.
     def delete
-      @authors = authors_of(@question)
+      set_authors(@question)
     end
 
     def destroy

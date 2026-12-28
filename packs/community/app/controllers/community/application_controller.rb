@@ -14,7 +14,8 @@ module Community
     rescue_from(NotAuthor) { head :forbidden }
     rescue_from NoAccess, with: :refuse_access
 
-    helper_method :list, :list_params, :list_path, :in_lesson?, :conversation_block_id, :lesson_list_block_id
+    helper_method :list, :list_params, :list_path, :in_lesson?, :lesson_of, :course,
+      :conversation_block_id, :lesson_list_block_id
 
     private
       def in_lesson? = turbo_frame_request_id.to_s.start_with?(LESSON_FRAME)
@@ -64,16 +65,33 @@ module Community
       # Um campo de texto do formulário. Em outro formato, como uma lista ou um arquivo, não vale.
       def text_param(name) = params[name].then { it if it.is_a?(String) }
 
-      # Quem escreveu cada texto, por ID. Uma conta que não existe mais fica de fora.
-      def authors_of(*texts) = Identity.profiles(texts.flatten.map(&:user_id).uniq).index_by(&:id)
+      # Quem escreveu cada texto da página e, fora da aula, de que aula é cada pergunta, por ID. Uma conta ou
+      # uma aula que não existe mais fica de fora.
+      def set_authors(*texts)
+        @authors = Identity.profiles(texts.map(&:user_id).uniq).index_by(&:id)
+
+        lesson_ids = texts.grep(Question).filter_map(&:lesson_id).uniq unless in_lesson?
+        @lessons = lesson_ids.present? ? Learning.lessons(lesson_ids).index_by(&:id) : {}
+      end
+
+      def lesson_of(question) = @lessons[question.lesson_id]
+
+      # O curso do fórum em que a pessoa está.
+      def course = @course ||= Learning.courses([ list.course_id ]).first
 
       # O que a página de @question mostra: a lista, que na aula não aparece junto, e quem escreveu cada texto.
       def set_page
-        @authors = authors_of(@question, *@question.answers, *(list.questions unless in_lesson?))
+        set_authors(@question, *@question.answers, *(list.questions unless in_lesson?))
       end
 
-      # A lista a que a conversa pertence.
-      def list = @list ||= QuestionList.new(**list_filters)
+      # A lista a que a conversa pertence: a do espaço geral ou a do fórum do curso.
+      def list
+        @list ||= if @question&.course_id
+          QuestionList.of_course(@question.course_id, user_id: current_user_id, **list_filters)
+        else
+          QuestionList.new(**list_filters)
+        end
+      end
 
       def list_filters = { topic: text_param(:assunto), unanswered: text_param(:sem_resposta), page: text_param(:pagina) }
 
@@ -85,6 +103,8 @@ module Community
       def list_path(**changes)
         if in_lesson? && lesson_id = @question&.lesson_id || list.lesson_id
           lesson_discussion_path(lesson_id, list_params(**changes))
+        elsif list.course_id
+          course_forum_path(list.course_id, list_params(**changes))
         else
           questions_path(list_params(**changes))
         end

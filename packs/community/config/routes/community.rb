@@ -7,6 +7,10 @@ scope module: :community, format: false, constraints: { id: /\d+/ } do
     resource :acceptance, path: "resposta-aceita", only: %i[ update destroy ]
   end
 
+  resources :courses, path: "cursos", only: [] do
+    resource :forum, path: "forum", only: :show
+  end
+
   resources :lessons, path: "aulas", only: [] do
     resource :discussion, path: "discussao", only: %i[ show create ]
   end

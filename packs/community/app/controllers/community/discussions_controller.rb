@@ -12,8 +12,7 @@ module Community
     def show
       return redirect_to lesson_path(@lesson.id) unless in_lesson?
 
-      list
-      set_authors
+      set_authors(*list.questions)
       render :list if turbo_frame_request_id == lesson_list_block_id
     end
 
@@ -23,7 +22,7 @@ module Community
       if @question.persisted?
         redirect_to question_path(@question), status: :see_other
       else
-        set_authors
+        set_authors(*list.questions)
         render :show, status: :unprocessable_content
       end
     end
@@ -34,9 +33,5 @@ module Community
       end
 
       def list = @list ||= QuestionList.of_lesson(@lesson, user_id: current_user_id, **list_filters)
-
-      def set_authors
-        @authors = authors_of(*list.questions)
-      end
   end
 end

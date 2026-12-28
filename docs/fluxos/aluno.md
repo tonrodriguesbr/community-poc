@@ -269,6 +269,9 @@ flowchart TD
 
 "Sem resposta" é a pergunta que ainda não recebeu nenhuma resposta, no filtro e nas contagens. Com a primeira resposta ela sai dali, mesmo que nenhuma tenha sido aceita.
 
+- **Pergunta aberta pelo fórum:** tem o mesmo endereço de qualquer conversa e tudo o que o espaço geral oferece, com um link para a aula e a lista do fórum ao lado. O minuto é um link que abre a aula naquele trecho.
+- **Fórum vazio ou tudo respondido:** o primeiro explica que as perguntas nascem nas aulas; o segundo aparece com o filtro "Sem resposta".
+- **Aula que não existe mais:** a pergunta continua no fórum, com "Aula removida" no lugar do link.
 - **Conversas na página do curso:** são duas. Primeiro as perguntas sem resposta e depois as outras, sempre da mais recente para a mais antiga. Se o fórum estiver vazio, aparece só o link para abri-lo.
 - **Aviso no catálogo:** "2 pessoas esperando ajuda no fórum" conta pessoas, não perguntas: quem tem duas perguntas sem resposta conta uma vez, e a própria pessoa não entra. Se não houver ninguém, o aviso não aparece.
 - **Quem vê os dois:** só quem tem acesso ao curso. Para os outros, e para visitantes, o curso aparece sem nada do fórum.

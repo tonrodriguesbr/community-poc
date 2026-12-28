@@ -1,15 +1,16 @@
 <%# locals: (list:, authors:, current: nil) -%>
 <% if list.questions.empty? %>
-  <p>
-    <%= list.filtered? ? "Nenhuma conversa com este filtro." : "Ninguém começou uma conversa ainda." %>
-    <%= link_to "Começar uma conversa", new_question_path %>
-  </p>
+  <%= render "community/questions/empty", list: %>
 <% else %>
   <ol class="questions">
     <% list.questions.each do |question| %>
       <li class="questions__item">
         <p class="label questions__meta">
-          <% if question.general? %><span><%= question.topic_name %></span><% end %>
+          <% if question.general? %>
+            <span><%= question.topic_name %></span>
+          <% elsif !in_lesson? %>
+            <span><%= render "community/questions/lesson", question: %></span>
+          <% end %>
           <%= render "community/questions/minute", question: %>
           <span><%= t("community.answers", count: question.answers_count) %><%= " · resolvida" if question.solved? %></span>
         </p>

@@ -16,8 +16,13 @@
 
   <section class="community__list" aria-labelledby="community_title">
     <header class="community__header">
-      <h2 id="community_title" class="community__title"><%= link_to "Comunidade", list_path %></h2>
-      <%= render "ui/link_button", label: "Começar uma conversa", href: new_question_path, variant: :secondary %>
+      <% if @question.general? %>
+        <h2 id="community_title" class="community__title"><%= link_to "Comunidade", list_path %></h2>
+        <%= render "ui/link_button", label: "Começar uma conversa", href: new_question_path, variant: :secondary %>
+      <% else %>
+        <%= link_to course.title, course_path(course.id) %>
+        <h2 id="community_title" class="community__title"><%= link_to "Fórum do curso", list_path %></h2>
+      <% end %>
     </header>
     <%= render "community/questions/filters", list: %>
     <div id="questions">

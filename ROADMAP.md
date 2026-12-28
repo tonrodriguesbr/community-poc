@@ -246,8 +246,8 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 - [x] Pergunta ancorada no minuto do vídeo: clicar em `12:34` leva o player até lá
 - [x] Respostas aparecem em tempo real para quem está na página
 - [x] Quem perguntou marca a resposta aceita
-- [ ] Fórum do curso, que reúne as perguntas das suas aulas, com filtro "sem resposta"
-- [ ] Só matriculados e instrutores do curso acessam a discussão e o fórum; o admin também, quando o papel existir (M4)
+- [x] Fórum do curso, que reúne as perguntas das suas aulas, com filtro "sem resposta"
+- [x] Só matriculados e instrutores do curso acessam a discussão e o fórum; o admin também, quando o papel existir (M4)
 - [ ] A página do curso mostra duas conversas do fórum, com o link para abri-lo
 - [ ] O catálogo mostra, em cada curso da pessoa, quantas pessoas esperam ajuda no fórum
 
@@ -435,6 +435,7 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | Editar uma pergunta de aula muda só o texto, e não o minuto: as respostas falam daquele trecho |
 | 2026-12-28 | Clicar em `12:34` conta como avançar à mão: a posição é salva dali, com um atalho para voltar enquanto a página está aberta. Quem sai sem usar o atalho perde o ponto anterior |
 | 2026-12-28 | Com menos de 1 minuto assistido depois de um salto, o fim do vídeo não conclui a aula: um clique em uma pergunta dos últimos segundos concluiria o curso de quem só foi ver o trecho |
+| 2026-12-28 | O seed matricula contas fictícias nos dois cursos e cria 8 perguntas nas aulas. O minuto só aparece onde os capítulos publicados pelo autor do vídeo mostram o assunto naquele trecho |
 
 ## Em aberto
 

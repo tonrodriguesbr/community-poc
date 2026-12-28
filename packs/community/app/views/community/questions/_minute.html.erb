@@ -5,6 +5,8 @@
   <% if in_lesson? %>
     <%= tag.button minute, type: "button", class: "label minute__label", aria: { label: "#{minute}, ver este trecho do vídeo" },
           data: { action: "community--discussion#seek", community__discussion_seconds_param: question.video_second } %>
+  <% elsif lesson_of(question).nil? %>
+    <span class="label minute__label"><%= minute %></span>
   <% else %>
     <%= link_to minute, lesson_path(question.lesson_id, segundo: question.video_second), class: "label minute__label",
           aria: { label: "#{minute}, ver este trecho do vídeo" } %>

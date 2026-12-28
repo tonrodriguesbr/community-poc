@@ -13,7 +13,7 @@ module Community
     def index
       return redirect_to question_path(@question, list_params) unless turbo_frame_request?
 
-      @authors = authors_of(@question, *@question.answers)
+      set_authors(@question, *@question.answers)
     end
 
     def create
@@ -45,7 +45,7 @@ module Community
 
     # A confirmação. Só destroy apaga.
     def delete
-      @authors = authors_of(@answer)
+      set_authors(@answer)
     end
 
     def destroy

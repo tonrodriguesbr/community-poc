@@ -1,4 +1,4 @@
-# As conversas de demonstração do espaço geral, entre as contas fictícias de Identity. As datas caem nas
+# As conversas de demonstração do espaço geral e das aulas, entre as contas fictícias de Identity. As datas caem nas
 # duas semanas antes da semana em que o seed roda. Uma conversa que já existe fica como está, com as
 # respostas e as datas, mesmo em outra semana.
 #
@@ -251,14 +251,123 @@ conversations = [
   }
 ]
 
+# As perguntas das aulas. at_second só aparece onde os capítulos que o autor do vídeo publicou mostram que
+# aquele trecho trata do assunto.
+lesson_questions = [
+  {
+    lesson: "Índices no PostgreSQL: a ferramenta certa para cada consulta", author: "bruna.membro", at: [ 1, "20:15" ], answers: [],
+    body: <<~TEXT
+      Depois desta aula fui contar: a nossa tabela de pedidos tem 12 índices, e cada `INSERT` atualiza todos.
+
+      Como vocês descobrem quais ninguém usa, sem apagar um para ver o que acontece?
+    TEXT
+  },
+  {
+    lesson: "O que há de novo no planejador do Postgres 18", at_second: 394, author: "caio.membro", at: [ 2, "19:40" ], accepted: 0,
+    body: <<~TEXT,
+      O planejador agora remove sozinho o join de uma tabela com ela mesma. Mas quem escreve um join desses sem precisar?
+    TEXT
+    answers: [
+      { author: "helena.membro", at: [ 2, "20:05" ], body: <<~TEXT },
+        Quase nunca é uma pessoa. Aparece quando a consulta usa uma **view** que já lê a tabela e junta a mesma tabela de novo pela chave primária, ou quando o ORM combina dois filtros.
+
+        Só vale quando o banco consegue provar que cada linha encontra no máximo ela mesma, por exemplo em um join pela chave primária.
+      TEXT
+      { author: "caio.membro", at: [ 3, "08:50" ], body: <<~TEXT }
+        Achei um caso aqui, em uma view de relatório. Obrigado!
+      TEXT
+    ]
+  },
+  {
+    lesson: "Do Resque ao Solid Queue", at_second: 810, author: "fernanda.membro", at: [ 4, "18:30" ], answers: [],
+    body: <<~TEXT
+      Quem já fez essa troca: vocês deixaram as duas filas rodando juntas por um tempo? O que me preocupa são os jobs agendados para daqui a semanas, que já estão no Redis.
+    TEXT
+  },
+  {
+    lesson: "Como ler a saída do EXPLAIN ANALYZE", author: "gil.membro", at: [ 7, "14:12" ], accepted: 0,
+    body: <<~TEXT,
+      Este nó parece rápido, mas a consulta inteira leva quase um segundo e meio:
+
+      ```
+      Index Scan using orders_pkey on orders
+        (actual time=0.020..0.030 rows=1 loops=48000)
+      ```
+
+      O que estou lendo errado?
+    TEXT
+    answers: [
+      { author: "dalva.membro", at: [ 7, "14:31" ], body: <<~TEXT }
+        O tempo é a média de **cada repetição**, e o `loops` diz quantas foram: 0,03 ms × 48.000 = 1,44 s. É esse nó.
+
+        Olhe o que está acima dele. Costuma ser um `Nested Loop` que esperava poucas linhas e recebeu 48 mil.
+      TEXT
+    ]
+  },
+  {
+    lesson: "Solid Queue por dentro", at_second: 443, author: "igor.membro", at: [ 8, "21:05" ],
+    body: <<~TEXT,
+      Os workers perguntam ao banco se há trabalho várias vezes por segundo. Por que isso não vira um problema com muitos workers?
+    TEXT
+    answers: [
+      { author: "lia.instrutora", at: [ 9, "09:15" ], body: <<~TEXT }
+        Dois motivos:
+
+        - os jobs prontos ficam em uma tabela só deles, que se mantém pequena, com índices feitos para essa consulta;
+        - o `FOR UPDATE SKIP LOCKED` faz cada worker pular as linhas que outro já pegou, em vez de esperar por elas.
+
+        O segundo é o que evita a fila de workers parados no mesmo registro.
+      TEXT
+    ]
+  },
+  {
+    lesson: "O que há de novo no planejador do Postgres 18", at_second: 150, author: "dalva.membro", at: [ 9, "12:20" ],
+    body: <<~TEXT,
+      Temos uma regra na revisão de código: trocar `OR` por `IN` ou por `UNION`. Com o Postgres 18, dá para aposentar essa regra?
+    TEXT
+    answers: [
+      { author: "marina.instrutora", at: [ 9, "13:02" ], body: <<~TEXT }
+        Metade dela. Com vários valores da **mesma** coluna, o Postgres 18 já trata o `OR` como um `IN` e faz uma busca só no índice.
+
+        Com colunas diferentes, como `customer_id = 1 OR seller_id = 1`, nada mudou: compare com o `UNION` no `EXPLAIN`.
+      TEXT
+    ]
+  },
+  {
+    lesson: "O futuro do Rails full-stack com Hotwire", at_second: 640, author: "elias.membro", at: [ 10, "17:48" ], accepted: 0,
+    body: <<~TEXT,
+      Vocês usam o `stimulus-use` ou escrevem tudo no próprio controller? Já temos uns 40 controllers, e uns dez repetem o mesmo código para fechar ao clicar fora.
+    TEXT
+    answers: [
+      { author: "igor.membro", at: [ 10, "18:20" ], body: <<~TEXT }
+        Com dez repetições, eu usaria: clicar fora e saber se algo está à vista são justamente o que ele resolve.
+
+        Para um ou dois casos, escrevo no controller. São poucas linhas, e é uma dependência a menos.
+      TEXT
+    ]
+  },
+  {
+    lesson: "Como criar um monólito modular de verdade", author: "caio.membro", at: [ 12, "11:10" ], answers: [],
+    body: <<~TEXT
+      Se cada módulo só pode ler as próprias tabelas, como vocês fazem um relatório que cruza três deles? Uma chamada por linha não dá, e uma consulta com join quebra a regra.
+    TEXT
+  }
+]
+
 first_monday = Time.zone.today.beginning_of_week - 2.weeks
 time = ->((day, hour)) { Time.zone.parse("#{first_monday + day} #{hour}") }
 person = ->(login) { Identity.profile_by_email("#{login}@example.com").id }
 
 Community::Question.transaction do
-  conversations.each do |data|
-    question = Community::Question.publish(user_id: person[data[:author]], topic: data[:topic], body: data[:body])
-    next unless question.previously_new_record?
+  [ *conversations, *lesson_questions ].each do |data|
+    user_id, body = person[data[:author]], data[:body]
+    question = if data[:topic]
+      Community::Question.publish(user_id:, topic: data[:topic], body:)
+    elsif lesson = Learning.lesson_by_title(data[:lesson])
+      Community::Question.ask(user_id:, lesson_id: lesson.id, body:, video_second: data[:at_second])
+    end
+    # Uma aula que mudou de título fica sem a pergunta.
+    next unless question&.previously_new_record?
 
     started_at = time[data[:at]]
     question.update_columns(created_at: started_at, updated_at: started_at)

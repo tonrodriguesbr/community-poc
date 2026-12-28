@@ -18,6 +18,27 @@ class Learning::SeedsTest < ActiveSupport::TestCase
     assert_equal %w[ postgresql jobs ], topics.values
   end
 
+  test "enrolls only fictitious members, once, and nobody who teaches the course" do
+    seed
+
+    [ 5, 4 ].zip(Learning::Course.order(:id)) do |count, course|
+      members = course.enrollments.pluck(:user_id)
+      assert_equal [ count, count ], [ members.size, members.uniq.size ]
+      assert_empty members - Identity::User.where("email LIKE '%.membro@example.com'").ids
+      assert_empty members & course.instructor_ids
+    end
+  end
+
+  test "leaves the enrollment and the progress of a real account as they are" do
+    ana = Identity::User.create!(name: "Ana", email: "ana@real.test", password: "senha-de-teste").id
+    course = Learning::Course.order(:id).first
+    course.start(ana)
+    before = Learning::Enrollment.where(user_id: ana).map(&:attributes)
+    seed
+
+    assert_equal before, Learning::Enrollment.where(user_id: ana).map(&:attributes)
+  end
+
   private
     def seed = %w[ identity learning ].each { load Rails.root.join("packs/#{it}/db/seeds.rb") }
 

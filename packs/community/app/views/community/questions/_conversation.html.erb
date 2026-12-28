@@ -2,13 +2,16 @@
 <%# A conversa com as respostas: a parte da página que se atualiza sozinha. Nenhum campo de texto entra
     aqui, porque a troca apagaria o que a pessoa está escrevendo. O foco vai para a resposta focus ou
     para o botão da resposta toggled. -%>
-<% if in_lesson? %>
+<% if question.general? %>
+  <h1 class="conversation__title">Conversa sobre <%= question.topic_name %></h1>
+<% else %>
   <div class="conversation__top">
-    <h3 class="conversation__title">Pergunta</h3>
+    <%= content_tag in_lesson? ? :h3 : :h1, "Pergunta", class: "conversation__title" %>
     <%= render "community/questions/minute", question: %>
   </div>
-<% else %>
-  <h1 class="conversation__title">Conversa sobre <%= question.topic_name %></h1>
+  <% unless in_lesson? %>
+    <p>Na aula: <%= render "community/questions/lesson", question:, linked: true %></p>
+  <% end %>
 <% end %>
 <%= render "community/questions/message", message: question, question:, author: authors[question.user_id] %>
 <% if question.written_by?(current_profile.id) %>

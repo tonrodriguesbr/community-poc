@@ -45,4 +45,7 @@ module Learning
 
   # O curso com esse título, ou nil. Só para o seed: o ID de um curso muda de um banco para outro.
   def self.course_by_title(title) = Course.find_by(title:)&.summary
+
+  # O mesmo para uma aula.
+  def self.lesson_by_title(title) = Lesson.find_by(title:)&.summary
 end

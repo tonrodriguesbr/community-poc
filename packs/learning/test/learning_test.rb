@@ -95,6 +95,14 @@ class LearningTest < ActiveSupport::TestCase
       lesson_title: "Aula", position_seconds: 754), Learning.continue_watching(ANA)
   end
 
+  test "finds a lesson by its title, with its course" do
+    lesson = @course.first_lesson
+    lesson.update!(title: "Só esta")
+
+    assert_equal Learning::LessonSummary.new(id: lesson.id, title: "Só esta", course_id: @course.id, video: true), Learning.lesson_by_title("Só esta")
+    assert_nil Learning.lesson_by_title("Outra")
+  end
+
   test "shows the minute like the player, with hours only when there are any" do
     assert_equal [ "12:34", "1:02:30", "0:05", "59:59", "1:00:00", nil ],
       [ 754, 3_750, 5, 3_599, 3_600, nil ].map { minute_of(it) }

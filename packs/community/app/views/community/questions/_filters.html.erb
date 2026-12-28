@@ -2,13 +2,16 @@
 <%# Cada filtro é um endereço: dá para enviar a alguém e voltar pelo navegador. Trocar um filtro volta à
     primeira página. -%>
 <nav class="filters" aria-label="Filtros">
+  <%# No fórum não há assuntos: ele é de um curso só. %>
+  <% if list.course_id.nil? %>
   <ul class="filters__topics">
     <% [ [ nil, "Todos" ], *Identity.topics.map { [ it.key, it.name ] } ].each do |topic, name| %>
-      <li><%= link_to name, questions_path(list_params(topic:, page: 1)), class: "filters__option",
+      <li><%= link_to name, list_path(topic:, page: 1), class: "filters__option",
                 aria: { current: ("true" if topic == list.topic) } %></li>
     <% end %>
   </ul>
+  <% end %>
   <%# Usar de novo desfaz. %>
-  <%= link_to "Sem resposta", questions_path(list_params(unanswered: !list.unanswered?, page: 1)), class: "filters__option",
+  <%= link_to "Sem resposta", list_path(unanswered: !list.unanswered?, page: 1), class: "filters__option",
         aria: { current: ("true" if list.unanswered?) } %>
 </nav>

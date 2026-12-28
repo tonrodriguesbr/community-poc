@@ -25,7 +25,7 @@
       </div>
     <% end %>
 
-    <%= render "slots/lesson_discussion", lesson_id: @lesson.id %>
+    <%= render "slots/lesson_discussion", lesson_id: @lesson.id, course_id: @course.id %>
 
     <%# Em outra aba: o que ela escreveu e o ponto do vídeo continuam nesta. %>
     <p class="notice session-notice" role="alert" hidden data-identity--session-target="notice">

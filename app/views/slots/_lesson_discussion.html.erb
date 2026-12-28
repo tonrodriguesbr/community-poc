@@ -1,4 +1,4 @@
-<%# locals: (lesson_id:) -%>
+<%# locals: (lesson_id:, course_id:) -%>
 <%# A discussão da aula, que Community preenche. Se ela falhar, só este espaço mostra o aviso. Quem faz o
     primeiro pedido é o JavaScript: com um src aqui, a resposta poderia chegar antes de alguém tratar o erro. -%>
 <%= tag.section class: "discussion", aria: { labelledby: "discussion_title" }, data: {
@@ -11,6 +11,7 @@
   <p class="notice" role="status" hidden data-community--discussion-target="unavailable">A discussão não está disponível agora.</p>
   <p class="notice" role="status" hidden data-community--discussion-target="removed">Esta pergunta foi apagada.</p>
   <%= turbo_frame_tag "lesson_discussion", data: { community__discussion_target: "frame" } do %>
+    <noscript><p><%= link_to "Ver as perguntas no fórum do curso", course_forum_path(course_id) %></p></noscript>
     <p>Carregando a discussão…</p>
   <% end %>
 <% end %>

@@ -1,0 +1,7 @@
+<%# locals: (question:, linked: false) -%>
+<%# De que aula é a pergunta, no fórum. Na lista, sem link: o item inteiro já abre a pergunta. -%>
+<% if lesson = lesson_of(question) %>
+  <%= link_to_if linked, lesson.title, lesson_path(lesson.id) %>
+<% else %>
+  Aula removida
+<% end %>
