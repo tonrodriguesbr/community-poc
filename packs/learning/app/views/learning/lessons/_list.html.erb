@@ -1,4 +1,4 @@
-<%# locals: (course:, linked: true, current: nil) -%>
+<%# locals: (course:, completed_ids: [], linked: true, current: nil) -%>
 <%# Módulo sem aulas não aparece. A numeração segue o curso inteiro. -%>
 <% number = 0 %>
 <nav class="lesson-list" aria-label="Aulas do curso">
@@ -13,6 +13,9 @@
               <span aria-current="page"><%= lesson.title %></span>
             <% else %>
               <%= link_to_if linked, lesson.title, lesson_path(lesson) %>
+            <% end %>
+            <% if lesson.id.in?(completed_ids) %>
+              <span class="lesson-list__done" role="img" aria-label="Concluída">✓</span>
             <% end %>
           </li>
         <% end %>

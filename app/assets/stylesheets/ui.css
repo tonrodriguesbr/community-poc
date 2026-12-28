@@ -85,6 +85,27 @@
   color: var(--error);
 }
 
+.progress {
+  display: grid;
+  gap: 8px;
+}
+
+.progress__label {
+  color: var(--mist);
+  font: 400 12px/1.4 var(--font-mono);
+}
+
+.progress__track {
+  height: 8px;
+  border: var(--border-dark);
+}
+
+.progress__bar {
+  height: 100%;
+  background: var(--gold);
+  transition: width var(--duration) var(--ease);
+}
+
 .notice {
   padding: 12px 16px;
   border: 1px solid var(--error);

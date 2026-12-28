@@ -4,6 +4,7 @@
       learning__player_video_id_value: lesson.external_video_id,
       learning__player_start_value: position,
       learning__player_save_url_value: (lesson_position_path(lesson) if enrolled),
+      learning__player_complete_url_value: (lesson_completion_path(lesson) if enrolled),
       action: "turbo:before-visit@document->learning--player#save visibilitychange@document->learning--player#save " \
               "pagehide@window->learning--player#leave pageshow@window->learning--player#restore"
     } do %>

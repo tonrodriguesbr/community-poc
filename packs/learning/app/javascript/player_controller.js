@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { Turbo } from "@hotwired/turbo-rails"
 
 const API_URL = "https://www.youtube.com/iframe_api"
 
@@ -33,7 +34,7 @@ function loadApi() {
 export default class extends Controller {
   static targets = [ "frame", "resumed", "signedOut" ]
   // Sem saveUrl, nada é enviado: quem ensina e não é matriculado só assiste.
-  static values = { videoId: String, start: Number, saveUrl: String }
+  static values = { videoId: String, start: Number, saveUrl: String, completeUrl: String }
 
   async connect() {
     // A última posição que o servidor confirmou.
@@ -66,22 +67,18 @@ export default class extends Controller {
     if (persisted) window.location.reload()
   }
 
-  // Um envio por vez: dois juntos poderiam chegar fora de ordem.
+  // Um envio por vez, da posição ou do fim do vídeo: dois juntos poderiam chegar fora de ordem.
   async save() {
     if (this.saving) {
       this.saveAgain = true
       return
     }
 
-    const seconds = this.position
-    if (!this.canSave(seconds)) return
-
     this.saving = true
-    this.sending = seconds
     try {
-      await this.receive(await this.send(seconds, this.known, AbortSignal.timeout(SAVE_EVERY)), seconds)
+      await (this.finished ? this.complete() : this.savePosition())
     } catch {
-      // Sem resposta do servidor. O próximo ciclo envia a posição daquele momento.
+      // Sem resposta do servidor. O próximo ciclo tenta de novo, com a posição daquele momento.
     }
     this.saving = false
 
@@ -91,12 +88,43 @@ export default class extends Controller {
     }
   }
 
-  // Não dá para esperar a resposta: a página vai embora, e keepalive faz o envio terminar sem ela.
-  leave() {
+  async savePosition() {
     const seconds = this.position
     if (!this.canSave(seconds)) return
 
-    this.send(seconds, this.saving ? this.sending : this.known).catch(() => {})
+    this.sending = seconds
+    await this.receive(await this.sendPosition(seconds, this.known, AbortSignal.timeout(SAVE_EVERY)), seconds)
+  }
+
+  // O vídeo chegou ao fim: conclui a aula, e o servidor volta a posição para o início.
+  async complete() {
+    const response = await this.sendEnd(AbortSignal.timeout(SAVE_EVERY))
+    if (!this.element.isConnected) return
+
+    if (response.ok) {
+      this.finished = false
+      this.known = 0
+      Turbo.renderStreamMessage(await response.text())
+      this.hideMessages()
+    } else if (this.isSignedOut(response)) {
+      // A própria aula leva à tela de entrar e volta para cá depois.
+      this.finished = false
+      Turbo.visit(window.location.href)
+    }
+  }
+
+  // Não dá para esperar a resposta: a página vai embora, e keepalive faz o envio terminar sem ela.
+  leave() {
+    if (this.finished) {
+      this.finished = false
+      this.sendEnd().catch(() => {})
+      return
+    }
+
+    const seconds = this.position
+    if (!this.canSave(seconds)) return
+
+    this.sendPosition(seconds, this.saving ? this.sending : this.known).catch(() => {})
     this.known = seconds
   }
 
@@ -112,6 +140,7 @@ export default class extends Controller {
     if (state === this.states.PAUSED) this.save()
     if (state === this.states.ENDED) {
       this.ended = true
+      this.finished = this.hasCompleteUrlValue
       this.save()
     }
   }
@@ -137,11 +166,22 @@ export default class extends Controller {
     return this.hasSaveUrlValue && seconds !== undefined && seconds !== this.known
   }
 
-  send(seconds, from, signal) {
-    return fetch(this.saveUrlValue, {
-      method: "PATCH",
-      headers: { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content },
-      body: new URLSearchParams({ position_seconds: seconds, from_seconds: from }),
+  sendPosition(seconds, from, signal) {
+    return this.request("PATCH", this.saveUrlValue, { position_seconds: seconds, from_seconds: from }, signal)
+  }
+
+  sendEnd(signal) {
+    return this.request("POST", this.completeUrlValue, { ended: 1 }, signal)
+  }
+
+  request(method, url, params, signal) {
+    return fetch(url, {
+      method,
+      headers: {
+        "Accept": "text/vnd.turbo-stream.html",
+        "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content
+      },
+      body: new URLSearchParams(params),
       redirect: "manual",
       keepalive: true,
       signal
@@ -151,15 +191,23 @@ export default class extends Controller {
   async receive(response, seconds) {
     if (response.status === 204) {
       this.known = seconds
-      this.signedOutTarget.hidden = true
-      this.resumedTarget.hidden = true
+      this.hideMessages()
     } else if (response.status === 409) {
       this.jumpTo((await response.json()).position_seconds)
-    } else if (response.type === "opaqueredirect" || [ 403, 422 ].includes(response.status)) {
-      // Foi para a tela de entrar. Também é o caso se outra pessoa entrou neste navegador (403)
-      // ou se os cookies foram apagados e o token do formulário não vale mais (422).
+    } else if (this.isSignedOut(response)) {
       this.signedOutTarget.hidden = false
     }
+  }
+
+  // Foi para a tela de entrar. Também é o caso se outra pessoa entrou neste navegador (403) ou se
+  // os cookies foram apagados e o token do formulário não vale mais (422).
+  isSignedOut(response) {
+    return response.type === "opaqueredirect" || [ 403, 422 ].includes(response.status)
+  }
+
+  hideMessages() {
+    this.signedOutTarget.hidden = true
+    this.resumedTarget.hidden = true
   }
 
   // Outro aparelho foi mais longe do que esta página sabia.

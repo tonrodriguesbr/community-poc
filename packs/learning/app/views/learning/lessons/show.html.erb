@@ -9,13 +9,20 @@
     </header>
 
     <% if @lesson.video? %>
-      <%= render "learning/lessons/video", lesson: @lesson, position: @position, enrolled: @enrolled %>
+      <%= render "learning/lessons/video", lesson: @lesson, position: @position, enrolled: @enrollment.present? %>
     <% else %>
       <%= render "learning/lessons/text", lesson: @lesson %>
     <% end %>
+
+    <% if @enrollment %>
+      <%# O ID leva a aula: uma resposta atrasada não pode mudar a página de outra. %>
+      <div id="lesson_<%= @lesson.id %>_completion" role="status">
+        <%= render "learning/lessons/completion", lesson: @lesson, enrollment: @enrollment %>
+      </div>
+    <% end %>
   </article>
 
-  <aside class="lesson__aside">
-    <%= render "learning/lessons/list", course: @course, current: @lesson %>
+  <aside id="lesson_<%= @lesson.id %>_outline" class="lesson__aside">
+    <%= render "learning/courses/outline", course: @course, enrollment: @enrollment, current: @lesson %>
   </aside>
 </div>

@@ -310,6 +310,8 @@ Se o envio falhar, o vídeo continua e a próxima tentativa corrige. Concluir de
 
 - **Aba esquecida:** a recusa impede que uma página aberta há dias apague o avanço feito em outro aparelho.
 - **Sessão encerrada com a aula aberta:** o vídeo continua e a página avisa que nada está sendo salvo, com o link para entrar e voltar à aula.
+- **Fim do vídeo:** conclui a aula e volta a posição para o início, onde ela abre da próxima vez. O botão conclui sem mexer na posição.
+- **Duas últimas aulas concluídas ao mesmo tempo:** a conclusão trava a matrícula, para uma enxergar a outra e o curso ficar concluído.
 - **Abrir não grava nada:** só há envio depois que o vídeo toca. As páginas com progresso saem com `Cache-Control: no-store` e fora do cache do Turbo, para voltar pelo navegador não reabrir a aula no segundo antigo.
 
 ## 5. Discussão em tempo real (M3)

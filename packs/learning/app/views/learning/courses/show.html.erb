@@ -7,6 +7,10 @@
     <p class="course__description"><%= @course.description %></p>
     <p>Com <span class="course__instructors"><%= @instructors.map(&:name).to_sentence %></span></p>
 
+    <% if @stage == :completed %>
+      <p class="label course__done">Curso concluído</p>
+    <% end %>
+
     <% if @entry_lesson %>
       <% case @stage %>
       <% when :in_progress %>
@@ -29,5 +33,7 @@
     <% end %>
   </header>
 
-  <%= render "learning/lessons/list", course: @course, linked: @accessible %>
+  <div class="course__outline">
+    <%= render "learning/courses/outline", course: @course, enrollment: @enrollment, linked: @accessible %>
+  </div>
 </div>

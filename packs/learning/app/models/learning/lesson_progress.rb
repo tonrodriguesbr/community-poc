@@ -33,6 +33,19 @@ module Learning
       saved ? :saved : :stale
     end
 
+    # Conclui a aula e, se era a última pendente, o curso. Devolve false para quem não é matriculado.
+    # A trava na matrícula põe em fila as duas últimas aulas concluídas ao mesmo tempo: sem ela,
+    # cada uma veria a outra ainda pendente.
+    def self.complete(user_id:, lesson:, ended: false)
+      enrollment = lesson.course.enrollment_of(user_id) or return false
+
+      enrollment.with_lock do
+        find_or_create_by!(user_id:, lesson:).lock!.complete!(ended:)
+        enrollment.complete_if_finished!
+      end
+      true
+    end
+
     # Em que segundo o vídeo abre. Sem registro, do início.
     def self.position_of(user_id:, lesson:) = where(user_id:, lesson:).pick(:position_seconds) || 0
 
@@ -41,6 +54,15 @@ module Learning
       seconds if POSITIONS.cover?(seconds)
     end
     private_class_method :parse_position
+
+    def completed? = completed_at.present?
+
+    # Mantém a data original. Quem viu o vídeo até o fim recomeça do início na próxima vez.
+    def complete!(ended: false)
+      self.completed_at ||= Time.current
+      self.position_seconds = 0 if ended
+      save!
+    end
 
     def far_from?(seconds) = (position_seconds - seconds).abs > STALE_DISTANCE
 

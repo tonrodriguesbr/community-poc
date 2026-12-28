@@ -33,6 +33,30 @@ class Learning::ConcurrencyTest < ActiveSupport::TestCase
     assert_equal [ 12 ], Learning::LessonProgress.where(user_id: ANA).pluck(:position_seconds)
   end
 
+  test "a first position and a completion at once keep one record with both" do
+    lesson = @course.first_lesson
+    enroll(ANA, @course)
+
+    while_uncommitted(-> { Learning::LessonProgress.complete(user_id: ANA, lesson:) }) do
+      Learning::LessonProgress.record_position(user_id: ANA, lesson:, seconds: 12, from: 0)
+    end
+
+    progress = Learning::LessonProgress.where(user_id: ANA).sole
+    assert_equal 12, progress.position_seconds
+    assert progress.completed?
+  end
+
+  test "completing the last two lessons at once completes the course" do
+    enrollment = enroll(ANA, @course)
+    first, second = @course.lessons.to_a
+
+    while_uncommitted(-> { Learning::LessonProgress.complete(user_id: ANA, lesson: first) }) do
+      Learning::LessonProgress.complete(user_id: ANA, lesson: Learning::Lesson.find(second.id))
+    end
+
+    assert enrollment.reload.completed?
+  end
+
   private
     # Roda o bloco enquanto first já gravou, mas ainda não confirmou. É o pior momento para ele.
     def while_uncommitted(first, &block)

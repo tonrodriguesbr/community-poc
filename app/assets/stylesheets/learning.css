@@ -76,7 +76,7 @@
 
 .lesson-list__lesson {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 16px;
   align-items: baseline;
   padding: 12px;
@@ -92,6 +92,32 @@
 
 .lesson-list__number {
   font: 400 12px/1.4 var(--font-mono);
+}
+
+.lesson-list__done {
+  color: var(--gold);
+}
+
+.lesson-list__lesson--current .lesson-list__done {
+  color: var(--paper);
+}
+
+.course__outline,
+.lesson__aside {
+  display: grid;
+  gap: 32px;
+  align-content: start;
+}
+
+.course__done {
+  color: var(--gold);
+}
+
+.completion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
 }
 
 .lesson {

@@ -1,0 +1,13 @@
+<%# locals: (lesson:, enrollment:) -%>
+<div class="completion">
+  <% if !lesson.id.in?(enrollment.completed_lesson_ids) %>
+    <%= form_with url: lesson_completion_path(lesson) do %>
+      <%= render "ui/button", label: "Concluir aula" %>
+    <% end %>
+  <% elsif next_lesson = enrollment.next_lesson_after(lesson) %>
+    <%= render "ui/link_button", label: "Próxima aula", href: lesson_path(next_lesson) %>
+    <p>Aula concluída</p>
+  <% else %>
+    <p class="label course__done">Curso concluído</p>
+  <% end %>
+</div>

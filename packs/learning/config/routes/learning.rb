@@ -6,5 +6,6 @@ scope module: :learning, format: false, constraints: { id: /\d+/ } do
 
   resources :lessons, path: "aulas", only: :show do
     resource :position, path: "posicao", only: :update
+    resource :completion, path: "conclusao", only: :create
   end
 end

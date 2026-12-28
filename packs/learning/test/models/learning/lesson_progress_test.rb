@@ -110,7 +110,46 @@ class Learning::LessonProgressTest < ActiveSupport::TestCase
     assert_equal @lesson, @course.enrollment_of(ANA).resume_lesson
   end
 
+  # Concluir
+
+  test "completing again keeps the original date" do
+    original = 2.days.ago.change(usec: 0)
+    travel_to(original) { complete }
+    complete(ended: true)
+
+    assert_equal original, progress.completed_at
+  end
+
+  test "completing keeps the position, and only the end of the video resets it" do
+    record(600, from: 0)
+    complete
+    assert_equal 600, position
+
+    complete(ended: true)
+    assert_equal 0, position
+  end
+
+  test "watching a completed lesson again changes only the position" do
+    complete
+
+    assert_no_changes(-> { progress.completed_at }) { record(90, from: 0) }
+    assert_equal 90, position
+  end
+
+  test "refuses to complete for who is not enrolled" do
+    enroll(BETO, create_course)
+
+    [ INSTRUCTOR, BETO, nil ].each do |user_id|
+      assert_equal false, complete(user_id:), user_id.inspect
+    end
+    assert_empty Learning::LessonProgress.all
+  end
+
   private
+    def complete(user_id: ANA, ended: false) = Learning::LessonProgress.complete(user_id:, lesson: @lesson, ended:)
+
+    def progress = Learning::LessonProgress.find_by(user_id: ANA, lesson: @lesson)
+
     def record(seconds, from:, user_id: ANA, lesson: @lesson)
       Learning::LessonProgress.record_position(user_id:, lesson:, seconds:, from:)
     end

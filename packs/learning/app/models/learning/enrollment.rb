@@ -1,5 +1,10 @@
 module Learning
   class Enrollment < ApplicationRecord
+    # Aulas concluídas sobre o total. Arredonda para baixo: 100% é só com todas.
+    Progress = Data.define(:completed, :total) do
+      def percent = total.zero? ? 0 : completed * 100 / total
+    end
+
     belongs_to :course
 
     validates :user_id, presence: true
@@ -13,6 +18,23 @@ module Learning
 
       last = progresses.pending.order(updated_at: :desc, id: :desc).first
       last&.lesson || pending_lessons.first || course.first_lesson
+    end
+
+    def progress = Progress.new(completed: completed_lesson_ids.size, total: course.lessons.count)
+
+    def completed_lesson_ids = progresses.completed.pluck(:lesson_id)
+
+    # A próxima pendente depois desta na ordem do curso, dando a volta até o começo.
+    def next_lesson_after(lesson)
+      pending = pending_lessons.ids
+      lessons = course.lessons.to_a
+
+      lessons.rotate(lessons.index(lesson) + 1).find { it.id.in?(pending) }
+    end
+
+    # Só na primeira vez: uma aula nova, ou concluir de novo, não muda a data original.
+    def complete_if_finished!
+      update!(completed_at: Time.current) if completed_at.nil? && pending_lessons.none?
     end
 
     def pending_lessons = course.lessons.where.not(id: progresses.completed.select(:lesson_id))

@@ -1,0 +1,7 @@
+<%# Só o que mudou: o player fica fora daqui, para o vídeo não parar. %>
+<%= turbo_stream.update "lesson_#{@lesson.id}_completion" do %>
+  <%= render "learning/lessons/completion", lesson: @lesson, enrollment: @enrollment %>
+<% end %>
+<%= turbo_stream.update "lesson_#{@lesson.id}_outline" do %>
+  <%= render "learning/courses/outline", course: @lesson.course, enrollment: @enrollment, current: @lesson %>
+<% end %>

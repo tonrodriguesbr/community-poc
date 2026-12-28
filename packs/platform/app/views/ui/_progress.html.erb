@@ -1,0 +1,8 @@
+<%# locals: (percent:, label:) -%>
+<div class="progress">
+  <p class="progress__label"><%= label %></p>
+  <%= tag.div class: "progress__track", role: "progressbar",
+        aria: { valuenow: percent, valuemin: 0, valuemax: 100, valuetext: label } do %>
+    <%= tag.div class: "progress__bar", style: "width: #{percent}%" %>
+  <% end %>
+</div>

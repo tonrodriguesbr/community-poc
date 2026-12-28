@@ -1,0 +1,9 @@
+<%# locals: (course:, enrollment:, linked: true, current: nil) -%>
+<%# O progresso e as aulas. Só quem é matriculado tem progresso. -%>
+<% if enrollment %>
+  <% progress = enrollment.progress %>
+  <%= render "ui/progress", percent: progress.percent,
+        label: "#{progress.completed} de #{pluralize(progress.total, "aula", plural: "aulas")} · #{progress.percent}%" %>
+<% end %>
+
+<%= render "learning/lessons/list", course:, linked:, current:, completed_ids: enrollment&.completed_lesson_ids || [] %>

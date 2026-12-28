@@ -11,6 +11,7 @@ module Learning
       no_store
 
       @course = Course.visible_to(current_user_id).find(params[:id])
+      @enrollment = @course.enrollment_of(current_user_id)
       @stage = @course.stage_for(current_user_id)
       @entry_lesson = @course.entry_lesson_for(current_user_id)
       @accessible = Learning.course_accessible?(user_id: current_user_id, course_id: @course.id)
