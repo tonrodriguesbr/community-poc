@@ -59,6 +59,8 @@ community-poc/
 │                                    # _forum_unanswered_count
 ├── config/routes.rb                 # draw(:identity), draw(:learning)...
 ├── db/migrate/                      # um banco, tabelas com prefixo
+├── public/fonts/                    # Geist e Geist Mono, usadas pelo app e
+│                                    # pelas páginas de erro
 └── packs/
     ├── platform/
     │   ├── package.yml
@@ -76,7 +78,10 @@ community-poc/
     │   │   ├── models/identity/     # user, session, interest
     │   │   ├── controllers/identity/
     │   │   └── views/identity/
-    │   ├── config/routes/identity.rb
+    │   ├── config/
+    │   │   ├── routes/identity.rb
+    │   │   └── locales/             # nomes dos campos em português
+    │   ├── lib/tasks/               # comandos de terminal: redefinir senha
     │   └── test/
     ├── learning/
     │   ├── package.yml
