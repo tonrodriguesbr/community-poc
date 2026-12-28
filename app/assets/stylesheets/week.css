@@ -1,0 +1,93 @@
+/* Sua semana: tudo precisa caber sem rolar, a partir de 375x667 */
+.page:has(> .week) {
+  padding-block: clamp(20px, 4vw, 48px);
+}
+
+.week {
+  display: grid;
+  gap: 16px;
+}
+
+.week__person {
+  margin-top: 8px;
+  color: var(--paper);
+  font-size: 17px;
+}
+
+.week__blocks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.week__block {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  justify-items: start;
+  padding: 20px;
+  border: var(--border-dark);
+}
+
+.week__block--main {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--ink);
+}
+
+/* O contorno dourado do foco não apareceria sobre o bloco dourado. */
+.week__block--main :focus-visible {
+  outline-color: var(--ink);
+}
+
+.week__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.week__minute {
+  padding: 2px 8px;
+  border: 1px solid currentColor;
+}
+
+.week__title {
+  color: var(--paper);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+}
+
+.week__block--main .week__title {
+  color: var(--ink);
+}
+
+.week__detail {
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.week__courses {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 800px) {
+  .week {
+    gap: 32px;
+  }
+
+  .week__blocks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .week__block {
+    gap: 16px;
+    padding: 28px 24px;
+  }
+}

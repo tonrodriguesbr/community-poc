@@ -1,0 +1,19 @@
+<% content_for :title, "Incidentes" %>
+<% turbo_exempts_page_from_cache %>
+
+<h1>Incidentes</h1>
+<p class="incidents__intro">Casos de produção para investigar em até 10 minutos.</p>
+
+<% if @investigations.empty? %>
+  <p>Nenhum incidente ainda.</p>
+<% else %>
+  <ol class="incidents">
+    <% @investigations.each do |investigation| %>
+      <li class="incidents__item">
+        <%= tag.time l(investigation.published_on), datetime: investigation.published_on.iso8601, class: "label" %>
+        <h2 class="incidents__title"><%= link_to investigation.title, incident_path(investigation.incident_id) %></h2>
+        <p class="label"><%= t("practice.states.#{investigation.state}") %></p>
+      </li>
+    <% end %>
+  </ol>
+<% end %>

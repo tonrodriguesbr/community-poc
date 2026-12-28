@@ -1,0 +1,13 @@
+<%# locals: (courses:) -%>
+<section class="week__block">
+  <h2 class="label">Cursos para começar</h2>
+  <% if courses.any? %>
+    <ul class="week__courses">
+      <% courses.each do |course| %>
+        <li><%= link_to course.title, course_path(course.id) %></li>
+      <% end %>
+    </ul>
+  <% else %>
+    <%= render "ui/link_button", label: "Ver cursos", variant: :secondary, href: courses_path %>
+  <% end %>
+</section>

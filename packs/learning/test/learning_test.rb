@@ -27,4 +27,117 @@ class LearningTest < ActiveSupport::TestCase
 
     assert Learning.course_accessible?(user_id: ANA, course_id: @course.id)
   end
+
+  test "brings the courses asked for, without the ones that do not exist" do
+    draft = create_course(title: "Rails", status: "draft")
+    create_course(title: "Filas")
+
+    assert_equal [ [ "PostgreSQL", true ], [ "Rails", false ] ],
+      Learning.courses([ draft.id, 0, @course.id ]).map { [ it.title, it.published ] }.sort
+    assert_empty Learning.courses([])
+  end
+
+  test "finds a course by its title, and says whether it is published" do
+    assert_equal Learning::CourseSummary.new(id: @course.id, title: "PostgreSQL", published: true),
+      Learning.course_by_title("PostgreSQL")
+
+    @course.archived!
+    assert_equal false, Learning.course_by_title("PostgreSQL").published
+    assert_nil Learning.course_by_title("Rails")
+  end
+
+  # Continuar
+
+  test "continues in the lesson where the person stopped, at the saved second" do
+    enroll(ANA, @course)
+    lesson = @course.lessons.second
+    watch(lesson, 754)
+
+    assert_equal Learning::ContinueWatching.new(course_title: "PostgreSQL", lesson_id: lesson.id,
+      lesson_title: "Aula", position_seconds: 754), Learning.continue_watching(ANA)
+  end
+
+  test "shows the minute like the player, with hours only when there are any" do
+    assert_equal [ "12:34", "1:02:30", "0:05", "59:59", "1:00:00", nil ],
+      [ 754, 3_750, 5, 3_599, 3_600, nil ].map { minute_of(it) }
+  end
+
+  test "has no minute in a lesson not watched yet, nor in a text one" do
+    enroll(ANA, @course)
+    assert_nil Learning.continue_watching(ANA).position_seconds
+
+    lesson = @course.first_lesson
+    watch(lesson, 90)
+    lesson.update!(kind: "text", body: "Texto")
+    assert_equal lesson.id, Learning.continue_watching(ANA).lesson_id
+    assert_nil Learning.continue_watching(ANA).position_seconds
+  end
+
+  test "among courses in progress, continues the one with the latest activity of any kind" do
+    rails = create_course(title: "Rails")
+    travel_to(3.days.ago) { enroll(ANA, @course) }
+    travel_to(2.days.ago) { enroll(ANA, rails) }
+    assert_equal "Rails", Learning.continue_watching(ANA).course_title
+
+    travel_to(1.day.ago) { watch(@course.first_lesson, 30) }
+    assert_equal "PostgreSQL", Learning.continue_watching(ANA).course_title
+
+    travel_to(1.hour.ago) { Learning::LessonProgress.complete(user_id: ANA, lesson: rails.first_lesson) }
+    assert_equal "Rails", Learning.continue_watching(ANA).course_title
+  end
+
+  test "the activity of another person does not choose the course" do
+    rails = create_course(title: "Rails")
+    travel_to(2.days.ago) { enroll(ANA, @course); enroll(BETO, @course) }
+    travel_to(1.day.ago) { enroll(ANA, rails) }
+    watch(@course.first_lesson, 30, user_id: BETO)
+
+    assert_equal "Rails", Learning.continue_watching(ANA).course_title
+  end
+
+  test "continues an archived course, and never a finished one or one without lessons" do
+    enrollment = enroll(ANA, @course)
+    @course.archived!
+    enroll(ANA, create_course(title: "Vazio", sections: []))
+    assert_equal "PostgreSQL", Learning.continue_watching(ANA).course_title
+
+    enrollment.update!(completed_at: Time.current)
+    assert_nil Learning.continue_watching(ANA)
+    assert_nil Learning.continue_watching(BETO)
+  end
+
+  # Sugerir
+
+  test "suggests the first two published courses, in the order of the catalog" do
+    create_course(title: "Água")
+    create_course(title: "Banco")
+    create_course(title: "Abacate", status: "draft")
+    create_course(title: "Abelha").archived!
+
+    assert_equal [ "Água", "Banco" ], suggested_to(ANA)
+  end
+
+  test "does not suggest what the person is doing, finished or teaches" do
+    doing, finished = create_course(title: "Fazendo"), create_course(title: "Feito")
+    create_course(title: "Ensina", instructors: [ ANA ])
+    enroll(ANA, doing)
+    enroll(ANA, finished).update!(completed_at: Time.current)
+    enroll(BETO, @course)
+
+    assert_equal [ "PostgreSQL" ], suggested_to(ANA)
+
+    enroll(ANA, @course)
+    assert_empty suggested_to(ANA)
+  end
+
+  private
+    def suggested_to(user_id) = Learning.suggested_courses(user_id).map(&:title)
+
+    def minute_of(position_seconds)
+      Learning::ContinueWatching.new(course_title: "", lesson_id: 1, lesson_title: "", position_seconds:).minute
+    end
+
+    def watch(lesson, seconds, user_id: ANA)
+      assert_equal :saved, Learning::LessonProgress.record_position(user_id:, lesson:, seconds:, from: 0)
+    end
 end

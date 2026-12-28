@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_130001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_140001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -90,10 +90,71 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_130001) do
     t.index ["course_id"], name: "index_learning_sections_on_course_id"
   end
 
+  create_table "practice_causes", force: :cascade do |t|
+    t.bigint "incident_id", null: false
+    t.string "description", null: false
+    t.boolean "actual", default: false, null: false
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["incident_id"], name: "index_practice_causes_on_actual", unique: true, where: "actual"
+    t.index ["incident_id"], name: "index_practice_causes_on_incident_id"
+  end
+
+  create_table "practice_clue_openings", force: :cascade do |t|
+    t.bigint "investigation_id", null: false
+    t.bigint "clue_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["clue_id"], name: "index_practice_clue_openings_on_clue_id"
+    t.index ["investigation_id", "clue_id"], name: "index_practice_clue_openings_on_investigation_id_and_clue_id", unique: true
+  end
+
+  create_table "practice_clues", force: :cascade do |t|
+    t.bigint "incident_id", null: false
+    t.string "kind", null: false
+    t.string "title", null: false
+    t.text "body", null: false
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["incident_id"], name: "index_practice_clues_on_incident_id"
+  end
+
+  create_table "practice_incidents", force: :cascade do |t|
+    t.string "title", null: false
+    t.text "situation", null: false
+    t.text "explanation", null: false
+    t.date "published_on", null: false
+    t.bigint "course_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["published_on"], name: "index_practice_incidents_on_published_on", unique: true
+    t.check_constraint "EXTRACT(isodow FROM published_on) = 1::numeric", name: "practice_incidents_published_on_monday"
+  end
+
+  create_table "practice_investigations", force: :cascade do |t|
+    t.bigint "incident_id", null: false
+    t.bigint "user_id", null: false
+    t.bigint "cause_id"
+    t.datetime "diagnosed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cause_id"], name: "index_practice_investigations_on_cause_id"
+    t.index ["incident_id", "user_id"], name: "index_practice_investigations_on_incident_id_and_user_id", unique: true
+    t.check_constraint "(cause_id IS NULL) = (diagnosed_at IS NULL)", name: "practice_investigations_diagnosis_complete"
+  end
+
   add_foreign_key "identity_sessions", "identity_users", column: "user_id"
   add_foreign_key "learning_course_instructors", "learning_courses", column: "course_id"
   add_foreign_key "learning_enrollments", "learning_courses", column: "course_id"
   add_foreign_key "learning_lesson_progresses", "learning_lessons", column: "lesson_id"
   add_foreign_key "learning_lessons", "learning_sections", column: "section_id"
   add_foreign_key "learning_sections", "learning_courses", column: "course_id"
+  add_foreign_key "practice_causes", "practice_incidents", column: "incident_id"
+  add_foreign_key "practice_clue_openings", "practice_clues", column: "clue_id"
+  add_foreign_key "practice_clue_openings", "practice_investigations", column: "investigation_id"
+  add_foreign_key "practice_clues", "practice_incidents", column: "incident_id"
+  add_foreign_key "practice_investigations", "practice_causes", column: "cause_id"
+  add_foreign_key "practice_investigations", "practice_incidents", column: "incident_id"
 end

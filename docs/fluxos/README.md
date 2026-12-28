@@ -35,6 +35,7 @@ flowchart TD
         SEMANA["Sua semana"] --> AULA["Aula"]
         SEMANA --> DISC["Discussão da aula"]
         SEMANA --> INCIDENTE["Incidente da semana"]
+        LISTA["Incidentes: os já publicados"] --> INCIDENTE
         SEMANA --> GERAL["Comunidade: espaço geral"]
         AULA --> DISC
         FORUM["Fórum do curso"] --> DISC
@@ -54,7 +55,7 @@ flowchart TD
 
     classDef tela fill:#f3f1eb,stroke:#0f1114,color:#0f1114
     classDef pessoa fill:#0f1114,stroke:#c2a060,color:#f3f1eb
-    class CAT,LOGIN,PRIMEIRO,CURSO,SEMANA,GERAL,AULA,FORUM,INCIDENTE,DISC,GESTAO,CRIAR,EDITOR,PUBLICAR tela
+    class CAT,LOGIN,PRIMEIRO,CURSO,SEMANA,GERAL,AULA,FORUM,INCIDENTE,LISTA,DISC,GESTAO,CRIAR,EDITOR,PUBLICAR tela
     class V pessoa
 ```
 

@@ -1,0 +1,10 @@
+<%# locals: (continue:) -%>
+<section class="week__block week__block--main">
+  <p class="week__meta">
+    <span class="label">Continuar</span>
+    <% if continue.minute %><span class="label week__minute"><%= continue.minute %></span><% end %>
+  </p>
+  <h2 class="week__title"><%= continue.lesson_title %></h2>
+  <p class="week__detail"><%= continue.course_title %></p>
+  <%= render "ui/link_button", label: "Continuar aula", variant: :ink, href: lesson_path(continue.lesson_id) %>
+</section>

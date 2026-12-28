@@ -3,3 +3,4 @@ dependencies:
   - packs/platform
   - packs/identity
   - packs/learning
+  - packs/practice

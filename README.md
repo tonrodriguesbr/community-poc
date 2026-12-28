@@ -2,7 +2,7 @@
 
 Plataforma de comunidade e cursos em Rails, feita para aprender Rails, Hotwire e PostgreSQL. É um monólito modular: cada módulo fica em `packs/`, e o CI falha quando um usa outro sem declarar.
 
-Hoje está no marco M1: escolher um curso, começar e assistir às aulas. O que vem depois está no [ROADMAP](ROADMAP.md).
+Hoje está no marco M2: além de fazer os cursos, dá para investigar um incidente de produção e dar um diagnóstico. O que vem depois está no [ROADMAP](ROADMAP.md).
 
 > Estudo independente, sem vínculo com a marca de referência visual citada no [DESIGN.md](DESIGN.md).
 
@@ -16,7 +16,9 @@ docker compose up -d  # PostgreSQL, na porta 5434
 bin/setup             # gems, banco e servidor
 ```
 
-Um banco novo já nasce com dois cursos de demonstração. Para colocá-los em um banco que já existia: `bin/rails db:seed`.
+Um banco novo já nasce com dois cursos e três incidentes de demonstração. Para colocá-los em um banco que já existia: `bin/rails db:seed`.
+
+O incidente mais novo sai na segunda-feira da semana em que o seed roda, e rodar de novo não move as datas. Para uma demonstração com o incidente desta semana, recrie o banco com `bin/setup --reset`, que **apaga os dados locais**.
 
 O app abre em <http://localhost:3000>. Nas próximas vezes, `docker compose up -d` e `bin/dev` bastam.
 

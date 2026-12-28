@@ -1,0 +1,285 @@
+/* Telas de packs/practice: lista, incidente, confirmação e resultado */
+.incidents__intro {
+  max-width: 60ch;
+  margin-block: 16px 32px;
+}
+
+.incidents {
+  padding: 0;
+  border-top: var(--border-dark);
+  list-style: none;
+}
+
+.incidents__item {
+  display: grid;
+  gap: 8px;
+  padding: 20px 0;
+  border-bottom: var(--border-dark);
+}
+
+.incidents__title {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+}
+
+.incident {
+  display: grid;
+  gap: 40px;
+}
+
+.incident__content {
+  display: grid;
+  /* Sem o mínimo em 0, uma linha longa de log alargaria a página em vez de rolar na pista. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  align-content: start;
+}
+
+.incident__aside,
+.incident__clues {
+  min-width: 0;
+}
+
+.incident__intro {
+  display: grid;
+  gap: 16px;
+}
+
+.incident__text {
+  display: grid;
+  gap: 16px;
+  /* No máximo 72 letras por linha: ch é a largura do "0", maior que a da letra média. */
+  max-width: 48ch;
+}
+
+.incident__heading {
+  padding: 0;
+  margin-bottom: 12px;
+  color: var(--paper);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+/* Grade colada: uma linha só entre uma pista e outra. */
+.clues,
+.causes {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  list-style: none;
+}
+
+.clue {
+  margin-top: -1px;
+  border: var(--border-dark);
+}
+
+.clue:first-child {
+  margin-top: 0;
+}
+
+.clue__title {
+  padding: 16px;
+  color: var(--paper);
+  font: 400 15px/1.5 var(--font-sans);
+}
+
+.clue__open {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  width: 100%;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--duration) var(--ease);
+}
+
+.clue__open:hover {
+  background: var(--ink-3);
+}
+
+.clue__sign {
+  color: var(--gold);
+  font-family: var(--font-mono);
+}
+
+.clue__title .label {
+  color: var(--mist);
+}
+
+.clue__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  padding: 0 16px 16px;
+}
+
+.clue__order {
+  color: var(--paper);
+}
+
+.clue__body {
+  padding: 16px;
+  overflow-x: auto;
+  border-top: var(--border-dark);
+  background: var(--ink-2);
+  color: var(--paper);
+  font: 400 13px/1.6 var(--font-mono);
+  overflow-wrap: normal;
+}
+
+.diagnosis {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  justify-items: start;
+}
+
+.diagnosis .causes {
+  width: 100%;
+}
+
+.causes__option {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: -1px;
+  padding: 14px 16px;
+  border: var(--border-dark);
+  color: var(--paper);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+label.causes__option {
+  cursor: pointer;
+}
+
+label.causes__option:hover {
+  background: var(--ink-3);
+}
+
+.causes__error {
+  margin-bottom: 12px;
+}
+
+.causes__option input {
+  flex: none;
+  accent-color: var(--blue-light);
+}
+
+.choice {
+  display: grid;
+  gap: 8px;
+  margin-top: -1px;
+  padding: 14px 16px;
+  border: var(--border-dark);
+}
+
+.choice__description {
+  color: var(--paper);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.choice__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choice__tag {
+  padding: 6px 10px;
+  border: 1px solid var(--mist-2);
+  color: var(--paper);
+}
+
+.choice__tag--chosen {
+  border-color: var(--blue);
+  background: var(--blue);
+}
+
+.choice__track {
+  height: 8px;
+  background: var(--ink-3);
+}
+
+.choice__bar {
+  height: 100%;
+  background: var(--mist-2);
+}
+
+.choice__bar--chosen {
+  background: var(--blue);
+}
+
+.incident__alone {
+  margin-bottom: 16px;
+  font-size: 15px;
+}
+
+.actual-cause {
+  display: grid;
+  gap: 12px;
+  padding: 28px 24px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.actual-cause__description {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+}
+
+.confirmation {
+  display: grid;
+  gap: 24px;
+  max-width: 720px;
+}
+
+.confirmation__cause {
+  padding: 16px;
+  border: var(--border-dark);
+  background: var(--ink-2);
+  color: var(--paper);
+  font-size: 17px;
+}
+
+.confirmation__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+@media (min-width: 1000px) {
+  .incidents__item {
+    grid-template-columns: 120px minmax(0, 1fr) auto;
+    gap: 24px;
+    align-items: baseline;
+  }
+
+  .incident {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+    gap: 48px;
+  }
+
+  /* Em tela estreita, as escolhas vêm logo depois da causa real; aqui, ficam ao lado de tudo. */
+  .incident--result {
+    grid-template-rows: auto 1fr;
+    row-gap: 32px;
+  }
+
+  .incident__aside {
+    grid-area: 1 / 2 / span 2;
+  }
+}

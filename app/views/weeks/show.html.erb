@@ -1,5 +1,22 @@
 <% content_for :title, "Sua semana" %>
+<% turbo_exempts_page_from_cache %>
 
-<h1>Sua semana</h1>
-<p class="week__person"><%= current_profile.name %></p>
-<%= render "ui/link_button", label: "Ver cursos", href: courses_path %>
+<%# Um só bloco em dourado: continuar o curso ou, sem nenhum em andamento, o incidente por concluir. %>
+<div class="week">
+  <header>
+    <h1>Sua semana</h1>
+    <p class="week__person"><%= current_profile.name %></p>
+  </header>
+
+  <div class="week__blocks">
+    <% if @continue %>
+      <%= render "weeks/continue", continue: @continue %>
+    <% else %>
+      <%= render "weeks/suggestions", courses: @suggestions %>
+    <% end %>
+
+    <% if @incident %>
+      <%= render "weeks/incident", incident: @incident, main: @continue.nil? && @incident.state != :diagnosed %>
+    <% end %>
+  </div>
+</div>

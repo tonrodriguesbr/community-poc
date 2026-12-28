@@ -1,0 +1,4 @@
+<%# Só a pista: a causa já marcada no formulário continua como está. %>
+<%= turbo_stream.replace "clue_#{@clue.id}" do %>
+  <%= render "practice/incidents/clue", clue: @clue, focus: true %>
+<% end %>

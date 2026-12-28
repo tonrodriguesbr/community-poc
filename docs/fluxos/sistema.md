@@ -44,22 +44,25 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 |---|---|---|
 | `Identity` | `Identity::Authentication` | Exigir login nos controllers dos outros módulos. Todas as ações exigem login; `allow_unauthenticated_access only:` abre exceções. Dá ao controller `authenticated?`, `current_user_id` e `current_profile` (um `Identity::Profile`, com `id` e `name`) |
 | `Identity` | `profiles(ids)` | Nome, o que faz e em que trabalha agora, em lote. Nunca traz o tempo por semana. Até o M2, só `id` e `name`. Não garante a ordem e não traz contas que não existem |
-| `Identity` | `profile_by_email(email)` | O perfil da conta com esse e-mail, ou nulo. Usada só pelo seed, para achar os instrutores |
+| `Identity` | `profile_by_email(email)` | O perfil da conta com esse e-mail, ou nulo. Usada só pelo seed, para achar os instrutores e os membros fictícios |
 | `Identity` | `topics` | Lista fixa de assuntos, para interesses, cursos e conversas |
 | `Identity` | `preferences(user_id)` | O que a pessoa quer aprender, em que pode ajudar, tempo por semana e se falta completar o primeiro acesso. Usada só para montar a tela da própria pessoa |
 | `Identity` | `admin?(user_id)` | Liberar a criação de cursos e o acesso a todos eles |
 | `Identity` | `search_profiles(term)` | Admin busca quem será instrutor |
-| `Learning` | `lessons(ids)`, `courses(ids)` | Títulos e curso de cada aula, em lote. `courses` traz também se o curso está publicado, para o link nos incidentes |
+| `Learning` | `courses(ids)` | Título de cada curso e se está publicado, em lote, para o link nos incidentes. Não garante a ordem e não traz cursos que não existem |
+| `Learning` | `lessons(ids)` | Título e curso de cada aula, em lote. Nasce no M3, com quem a usa |
+| `Learning` | `course_by_title(title)` | O curso com esse título, ou nulo. Usada só pelo seed, porque o ID de um curso muda de um banco para outro |
 | `Learning` | `course_accessible?(user_id:, course_id:)` | Regra única de acesso a aulas, decisões no vídeo, discussões e fórum: matriculados, instrutores do curso e admin. Não vale para o espaço geral, que só exige login |
 | `Learning` | `instructor_ids(course_id)` | Selo Instrutor nas respostas |
 | `Learning` | `enrolled_course_ids(user_id)`, `taught_course_ids(user_id)` | De quais cursos vêm as conversas de Sua semana |
-| `Learning` | `continue_watching(user_id)`, `suggested_courses(user_id)` | Sua semana. A sugestão começa pelos assuntos que a pessoa quer aprender |
+| `Learning` | `continue_watching(user_id)` | Sua semana: a aula onde a pessoa parou e o segundo salvo, no curso em andamento com a atividade mais recente. Nulo se não houver |
+| `Learning` | `suggested_courses(user_id)` | Sua semana: até 2 cursos publicados, na ordem do catálogo, sem os que a pessoa já fez, faz ou ensina. Com o primeiro acesso, começa pelos assuntos que ela quer aprender |
 | `Community` | `relevant_questions(user_id:, limit: 3)` | Sua semana: conversas dos cursos da pessoa e do espaço geral; cada item traz o motivo |
-| `Practice` | `weekly_incident(user_id)` | Sua semana: incidente a mostrar e em que ponto a pessoa está. Nulo se não houver |
+| `Practice` | `weekly_incident(user_id)` | Sua semana: incidente a mostrar, se é o desta semana e em que ponto a pessoa está. Nunca a causa real nem a explicação. Nulo se não houver |
 
 **Eventos:** nenhum por enquanto, porque nenhum módulo precisa reagir a outro que não o conhece. Se um fluxo passar a precisar, siga a regra 4 do [ROADMAP](../../ROADMAP.md#regras) e liste o evento aqui.
 
-`Learning` e `Community` não sabem que `Practice` existe.
+`Learning` e `Community` não sabem que `Practice` existe. Se `weekly_incident` falhar, Sua semana aparece sem o bloco do incidente, e o erro vai para o log.
 
 ## 3. Dados
 
@@ -381,7 +384,9 @@ sequenceDiagram
         P-->>A: Turbo Stream com o conteúdo
     end
 
-    A->>P: Envia o diagnóstico
+    A->>P: Escolhe uma causa
+    P-->>A: Página de confirmação, sem gravar nada
+    A->>P: Confirma o diagnóstico
     P->>DB: Grava causa e diagnosed_at, se estiver vazio
     alt Já havia diagnóstico
         P-->>A: Resultado do primeiro

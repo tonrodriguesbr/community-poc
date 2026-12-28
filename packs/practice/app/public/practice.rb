@@ -1,0 +1,13 @@
+# API pública do módulo de prática.
+module Practice
+  # Prefixo das tabelas: Practice::Incident grava em practice_incidents.
+  def self.table_name_prefix = "practice_"
+
+  # O incidente a mostrar em Sua semana e em que ponto a pessoa está nele, ou nil.
+  def self.weekly_incident(user_id)
+    investigation = Investigation.to_suggest(user_id:) or return
+
+    WeeklyIncident.new(id: investigation.incident_id, title: investigation.title,
+      this_week: investigation.this_week?, state: investigation.state)
+  end
+end

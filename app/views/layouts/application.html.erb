@@ -17,6 +17,7 @@
       <nav class="topbar__nav" aria-label="Principal">
         <%= link_to "Cursos", courses_path %>
         <% if authenticated? %>
+          <%= link_to "Incidentes", incidents_path %>
           <%= form_with url: logout_path, method: :delete do %>
             <%= render "ui/button", label: "Sair", variant: :secondary %>
           <% end %>

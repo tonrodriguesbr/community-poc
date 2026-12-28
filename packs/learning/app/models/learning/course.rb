@@ -1,5 +1,8 @@
 module Learning
   class Course < ApplicationRecord
+    # Quantos cabem em Sua semana, que não rola.
+    SUGGESTIONS = 2
+
     enum :status, %w[ draft published archived ].index_by(&:itself), default: "draft", validate: true
 
     has_many :course_instructors, -> { order(:id) }, dependent: :destroy
@@ -28,10 +31,19 @@ module Learning
       end
     }
 
+    # Para quem não tem curso em andamento: na ordem do catálogo, sem os que a pessoa já fez ou ensina.
+    scope :suggested_to, ->(user_id) {
+      catalog.where.not(id: Enrollment.where(user_id:).select(:course_id))
+        .where.not(id: CourseInstructor.where(user_id:).select(:course_id))
+        .limit(SUGGESTIONS)
+    }
+
     # Todas as aulas, na ordem em que a pessoa as faz.
     def lessons = Lesson.in_course_order.merge(Section.where(course_id: id))
 
     def first_lesson = lessons.first
+
+    def summary = CourseSummary.new(id:, title:, published: published?)
 
     def instructor_ids = course_instructors.map(&:user_id)
 

@@ -83,7 +83,7 @@ community-poc/
     │   ├── config/
     │   │   ├── routes/identity.rb
     │   │   └── locales/             # nomes dos campos em português
-    │   ├── db/seeds.rb              # contas dos instrutores de demonstração
+    │   ├── db/seeds.rb              # contas fictícias: instrutores e membros
     │   ├── lib/tasks/               # comandos de terminal: redefinir senha
     │   └── test/
     ├── learning/
@@ -207,19 +207,19 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 
 **Incidente da semana**
 
-- [ ] Módulo `Practice`
-- [ ] Um caso de produção novo toda segunda-feira, aberto a todos os membros
-- [ ] Pistas (log, métrica, `EXPLAIN`, código) que a pessoa abre na ordem que quiser
-- [ ] Um diagnóstico por pessoa, escolhido entre 4 a 6 causas possíveis, sem poder trocar
-- [ ] Depois do diagnóstico: a causa real, a explicação, o que os outros escolheram e que pistas abriram
-- [ ] Sair no meio e retomar com as pistas já abertas
-- [ ] Incidentes anteriores continuam disponíveis
-- [ ] Seed com 3 incidentes e investigações de exemplo. As datas são relativas ao dia em que o seed roda: o mais novo sai na segunda-feira daquela semana, e os outros nas duas anteriores
+- [x] Módulo `Practice`
+- [x] Um caso de produção novo toda segunda-feira, aberto a todos os membros
+- [x] Pistas (log, métrica, `EXPLAIN`, código) que a pessoa abre na ordem que quiser
+- [x] Um diagnóstico por pessoa, escolhido entre 4 a 6 causas possíveis, sem poder trocar
+- [x] Depois do diagnóstico: a causa real, a explicação, o que os outros escolheram e que pistas abriram
+- [x] Sair no meio e retomar com as pistas já abertas
+- [x] Incidentes anteriores continuam disponíveis
+- [x] Seed com 3 incidentes e investigações de exemplo. As datas são relativas ao dia em que o seed roda: o mais novo sai na segunda-feira daquela semana, e os outros nas duas anteriores
 
 **Sua semana**
 
-- [ ] Continuar de onde parei
-- [ ] Incidente da semana, com o estado da pessoa: não começou, investigando ou concluído
+- [x] Continuar de onde parei
+- [x] Incidente da semana, com o estado da pessoa: não começou, investigando ou concluído
 
 **Primeiro acesso**
 
@@ -390,12 +390,19 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | Cada módulo tem o próprio seed, em `packs/<módulo>/db/seeds.rb`, chamado pelo da raiz. Um só arquivo na raiz usaria código privado dos módulos. As contas de instrutor têm nomes fictícios e uma senha aleatória que ninguém vê |
 | 2026-12-28 | O seed do M1 tem 2 cursos e 8 vídeos em português e inglês: PostgreSQL (índices e planos de execução) e Rails (filas, Hotwire e arquitetura) |
 | 2026-12-28 | Aula de texto em parágrafos simples, sem Markdown, que exigiria uma gem. Dá para rever no M4, junto com o editor |
+| 2026-12-28 | O M2 é construído em duas partes: primeiro o incidente e Sua semana, depois o primeiro acesso |
+| 2026-12-28 | Os 3 incidentes do seed são: checkout lento por estatísticas atrasadas no PostgreSQL, cobrança em dobro por chave de idempotência gerada a cada tentativa do job, e disco cheio por um slot de replicação sem uso. O `EXPLAIN` do primeiro saiu de uma execução real no PostgreSQL 18 |
+| 2026-12-28 | O diagnóstico é confirmado em uma página feita no servidor, e não em uma caixa do navegador, para funcionar sem JavaScript. Em troca, é um clique e uma página a mais |
+| 2026-12-28 | Rodar o seed de novo em outra semana não move as datas dos incidentes: mover devolveria como "da semana" um caso que a pessoa já resolveu. Em troca, uma semana depois não há incidente novo, a não ser recriando o banco com `bin/setup --reset` |
+| 2026-12-28 | As investigações de exemplo ficam em 8 contas fictícias, criadas pelo seed de `Identity` com senha aleatória. Sem contas próprias, elas ocupariam os IDs de pessoas reais, que veriam o incidente como já feito |
+| 2026-12-28 | A contagem no resultado inclui a própria pessoa: "3 DE 8" conta com ela |
+| 2026-12-28 | Os incidentes anteriores ficam na página Incidentes, no menu de quem está logado, com o ponto em que a pessoa está em cada um |
+| 2026-12-28 | Sua semana mostra só o curso em andamento com a atividade mais recente ou, sem nenhum, até 2 sugestões, para caber em uma tela de celular sem rolar. Sem curso em andamento, o bloco dourado é o do incidente ainda não concluído |
 
 ## Em aberto
 
 - [ ] Qual é a data limite para apresentar?
 - [ ] Quantas horas por semana cabem até lá?
-- [ ] Quais incidentes entram no seed? Eles precisam ser convincentes para um sênior
 - [ ] Onde publicar o app? Decidir até o M6
 - [ ] Se o e-mail de segunda-feira entrar: qual serviço de e-mail usar, e como confirmar o endereço no cadastro? Hoje dá para criar conta com o e-mail de outra pessoa
 - [ ] Qual é o nome do projeto?

@@ -1,0 +1,30 @@
+<%# locals: (options:, result:) -%>
+<%# A mesma tela para quem acertou e para quem errou: a escolha da pessoa só ganha a etiqueta. -%>
+<% comparison = result.comparison %>
+<section>
+  <h2 class="incident__heading"><%= comparison ? "Como as pessoas diagnosticaram" : "Causas possíveis" %></h2>
+  <% unless comparison %>
+    <p class="incident__alone">Você é a primeira pessoa a concluir. Ainda não há com quem comparar.</p>
+  <% end %>
+  <ul class="causes">
+    <% options.each do |option| %>
+      <% chosen = option == result.chosen_cause %>
+      <li class="choice">
+        <p class="choice__description"><%= option.description %></p>
+        <% if chosen || option == result.actual_cause %>
+          <p class="choice__tags">
+            <% if chosen %><span class="label choice__tag choice__tag--chosen">Sua escolha</span><% end %>
+            <% if option == result.actual_cause %><span class="label choice__tag">Causa real</span><% end %>
+          </p>
+        <% end %>
+        <% if comparison %>
+          <% count = comparison.choices[option.id] %>
+          <p class="label"><%= count %> de <%= comparison.total %></p>
+          <div class="choice__track" aria-hidden="true">
+            <%= tag.div class: [ "choice__bar", "choice__bar--chosen": chosen ], style: "width: #{count * 100.0 / comparison.total}%" %>
+          </div>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+</section>

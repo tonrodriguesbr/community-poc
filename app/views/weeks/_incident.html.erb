@@ -1,0 +1,8 @@
+<%# locals: (incident:, main:) -%>
+<% actions = { not_started: "Investigar", investigating: "Continuar investigação", diagnosed: "Ver resultado" } %>
+<section class="<%= class_names("week__block", "week__block--main": main) %>">
+  <p class="label"><%= incident.this_week ? "Incidente da semana" : "Incidente de outra semana" %></p>
+  <h2 class="week__title"><%= incident.title %></h2>
+  <%= render "ui/link_button", label: actions.fetch(incident.state), variant: main ? :ink : :secondary,
+        href: incident_path(incident.id) %>
+</section>

@@ -9,4 +9,26 @@ module Learning
 
     Enrollment.exists?(user_id:, course_id:) || CourseInstructor.exists?(user_id:, course_id:)
   end
+
+  # Onde a pessoa parou, no curso em andamento com a atividade mais recente, ou nil. Um curso
+  # arquivado conta; um que ficou sem aulas, não.
+  def self.continue_watching(user_id)
+    Enrollment.in_progress_of(user_id).each do |enrollment|
+      lesson = enrollment.resume_lesson or next
+      seconds = LessonProgress.position_of(user_id:, lesson:) if lesson.video?
+
+      return ContinueWatching.new(course_title: enrollment.course.title, lesson_id: lesson.id,
+        lesson_title: lesson.title, position_seconds: seconds&.nonzero?)
+    end
+    nil
+  end
+
+  # O que sugerir a quem não tem curso em andamento, até 2.
+  def self.suggested_courses(user_id) = Course.suggested_to(user_id).map(&:summary)
+
+  # Os cursos que existem, sem ordem garantida, também os que não estão publicados.
+  def self.courses(ids) = Course.where(id: ids).map(&:summary)
+
+  # O curso com esse título, ou nil. Só para o seed: o ID de um curso muda de um banco para outro.
+  def self.course_by_title(title) = Course.find_by(title:)&.summary
 end

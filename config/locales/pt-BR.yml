@@ -1,4 +1,7 @@
 pt-BR:
+  date:
+    formats:
+      default: "%d/%m/%Y"
   errors:
     format: "%{attribute} %{message}"
     messages:

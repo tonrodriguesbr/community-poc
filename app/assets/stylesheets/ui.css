@@ -35,6 +35,16 @@
   border-color: var(--mist-2);
 }
 
+/* Para a ação de um bloco dourado, onde o botão dourado não apareceria. */
+.button--ink {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.button--ink:hover {
+  background: var(--ink-3);
+}
+
 /* Um link com aparência de botão. */
 .button--link {
   display: inline-flex;

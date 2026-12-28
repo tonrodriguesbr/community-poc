@@ -110,7 +110,11 @@ As conversas são escolhidas nesta ordem, até completar três:
 
 Para quem disse ter menos de 1 hora por semana, o incidente é a ação principal. Os cursos sugeridos começam pelos assuntos que a pessoa quer aprender. Sem essas respostas, vale a ordem padrão.
 
-O incidente mostrado é o desta semana, mesmo que a pessoa já tenha concluído. Se a semana não tiver um, é o mais recente que ela ainda não concluiu.
+O incidente mostrado é o desta semana, mesmo que a pessoa já tenha concluído. Se a semana não tiver um, é o mais recente que ela ainda não concluiu, identificado como de outra semana.
+
+- **Continuar:** com vários cursos em andamento, aparece só o de atividade mais recente, seja matrícula, posição salva ou aula concluída. O minuto aparece quando há um salvo.
+- **Sugestões:** até 2 cursos, sem os que a pessoa já faz, concluiu ou ensina. Se não sobrar nenhum, aparece o link para o catálogo.
+- **Destaque:** um só bloco dourado, o de continuar. Sem curso em andamento, é o do incidente ainda não concluído.
 
 ## 3. Escolher e começar um curso (M1)
 
@@ -288,10 +292,11 @@ flowchart TD
 ```
 
 - **Quem participa:** todo membro com conta, sem matrícula em curso nenhum.
-- **Quando sai:** um por semana, na segunda-feira, no fuso `America/Sao_Paulo`. Os anteriores continuam disponíveis para investigar.
+- **Quando sai:** um por semana, na segunda-feira, no fuso `America/Sao_Paulo`. Os anteriores continuam disponíveis na página Incidentes, no menu, com o ponto em que a pessoa está em cada um: não começou, investigando ou concluído.
 - **Pistas:** cada uma mostra só o tipo e o título até ser aberta, como `LOG · worker de pagamentos`. Dá para diagnosticar sem abrir nenhuma.
 - **Causas possíveis:** de 4 a 6, visíveis desde o início, e só uma é a real.
-- **Resultado:** mostra quantas pessoas escolheram cada causa e quantas abriram cada pista antes de diagnosticar. A pessoa vê também a ordem em que abriu as suas.
+- **Confirmação:** uma página à parte mostra a causa escolhida e avisa que não dá para trocar. "Voltar" leva ao caso, com a causa ainda marcada. Só confirmar grava.
+- **Resultado:** mostra quantas pessoas escolheram cada causa e quantas abriram cada pista antes de diagnosticar. O total é de quem concluiu, contando a própria pessoa: `3 DE 8`. Ela vê também a ordem em que abriu as suas.
 - **Errar:** a tela explica o que apontava para a causa real, sem tom de reprovação.
 - **Privacidade:** o resultado traz só contagens, nunca nomes.
 - **Primeira pessoa a concluir:** vê a explicação e o aviso de que ainda não há com quem comparar.
