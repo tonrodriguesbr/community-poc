@@ -1,0 +1,8 @@
+<%# locals: (question:, authors:) -%>
+<%# morph troca só o que mudou, e o foco fica onde está. _top faz os links e botões daqui valerem para a
+    página inteira. O endereço de onde o bloco se atualiza fica no JavaScript: com um src aqui, o Turbo
+    o pediria de novo ao abrir a página. -%>
+<%= turbo_frame_tag question.block_id, refresh: "morph", target: "_top",
+      class: "conversation__block", data: { community__conversation_target: "frame" } do %>
+  <%= render "community/questions/conversation", question:, authors: %>
+<% end %>

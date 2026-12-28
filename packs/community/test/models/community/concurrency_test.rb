@@ -17,6 +17,14 @@ class Community::ConcurrencyTest < ActiveSupport::TestCase
     assert_equal 1, Community::Question.count
   end
 
+  test "publishing the same answer twice at once creates one, and both get it" do
+    question = publish
+    first, second = while_uncommitted(-> { reply(question) }) { reply(question) }
+
+    assert_equal first, second
+    assert_equal 1, Community::Answer.count
+  end
+
   private
     # Roda o bloco enquanto first já gravou, mas ainda não confirmou. É o pior momento para ele.
     def while_uncommitted(first, &block)

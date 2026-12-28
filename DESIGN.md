@@ -138,6 +138,7 @@ O padrão a guardar: quanto maior o título, mais apertadas as letras; quanto me
 | Sua semana | Um bloco `gold` para a ação principal, com o botão em `ink`; o resto em cartões com linha. O aviso do primeiro acesso é uma linha de texto, sem `gold` |
 | Pessoa em uma conversa | Quadrado com as iniciais em mono e borda de 1px, nome em destaque e o que ela faz em `mist` |
 | Comunidade e fórum do curso | Lista à esquerda, com a conversa aberta em bloco `blue`; a conversa à direita sobre `ink-2`. Em tela estreita, a conversa vem antes da lista |
+| Sessão encerrada em uma conversa | Aviso com borda `error` sobre `ink`, preso ao pé da tela enquanto a conversa está à vista |
 | Texto de uma conversa | Geist 16px em `paper`. Código em Geist Mono sobre `ink`, com borda e rolagem própria no bloco; citação em `mist` com uma linha à esquerda |
 | Fórum na página do curso | Duas conversas em cartões com linha; "Ninguém respondeu ainda" em `gold`. No catálogo, só um link em texto |
 | Primeiro acesso | Uma etapa por tela, com barra de progresso; ao lado, cartão `paper` que mostra como a comunidade vai ver a pessoa. "Preencher depois" sempre visível |

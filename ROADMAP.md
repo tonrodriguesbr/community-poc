@@ -106,7 +106,9 @@ community-poc/
     │   ├── db/seeds.rb              # cursos de demonstração
     │   └── test/
     ├── community/                   # mesma forma: question, answer, written
-    │                                # (o que as duas têm em comum), markdown
+    │                                # (o que as duas têm em comum), markdown.
+    │                                # Em javascript/, a conversa aberta e o
+    │                                # aviso de sessão encerrada
     └── practice/                    # mesma forma: incident, clue, cause,
                                      # investigation, clue_opening
 ```
@@ -412,6 +414,10 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | Conversas e respostas aceitam Markdown em um conjunto fechado: código, negrito, itálico, listas, citação e links. A gem `commonmarker` só é usada em `Community`. O banco guarda o texto como foi escrito, e o HTML é feito ao mostrar |
 | 2026-12-28 | Texto de até 5.000 caracteres. O campo não corta o que passa disso: a pessoa colaria um log e perderia o fim sem saber. O servidor recusa e devolve o texto inteiro |
 | 2026-12-28 | A mesma pessoa não publica duas vezes o mesmo texto no mesmo lugar: um índice único leva à conversa que já existe. Cobre clique duplo e reenvio |
+| 2026-12-28 | O tempo real roda em memória, com o adaptador `async` do Action Cable, para um só processo do app. O do PostgreSQL encerra o app inteiro se perder a conexão que escuta o banco, e recusa mensagens a partir de 8.000 bytes. Em troca, um segundo processo não receberia os avisos: rever no M6 |
+| 2026-12-28 | O canal só avisa que a conversa mudou, sem texto nem nome, e cada navegador busca as respostas com a própria sessão. O mesmo HTML para todos não saberia quem pode aceitar ou editar. Vale também para a discussão da aula |
+| 2026-12-28 | O que a página faz sozinha não renova os 7 dias da sessão: uma aba esquecida em uma conversa ativa nunca expiraria |
+| 2026-12-28 | Se a sessão acaba com uma conversa aberta, a página e o texto ficam, com um aviso e o link para entrar em outra aba |
 | 2026-12-28 | Em tela estreita, o menu abre por um botão, com o `popover` do navegador, que funciona sem JavaScript |
 
 ## Em aberto

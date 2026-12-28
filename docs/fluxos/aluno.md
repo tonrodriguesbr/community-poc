@@ -380,7 +380,9 @@ flowchart TD
 - **Assunto:** um só, obrigatório, da mesma lista do primeiro acesso.
 - **Ordem:** pela última resposta ou, sem nenhuma, pelo começo da conversa. No mesmo instante, a mais nova vem primeiro.
 - **Texto:** até 5.000 caracteres, em Markdown: código, negrito, itálico, listas, citação e links `http` ou `https`, que abrem em outra aba. Título vira negrito, imagem vira o texto alternativo e HTML aparece como texto. Com mais de 20 níveis de citação ou lista, o texto aparece como foi escrito.
-- **Publicar o mesmo texto de novo:** no mesmo assunto, abre a conversa que já existe.
+- **Publicar o mesmo texto de novo:** no mesmo assunto, abre a conversa que já existe; na mesma conversa, mostra a resposta que já existe.
+- **Respostas:** da mais antiga para a mais nova. As dos outros chegam sem recarregar a página nem mexer no que a pessoa está escrevendo.
+- **Sessão encerrada com a conversa aberta:** o texto fica na tela, com um aviso e o link para entrar em outra aba. Depois de entrar, dá para publicar.
 - **Conta que não existe mais:** a conversa continua, com "Conta removida" no lugar do nome.
 - **Separado dos cursos:** pergunta de aula não aparece aqui, nem na lista nem na contagem, porque só quem tem acesso ao curso pode vê-la.
 - **Sem selo Instrutor:** o selo vale dentro do curso. Aqui a pessoa aparece com o que contou no primeiro acesso.

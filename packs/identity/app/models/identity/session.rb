@@ -10,9 +10,11 @@ module Identity
 
     delegate :profile, to: :user
 
-    # Cada uso reinicia a contagem dos 7 dias.
-    def self.resume(id)
-      active.find_by(id:)&.tap(&:touch) if id
+    # Cada uso reinicia a contagem dos 7 dias. O que uma página faz sozinha não é uso: renew: false.
+    def self.resume(id, renew: true)
+      session = active.find_by(id:) if id
+      session&.touch if renew
+      session
     end
   end
 end

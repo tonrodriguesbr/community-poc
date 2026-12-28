@@ -34,4 +34,9 @@ class Identity::SessionTest < ActiveSupport::TestCase
     travel(12.days) { assert Identity::Session.resume(@session.id) }
     travel(20.days) { assert_nil Identity::Session.resume(@session.id) }
   end
+
+  test "reading without renewing does not restart the count" do
+    travel(6.days) { assert_equal @session, Identity::Session.resume(@session.id, renew: false) }
+    travel(7.days + 1.minute) { assert_nil Identity::Session.resume(@session.id, renew: false) }
+  end
 end

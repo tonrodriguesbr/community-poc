@@ -1,0 +1,8 @@
+<%# locals: (question:, questions:, authors:, focus: nil) -%>
+<%# O que muda na página depois de um botão: a conversa e a lista. O formulário fica como está. -%>
+<%= turbo_stream.update question.block_id, method: :morph do %>
+  <%= render "community/questions/conversation", question:, authors:, focus: %>
+<% end %>
+<%= turbo_stream.update "questions" do %>
+  <%= render "community/questions/list", questions:, authors:, current: question %>
+<% end %>

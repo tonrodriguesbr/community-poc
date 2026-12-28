@@ -1,0 +1,4 @@
+<%= turbo_stream.replace "reply" do %>
+  <%= render "community/answers/form", question: @question %>
+<% end %>
+<%= render "community/questions/changes", question: @question, questions: @questions, authors: @authors, focus: @answer %>

@@ -1,0 +1,10 @@
+# Em memória, para um só processo: o adaptador do PostgreSQL derruba o app inteiro se perder a conexão
+# que escuta o banco, e o Redis seria mais um serviço.
+development:
+  adapter: async
+
+test:
+  adapter: test
+
+production:
+  adapter: async

@@ -3,7 +3,8 @@ module Community
   class Question < ApplicationRecord
     include Written
 
-    has_many :answers
+    # Da mais antiga para a mais nova.
+    has_many :answers, -> { order(:created_at, :id) }
 
     # Só vêm preenchidos na lista.
     attribute :answers_count, :integer
@@ -31,5 +32,16 @@ module Community
     def self.publish(user_id:, topic:, body:) = create_or_find_by(user_id:, topic:, body:)
 
     def topic_name = Identity.topics.find { it.key == topic }.name
+
+    # A parte da página com a conversa e as respostas.
+    def block_id = "conversation_#{id}"
+
+    # Avisa as páginas com a conversa aberta de que esse bloco mudou. Só o ID dele passa pelo canal: cada
+    # navegador busca as respostas com a própria sessão. O que foi gravado vale mesmo que o aviso falhe.
+    def signal_change
+      Turbo::StreamsChannel.broadcast_stream_to(self, content: block_id)
+    rescue => error
+      Rails.logger.error "Community could not signal #{block_id}: #{error.class}: #{error.message}"
+    end
   end
 end

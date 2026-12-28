@@ -5,11 +5,24 @@ module Community
     # As conversas mudam o tempo todo, e quem saiu da conta não pode revê-las pelo botão voltar.
     before_action :no_store
 
+    # Sem os cookies, o envio é recusado antes de chegar ao login. Para a pessoa, é o mesmo caso.
+    rescue_from(ActionController::InvalidAuthenticityToken) { redirect_to login_path }
+
     private
       # Um campo de texto do formulário. Em outro formato, como uma lista ou um arquivo, não vale.
       def text_param(name) = params[name].then { it if it.is_a?(String) }
 
       # Quem escreveu cada texto, por ID. Uma conta que não existe mais fica de fora.
       def authors_of(*texts) = Identity.profiles(texts.flatten.map(&:user_id).uniq).index_by(&:id)
+
+      # O que a página de @question mostra: a lista e quem escreveu cada texto.
+      def set_page
+        set_list
+        @authors = authors_of(@question, *@question.answers, *@questions)
+      end
+
+      def set_list
+        @questions = Question.by_activity
+      end
   end
 end

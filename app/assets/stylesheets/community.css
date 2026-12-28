@@ -133,6 +133,49 @@
   background: var(--ink-2);
 }
 
+.conversation__block,
+.conversation__answers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.conversation__answers {
+  padding-top: 24px;
+  border-top: var(--border-dark);
+}
+
+.conversation__heading {
+  color: var(--paper);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.answers:empty {
+  display: none;
+}
+
+.answers__item {
+  padding-bottom: 24px;
+  border-bottom: var(--border-dark);
+}
+
+/* À vista em qualquer ponto da conversa: a pessoa pode estar lendo longe do formulário. */
+.session-notice {
+  position: sticky;
+  bottom: 16px;
+  background: var(--ink);
+}
+
 .conversation__title {
   font-size: 21px;
   line-height: 1.2;

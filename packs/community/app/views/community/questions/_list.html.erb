@@ -7,7 +7,7 @@
       <li class="questions__item">
         <p class="label questions__meta">
           <span><%= question.topic_name %></span>
-          <span><%= question.answers_count == 1 ? "1 resposta" : "#{question.answers_count} respostas" %></span>
+          <span><%= t("community.answers", count: question.answers_count) %></span>
         </p>
         <%# O link cobre o item inteiro. %>
         <%= link_to question.excerpt, question_path(question), class: "questions__link",

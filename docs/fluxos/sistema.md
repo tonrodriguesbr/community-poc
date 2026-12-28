@@ -42,7 +42,8 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 
 | Módulo | Chamada | Para quê |
 |---|---|---|
-| `Identity` | `Identity::Authentication` | Exigir login nos controllers dos outros módulos. Todas as ações exigem login; `allow_unauthenticated_access only:` abre exceções. Dá ao controller `authenticated?`, `current_user_id` e `current_profile` (um `Identity::Profile`) |
+| `Identity` | `Identity::Authentication` | Exigir login nos controllers dos outros módulos. Todas as ações exigem login; `allow_unauthenticated_access only:` abre exceções. Dá ao controller `authenticated?`, `current_user_id` e `current_profile` (um `Identity::Profile`). `without_session_renewal only:` marca as ações que a página pede sozinha, que não contam como uso da sessão |
+| `Identity` | `user_id_for_session(session_id)` | De quem é a sessão, ou nulo se ela acabou. Não a renova. Usada só pela conexão do tempo real, na aplicação |
 | `Identity` | `profiles(ids)` | Nome, o que faz e em que trabalha agora, em lote. Nunca traz o e-mail nem o tempo por semana. Cada `Identity::Profile` também dá as iniciais. Não garante a ordem e não traz contas que não existem |
 | `Identity` | `profile_by_email(email)` | O perfil da conta com esse e-mail, ou nulo. Usada só pelo seed, para achar os instrutores e os membros fictícios |
 | `Identity` | `topics` | Lista fixa de assuntos, para interesses, cursos e conversas. Cada `Identity::Topic` tem a `key`, que as tabelas guardam, e o `name`, que as telas mostram |
@@ -345,7 +346,9 @@ sequenceDiagram
         A->>C: Assina o canal da aula
         B->>C: Envia uma resposta
         C-->>B: Resposta publicada
-        C-->>A: Turbo Stream com a resposta
+        C-->>A: Aviso de que algo mudou, sem conteúdo
+        A->>C: Busca as respostas com a própria sessão
+        C-->>A: Só o bloco das respostas
     else Community falha
         C-->>A: Aviso: discussão indisponível
         Note over A,L: O vídeo e o progresso continuam
@@ -365,6 +368,14 @@ Se `Community` falhar, o bloco não aparece, e o catálogo, a página do curso e
 `Community` confere o acesso em toda requisição, também ao publicar uma resposta. Sem acesso, não mostra nada da discussão: nem conversas, nem avisos, nem contagem.
 
 No espaço geral, a página é de `Community`, sem Turbo Frame nem chamada a `course_accessible?`: basta estar logado. As consultas dele filtram as perguntas sem curso, para nenhuma pergunta de aula aparecer a quem não tem acesso. As respostas em tempo real usam o canal da conversa aberta.
+
+**Tempo real:**
+
+- **Conexão:** `ApplicationCable::Connection`, na aplicação, só aceita quem tem sessão. O canal é o `Turbo::StreamsChannel`, do `turbo-rails`, com nome assinado pelo servidor.
+- **Aviso:** sai depois do commit e leva só o ID do bloco a atualizar. Se o envio falhar, a resposta continua gravada, e o erro vai para o log.
+- **Busca:** a página pede o bloco quando recebe o aviso, quando a conexão abre, cai ou é recusada e quando a aba volta a ficar visível, porque o canal não guarda o que saiu enquanto ela estava fora. O formulário fica fora do bloco, para o texto e o foco não mudarem.
+- **Sessão:** nem a busca nem a conexão renovam os 7 dias. Sem sessão, a página mantém as respostas e o texto e mostra um aviso.
+- **Um só processo:** o adaptador é o `async`, em memória.
 
 Ao clicar em `12:34`, a discussão dispara o evento `video:seek` no navegador e o player de `Learning` escuta. No fórum do curso não há player, então a etiqueta é um link para a aula naquele minuto. `Community` pode apontar para uma rota de `Learning`, porque já depende dele.
 

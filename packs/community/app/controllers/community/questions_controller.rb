@@ -7,8 +7,7 @@ module Community
 
     def show
       @question = Question.find(params[:id])
-      set_list
-      @authors = authors_of(@question, *@questions)
+      set_page
     end
 
     def new
@@ -24,10 +23,5 @@ module Community
         render :new, status: :unprocessable_content
       end
     end
-
-    private
-      def set_list
-        @questions = Question.by_activity
-      end
   end
 end

@@ -1,0 +1,69 @@
+import { Controller } from "@hotwired/stimulus"
+import { cable } from "@hotwired/turbo-rails"
+
+// Atualiza a conversa aberta quando algo muda nela. O canal só avisa: quem traz as respostas é um pedido
+// comum, com a sessão deste navegador. Só o bloco delas é trocado, e o formulário fica fora dele.
+export default class extends Controller {
+  static targets = [ "frame", "form" ]
+  static values = { stream: String, url: String }
+
+  async connect() {
+    const refresh = () => this.refresh()
+    const subscription = await cable.subscribeTo(
+      { channel: "Turbo::StreamsChannel", signed_stream_name: this.streamValue },
+      // Também ao conectar e ao cair: o canal não guarda o que saiu enquanto estava fora. Uma conexão
+      // recusada, por falta de sessão, chega como queda.
+      { received: refresh, connected: refresh, disconnected: refresh }
+    )
+
+    // A pessoa pode ter saído enquanto a assinatura era criada.
+    if (this.element.isConnected) this.subscription = subscription
+    else this.leave(subscription)
+  }
+
+  disconnect() {
+    if (this.subscription) this.leave(this.subscription)
+    this.subscription = undefined
+  }
+
+  refresh() {
+    if (!this.element.isConnected) return
+
+    // Só o reload mantém o que não mudou: definir o endereço, sozinho, trocaria o bloco inteiro.
+    this.frameTarget.src ??= this.urlValue
+    this.frameTarget.reload()
+  }
+
+  // A aba voltou a ficar à vista.
+  wake() {
+    if (document.visibilityState !== "visible") return
+
+    this.reconnect()
+    this.refresh()
+  }
+
+  // Uma conexão recusada não tenta de novo sozinha. Com ela aberta, isto não faz nada.
+  reconnect() {
+    this.subscription?.consumer.connect()
+  }
+
+  // O que fosse digitado entre o envio e a resposta sumiria quando o campo fosse esvaziado.
+  lock({ target }) {
+    if (target === this.formTarget) this.setReadOnly(true)
+  }
+
+  unlock({ target }) {
+    if (target === this.formTarget) this.setReadOnly(false)
+  }
+
+  setReadOnly(readOnly) {
+    this.formTarget.elements.body.readOnly = readOnly
+  }
+
+  // As outras páginas do app não usam a conexão.
+  leave(subscription) {
+    const { consumer } = subscription
+    subscription.unsubscribe()
+    if (consumer.subscriptions.subscriptions.length === 0) consumer.disconnect()
+  }
+}

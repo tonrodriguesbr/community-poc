@@ -1,5 +1,8 @@
 pt-BR:
   community:
+    answers:
+      one: 1 resposta
+      other: "%{count} respostas"
     markdown_hint: "Até 5.000 caracteres, em Markdown. Para um bloco de código, escreva ``` em uma linha antes e em outra depois dele."
   activerecord:
     attributes:
