@@ -222,6 +222,13 @@ flowchart TD
     class J erro
 ```
 
+- **Quem participa:** quem tem acesso ao curso. Uma pergunta de aula não aparece para mais ninguém, nem no espaço geral.
+- **Onde fica:** abaixo do vídeo. A pergunta abre no mesmo lugar da lista, e o vídeo continua.
+- **Tudo o mais é como no [espaço geral](#9-conversar-no-espaço-geral-m3):** texto, ordem, tempo real, resposta aceita, editar e apagar.
+- **Publicar o mesmo texto de novo:** na mesma aula e no mesmo minuto, abre a pergunta que já existe.
+- **Sessão encerrada com a aula aberta:** o vídeo, a discussão e o texto ficam, com o aviso e o link para entrar em outra aba. Vale também ao concluir a aula.
+- **Discussão fora do ar:** só o espaço dela mostra o aviso.
+
 ## 6. Ajudar outras pessoas (M3)
 
 ```mermaid

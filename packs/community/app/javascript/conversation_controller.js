@@ -1,8 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
 import { cable } from "@hotwired/turbo-rails"
 
-// Atualiza a conversa aberta quando algo muda nela. O canal só avisa: quem traz as respostas é um pedido
-// comum, com a sessão deste navegador. Só o bloco delas é trocado, e o formulário fica fora dele.
+// Atualiza a conversa aberta, ou a lista de perguntas da aula, quando algo muda nela. O canal só avisa: quem
+// traz o conteúdo é um pedido comum, com a sessão deste navegador. Só o bloco dele é trocado, e o
+// formulário fica fora.
 export default class extends Controller {
   static targets = [ "frame", "form" ]
   static values = { stream: String, url: String, focus: String }
@@ -34,6 +35,11 @@ export default class extends Controller {
     // Só o reload mantém o que não mudou: definir o endereço, sozinho, trocaria o bloco inteiro.
     this.frameTarget.src ??= this.urlValue
     this.frameTarget.reload()
+  }
+
+  // O servidor respondeu com um erro. Sem isto, o Turbo trocaria o que está à vista por "Content missing".
+  keep(event) {
+    event.preventDefault()
   }
 
   // Depois de editar uma resposta, mostra onde ela está. O Turbo sobe a página ao abrir, e o foco vem depois.

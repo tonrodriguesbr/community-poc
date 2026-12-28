@@ -58,11 +58,5 @@ module Community
         @answer = @question.answers.find(params[:id])
         @answer.require_author(current_user_id)
       end
-
-      # O pedido automático pode correr junto com outra página. Se a resposta dele chegasse por último,
-      # o cookie dela apagaria o endereço guardado para depois do login.
-      def keep_session_cookie
-        request.session_options[:skip] = true
-      end
   end
 end

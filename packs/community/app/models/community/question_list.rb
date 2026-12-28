@@ -1,12 +1,27 @@
 module Community
-  # A lista do espaço geral: os filtros escolhidos e uma página de conversas. Recebe o que veio no
-  # endereço, e o que não vale é ignorado. Só consulta o banco quando alguém lê as conversas.
+  # Uma lista de conversas, com os filtros escolhidos e uma página: a do espaço geral, a de uma aula ou a
+  # de um curso. Recebe o que veio no endereço, e o que não vale é ignorado. Só consulta o banco quando
+  # alguém lê as conversas.
   class QuestionList
     PER_PAGE = 20
 
-    attr_reader :topic, :requested_page
+    attr_reader :topic, :requested_page, :lesson_id, :course_id
 
-    def initialize(topic: nil, unanswered: nil, page: nil)
+    # As perguntas de uma aula, com o Learning::LessonSummary dela, só para quem tem acesso ao curso.
+    def self.of_lesson(lesson, user_id:, **filters)
+      NoAccess.check(user_id:, course_id: lesson.course_id)
+      new(lesson_id: lesson.id, course_id: lesson.course_id, **filters.except(:topic))
+    end
+
+    # As perguntas de todas as aulas de um curso, só para quem tem acesso a ele.
+    def self.of_course(course_id, user_id:, **filters)
+      NoAccess.check(user_id:, course_id:)
+      new(course_id:, **filters.except(:topic))
+    end
+
+    # Direto, só a do espaço geral: as outras passam pela conferência de acesso acima.
+    def initialize(topic: nil, unanswered: nil, page: nil, lesson_id: nil, course_id: nil)
+      @lesson_id, @course_id = lesson_id, course_id
       @topic = topic if Identity.topics.any? { it.key == topic }
       @unanswered = unanswered == "1"
       @requested_page = page.to_s.match?(/\A\d+\z/) ? [ page.to_i, 1 ].max : 1
@@ -29,8 +44,15 @@ module Community
       def last_page = @last_page ||= [ matching.count.fdiv(PER_PAGE).ceil, 1 ].max
 
       def matching
-        questions = topic ? Question.where(topic:) : Question.all
+        questions = topic ? place.where(topic:) : place
         unanswered? ? questions.unanswered : questions
+      end
+
+      def place
+        if lesson_id then Question.where(lesson_id:)
+        elsif course_id then Question.where(course_id:)
+        else Question.general
+        end
       end
   end
 end

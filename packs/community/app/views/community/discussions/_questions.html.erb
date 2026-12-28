@@ -1,0 +1,11 @@
+<%# locals: (list:, authors:) -%>
+<%# As perguntas da aula: a parte que se atualiza sozinha. Uma pergunta abre no bloco da discussão inteiro, e
+    outra página da lista, só aqui, para não apagar o que a pessoa está escrevendo no formulário. -%>
+<%= turbo_frame_tag lesson_list_block_id, refresh: "morph", target: Community::ApplicationController::LESSON_FRAME,
+      class: "conversation__block", data: { community__conversation_target: "frame" } do %>
+  <% if list.questions.empty? %>
+    <p>Ninguém perguntou nesta aula ainda</p>
+  <% else %>
+    <%= render "community/questions/list", list:, authors: %>
+  <% end %>
+<% end %>

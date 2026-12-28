@@ -1,3 +1,3 @@
-<%= turbo_stream.update Community::Question.new(id: params[:question_id]).block_id do %>
+<%= turbo_stream.update conversation_block_id do %>
   <%= render "community/questions/removed", focus: true %>
 <% end %>

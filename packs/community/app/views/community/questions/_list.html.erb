@@ -9,7 +9,7 @@
     <% list.questions.each do |question| %>
       <li class="questions__item">
         <p class="label questions__meta">
-          <span><%= question.topic_name %></span>
+          <% if question.general? %><span><%= question.topic_name %></span><% end %>
           <span><%= t("community.answers", count: question.answers_count) %><%= " · resolvida" if question.solved? %></span>
         </p>
         <%# O link cobre o item inteiro. %>
@@ -22,11 +22,12 @@
       </li>
     <% end %>
   </ol>
+  <% turbo_frame = lesson_list_block_id if in_lesson? %>
   <% if list.previous_page || list.next_page %>
     <nav class="pages" aria-label="Páginas da lista">
-      <% if list.previous_page %><%= link_to "Página anterior", questions_path(list_params(page: list.previous_page)), rel: "prev" %><% end %>
+      <% if list.previous_page %><%= link_to "Página anterior", list_path(page: list.previous_page), rel: "prev", data: { turbo_frame: } %><% end %>
       <span class="label">Página <%= list.page %></span>
-      <% if list.next_page %><%= link_to "Próxima página", questions_path(list_params(page: list.next_page)), rel: "next" %><% end %>
+      <% if list.next_page %><%= link_to "Próxima página", list_path(page: list.next_page), rel: "next", data: { turbo_frame: } %><% end %>
     </nav>
   <% end %>
 <% end %>

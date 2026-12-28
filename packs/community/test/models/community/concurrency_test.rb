@@ -6,6 +6,8 @@ require_relative "../../conversation_factory"
 class Community::ConcurrencyTest < ActiveSupport::TestCase
   include ConversationFactory
 
+  include CoursesTestHelper
+
   self.use_transactional_tests = false
 
   teardown { Community::Question.delete_all }
@@ -15,6 +17,17 @@ class Community::ConcurrencyTest < ActiveSupport::TestCase
 
     assert_equal first, second
     assert_equal 1, Community::Question.count
+  end
+
+  test "asking the same twice at once, with a minute or without one, creates one, and both get it" do
+    add_course 1, members: [ ANA ], lessons: { 7 => true }
+
+    [ nil, "754" ].each.with_index(1) do |video_second, count|
+      first, second = while_uncommitted(-> { ask(video_second:) }) { ask(video_second:) }
+
+      assert_equal first, second
+      assert_equal count, Community::Question.count
+    end
   end
 
   test "publishing the same answer twice at once creates one, and both get it" do

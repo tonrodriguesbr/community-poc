@@ -1,4 +1,5 @@
 <%# locals: (focus: false) -%>
 <%# No lugar da conversa e das respostas. Com focus, fica à vista de quem acabou de tentar publicar. -%>
-<%= tag.h1 "Esta conversa foi apagada", class: "conversation__title", tabindex: -1, autofocus: focus %>
+<%= content_tag in_lesson? ? :h3 : :h1, "Esta #{in_lesson? ? "pergunta" : "conversa"} foi apagada",
+      class: "conversation__title", tabindex: -1, autofocus: focus %>
 <p>As respostas saíram junto, e nada mais é publicado nela.</p>

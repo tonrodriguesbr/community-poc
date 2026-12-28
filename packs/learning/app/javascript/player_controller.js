@@ -33,7 +33,7 @@ function loadApi() {
 // Toca o vídeo a partir do ponto salvo e envia a posição enquanto a pessoa assiste. O que gravar
 // é decisão do servidor. Uma falha no envio nunca chega ao player.
 export default class extends Controller {
-  static targets = [ "frame", "unavailable", "resumed", "signedOut" ]
+  static targets = [ "frame", "unavailable", "resumed" ]
   // Sem saveUrl, nada é enviado: quem ensina e não é matriculado só assiste.
   static values = { videoId: String, start: Number, saveUrl: String, completeUrl: String }
 
@@ -123,9 +123,9 @@ export default class extends Controller {
       Turbo.renderStreamMessage(await response.text())
       this.hideMessages()
     } else if (this.isSignedOut(response)) {
-      // A própria aula leva à tela de entrar e volta para cá depois.
+      // A aula fica por concluir. Ir para a tela de entrar apagaria o que a pessoa está escrevendo na página.
       this.finished = false
-      Turbo.visit(window.location.href)
+      this.dispatch("signed-out")
     }
   }
 
@@ -212,8 +212,8 @@ export default class extends Controller {
     return this.request("POST", this.completeUrlValue, { ended: 1 }, signal)
   }
 
-  request(method, url, params, signal) {
-    return fetch(url, {
+  async request(method, url, params, signal) {
+    const response = await fetch(url, {
       method,
       headers: {
         "Accept": "text/vnd.turbo-stream.html",
@@ -224,6 +224,12 @@ export default class extends Controller {
       keepalive: true,
       signal
     })
+
+    // Os cookies mudaram com a página aberta, e a sessão vale: o próximo envio vai com o código novo.
+    const newToken = response.headers.get("X-CSRF-Token")
+    if (newToken) document.querySelector("meta[name=csrf-token]").content = newToken
+
+    return response
   }
 
   async receive(response, seconds) {
@@ -233,18 +239,17 @@ export default class extends Controller {
     } else if (response.status === 409) {
       this.jumpTo((await response.json()).position_seconds)
     } else if (this.isSignedOut(response)) {
-      this.signedOutTarget.hidden = false
+      this.dispatch("signed-out")
     }
   }
 
-  // Foi para a tela de entrar. Também é o caso se outra pessoa entrou neste navegador (403) ou se
-  // os cookies foram apagados e o token do formulário não vale mais (422).
+  // Foi para a tela de entrar. Também é o caso se outra pessoa entrou neste navegador (403).
   isSignedOut(response) {
-    return response.type === "opaqueredirect" || [ 403, 422 ].includes(response.status)
+    return response.type === "opaqueredirect" || response.status === 403
   }
 
   hideMessages() {
-    this.signedOutTarget.hidden = true
+    this.dispatch("signed-in")
     this.resumedTarget.hidden = true
   }
 

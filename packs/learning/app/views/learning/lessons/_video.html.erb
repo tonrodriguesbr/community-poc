@@ -24,11 +24,5 @@
 
   <% if enrolled %>
     <p class="player__message" role="status" hidden data-learning--player-target="resumed">Continuando de onde você parou.</p>
-    <%# O link é o desta aula: ela pede login e guarda o endereço para depois, o que não acontece em
-        um pré-carregamento do Turbo. %>
-    <div class="player__message" hidden data-learning--player-target="signedOut" data-turbo-prefetch="false">
-      <%= render "ui/notice", message: safe_join([ "Sua sessão acabou. ",
-            link_to("Entre de novo", lesson_path(lesson)), " para salvar onde parou." ]) %>
-    </div>
   <% end %>
 <% end %>

@@ -1,0 +1,8 @@
+<%# locals: (lesson:, question: nil) -%>
+<%= form_with url: lesson_discussion_path(lesson.id, list_params), class: "writing__form", html: { novalidate: true },
+      data: { community__conversation_target: "form" } do %>
+  <%= render "ui/text_area", name: "body", id: "question_body", label: "Sua pergunta", value: question&.body, rows: 4,
+        hint: t("community.markdown_hint"), error: question&.body_error %>
+  <%# Em Aula, o botão dourado é o de concluir. %>
+  <div class="writing__actions"><%= render "ui/button", label: "Perguntar", variant: :secondary %></div>
+<% end %>

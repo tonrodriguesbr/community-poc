@@ -2,6 +2,7 @@ module Learning
   # Conclui a aula, pelo botão ou porque o vídeo terminou (ended).
   class CompletionsController < ApplicationController
     prepend_before_action :keep_session_cookie
+    rescue_from ActionController::InvalidAuthenticityToken, with: :refuse_token
 
     def create
       @lesson = Lesson.find(params[:lesson_id])

@@ -25,7 +25,9 @@ module Community
     # Só quem escreveu muda o próprio texto e, na conversa, a resposta aceita.
     def written_by?(user_id) = self.user_id == user_id
 
+    # O acesso vem antes: quem saiu do curso não muda nem o que escreveu.
     def require_author(user_id)
+      require_access(user_id)
       raise NotAuthor unless written_by?(user_id)
     end
 

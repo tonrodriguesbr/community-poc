@@ -1,0 +1,14 @@
+<%# locals: (stream:, url:) -%>
+<%# A parte da página que acompanha o que muda no servidor: um bloco, que se busca de novo no endereço url
+    quando o canal stream avisa, e um formulário, que fica fora dele. -%>
+<%= tag.div class: "live", data: {
+      controller: "community--conversation",
+      community__conversation_focus_value: flash[:focus],
+      community__conversation_url_value: url,
+      community__conversation_stream_value: Turbo::StreamsChannel.signed_stream_name(stream),
+      action: "identity--session:resumed@document->community--conversation#reconnect
+               visibilitychange@document->community--conversation#wake
+               turbo:frame-missing->community--conversation#keep
+               turbo:submit-start->community--conversation#lock turbo:submit-end->community--conversation#unlock".squish } do %>
+  <%= yield %>
+<% end %>

@@ -1,0 +1,7 @@
+<%= turbo_frame_tag Community::ApplicationController::LESSON_FRAME do %>
+  <%= render layout: "community/questions/live", locals: {
+        stream: Community::Question.lesson_stream(@lesson.id), url: lesson_discussion_path(@lesson.id, list_params) } do %>
+    <%= render "community/discussions/form", lesson: @lesson, question: @question %>
+    <%= render "community/discussions/questions", list:, authors: @authors %>
+  <% end %>
+<% end %>

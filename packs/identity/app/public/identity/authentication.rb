@@ -39,5 +39,23 @@ module Identity
         session[:return_to] = ReturnPath.for(request.fullpath) if ReturnPath.navigation?(request)
         redirect_to login_path
       end
+
+      # Para rescue_from ActionController::InvalidAuthenticityToken, nas páginas com identity--session. O
+      # código que protege o formulário não vale mais, porque os cookies mudaram com a página aberta. Sem
+      # sessão, é o mesmo caso de quem saiu da conta. Com ela, a página recebe um código novo e envia de
+      # novo: levar a pessoa a outra tela apagaria o que ela escreveu.
+      def refuse_token
+        return redirect_to login_path unless authenticated? && request.format.turbo_stream?
+
+        # O código novo fica no cookie, também nas ações que não o tocam.
+        request.session_options[:skip] = false
+        head :unprocessable_content, "X-CSRF-Token" => form_authenticity_token
+      end
+
+      # Para pedidos que correm junto com a troca de página. Se a resposta deles chegasse por último, o
+      # cookie dela apagaria o endereço guardado para depois do login.
+      def keep_session_cookie
+        request.session_options[:skip] = true
+      end
   end
 end

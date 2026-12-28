@@ -2,7 +2,11 @@
 <% turbo_exempts_page_from_cache %>
 
 <div class="lesson">
-  <article class="lesson__content">
+  <%# Sem sessão, a página fica: a pessoa pode estar escrevendo na discussão. %>
+  <%= tag.article class: "lesson__content", data: {
+        controller: "identity--session", identity__session_login_path_value: login_path,
+        action: "turbo:before-fetch-response->identity--session#check
+                 learning--player:signed-out->identity--session#show learning--player:signed-in->identity--session#hide".squish } do %>
     <header class="lesson__header">
       <%= link_to @course.title, course_path(@course), class: "lesson__course" %>
       <h1><%= @lesson.title %></h1>
@@ -20,7 +24,14 @@
         <%= render "learning/lessons/completion", lesson: @lesson, enrollment: @enrollment %>
       </div>
     <% end %>
-  </article>
+
+    <%= render "slots/lesson_discussion", lesson_id: @lesson.id %>
+
+    <%# Em outra aba: o que ela escreveu e o ponto do vídeo continuam nesta. %>
+    <p class="notice session-notice" role="alert" hidden data-identity--session-target="notice">
+      Sua sessão acabou, e nada está sendo salvo. <%= link_to "Entre de novo", login_path, target: "_blank" %> para continuar.
+    </p>
+  <% end %>
 
   <aside id="lesson_<%= @lesson.id %>_outline" class="lesson__aside">
     <%= render "learning/courses/outline", course: @course, enrollment: @enrollment, current: @lesson %>
