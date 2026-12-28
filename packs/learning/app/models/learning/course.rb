@@ -157,15 +157,18 @@ module Learning
       end
     end
 
-    # Põe de volta uma aula arquivada, no fim do módulo dela, e reabre o curso de quem só o concluiu porque ela
-    # saiu. Devolve :restored, também se já estava no curso.
+    # Põe de volta uma aula arquivada, no fim do módulo dela, e reabre o curso de quem o concluiu sem ela, enquanto
+    # ela estava fora. Trava também as matrículas em andamento: quem termina o curso neste instante ou é
+    # reaberto, ou já encontra a aula pendente.
+    #
+    # Devolve :restored, também se já estava no curso.
     def restore_lesson(lesson)
       with_lock do
-        completed = enrollments.where(completed_by_archiving: true).order(:id).lock.to_a
-        lesson.lock!
-        next :restored unless lesson.archived?
+        next :restored unless lesson.reload.archived?
 
-        completed.select { it.finished_without?(lesson) }.each(&:reopen!)
+        enrolled = enrollments.where(completed_at: [ nil, lesson.archived_at.. ]).order(:id).lock.to_a
+        lesson.lock!
+        enrolled.select { it.finished_without?(lesson) }.each(&:reopen!)
         lesson.update!(archived_at: nil, position: lesson.section.next_position)
         :restored
       end

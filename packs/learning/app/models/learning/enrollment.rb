@@ -50,10 +50,10 @@ module Learning
       complete_if_finished!(by_archiving: course.every_lesson.archived.where.not(id: completed_ids).exists?)
     end
 
-    # Se o curso só terminou porque esta aula arquivada saiu: ela falta à pessoa e já estava fora quando ele
-    # terminou. Uma aula nova, posta e arquivada depois disso, não conta.
+    # Se o curso terminou com esta aula arquivada, e ela falta à pessoa. Uma aula nova, posta e arquivada depois
+    # disso, não conta.
     def finished_without?(lesson)
-      completed_by_archiving? && lesson.archived_at <= completed_at && every_progress.completed.where(lesson_id: lesson.id).none?
+      completed? && lesson.archived_at <= completed_at && every_progress.completed.where(lesson_id: lesson.id).none?
     end
 
     def reopen! = update!(completed_at: nil, completed_by_archiving: false)

@@ -466,7 +466,7 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | Remover a única aula que faltava a um aluno conclui o curso dele: sem isso, ele ficaria preso em um curso que já terminou |
 | 2026-12-28 | Duas pessoas editando a mesma aula: vale o último envio. A equipe é pequena, e avisar pediria controle de versão |
 | 2026-12-28 | O seed só cria os cursos em um banco sem nenhum curso. Completar o que falta desfaria o que alguém editou ou removeu pela tela |
-| 2026-12-28 | Uma aula arquivada pode ser restaurada, no fim do módulo dela: sem isso, um clique errado em um curso com alunos só se desfaria no console. A matrícula guarda se a conclusão veio de um arquivamento, e restaurar reabre só essas |
+| 2026-12-28 | Uma aula arquivada pode ser restaurada, no fim do módulo dela: sem isso, um clique errado em um curso com alunos só se desfaria no console. Quem concluiu o curso sem ela, enquanto ela estava fora, volta a tê-lo em andamento, mesmo tendo feito todas as outras aulas |
 | 2026-12-28 | Um módulo com aulas já começadas não sai do editor: as aulas dele são arquivadas, e os alunos deixam de vê-lo. O histórico das aulas depende dele |
 | 2026-12-28 | Para os outros módulos, uma aula arquivada é como uma que não existe: `Learning.lessons` não a traz, e o fórum mostra "Aula removida", sem `Community` mudar |
 | 2026-12-28 | No editor, uma mudança em outro bloco atualiza a lista de módulos sem recriá-la: um formulário aberto fica como está, com o que foi escrito. Uma pergunta aberta fecha, porque pode falar de algo que mudou |

@@ -201,6 +201,22 @@ class Learning::ConcurrencyTest < ActiveSupport::TestCase
     assert_equal [ true, true ], enrollment.reload.then { [ it.completed?, it.completed_by_archiving? ] }
   end
 
+  test "who finishes the course while a lesson is restored ends up with it pending" do
+    enrollment = enroll(ANA, @course)
+    first, second = @course.lessons.to_a
+    study(second)
+    restore = -> { Learning::Course.find(@course.id).restore_lesson(Learning::Lesson.find(second.id)) }
+
+    @course.archive_lesson(second)
+    assert_equal [ true, :restored ], while_uncommitted(-> { complete(first) }) { restore.() }
+    assert_not_predicate enrollment.reload, :completed?
+
+    Learning::LessonProgress.where(lesson: first).delete_all
+    @course.archive_lesson(second.reload)
+    assert_equal [ :restored, true ], while_uncommitted(restore) { complete(first) }
+    assert_not_predicate enrollment.reload, :completed?
+  end
+
   test "a lesson archived while someone saves the position or completes it records nothing" do
     enroll(ANA, @course)
     lesson = @course.first_lesson

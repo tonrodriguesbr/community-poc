@@ -138,7 +138,7 @@ O roadmap não cobria estes casos. Usei a opção mais simples em cada um; mude 
 | Aula nova em curso já concluído | A conclusão do curso continua valendo |
 | Aula removida ou arquivada que era a única pendente de um aluno | O curso dele passa a concluído |
 | Aula movida para outro lugar do curso | O progresso e as perguntas vão com ela; a próxima aula segue a ordem nova |
-| Aula arquivada que volta ao curso | Entra no fim do módulo; só reabre o curso de quem o concluiu porque ela tinha saído |
+| Aula arquivada que volta ao curso | Entra no fim do módulo; reabre o curso de quem o concluiu sem ela, enquanto ela estava fora |
 | Módulo com alguma aula já começada | As aulas são arquivadas, e ele fica no editor, invisível para os alunos |
 | Endereço de uma aula arquivada | Diz que ela saiu do curso, com o link para a página dele |
 | Aula removida ou arquivada com a página dela aberta | A página fica, com o que a pessoa escreve; concluir ou perguntar diz que a aula saiu do curso |

@@ -207,11 +207,22 @@ class Learning::ArchivingTest < ActiveSupport::TestCase
     assert_equal [ true, false ], state(@enrollment)
   end
 
-  test "who did the lessons that were there stays completed, with the same date" do
+  test "restoring also reopens the course of who did the lessons that were left while it was out" do
     study(@fourth)
     @course.archive_lesson(@fourth)
-    done = Time.zone.local(2027, 1, 5)
-    travel_to(done) { [ @first, @second, @third ].each { complete(it) } }
+    [ @first, @second, @third ].each { complete(it) }
+    assert_equal [ true, false ], state(@enrollment)
+
+    @course.restore_lesson(@fourth)
+    assert_equal [ false, false ], state(@enrollment)
+    assert_equal [ 3, 4 ], progress
+    assert_equal @fourth, @enrollment.resume_lesson
+  end
+
+  test "who had finished the course before the lesson was archived stays completed, with the same date" do
+    done = Time.zone.local(2026, 1, 5)
+    travel_to(done) { [ @first, @second, @third, @fourth ].each { complete(it) } }
+    @course.archive_lesson(@fourth)
     @course.restore_lesson(@fourth)
 
     assert_equal [ true, false ], state(@enrollment)
@@ -232,9 +243,8 @@ class Learning::ArchivingTest < ActiveSupport::TestCase
     complete(@course.lessons.last)
     assert_equal [ true, false ], state(@enrollment)
 
-    @enrollment.update!(completed_by_archiving: true)
     @course.restore_lesson(@second)
-    assert_equal [ true, true ], state(@enrollment)
+    assert_equal [ true, false ], state(@enrollment)
     @course.restore_lesson(@first)
     assert_equal [ false, false ], state(@enrollment)
   end

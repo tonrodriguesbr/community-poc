@@ -268,7 +268,7 @@ Toda tabela tem `created_at` e `updated_at`, preenchidos pelo Rails. O diagrama 
 
 `learning_lessons.archived_at` tira a aula do curso sem apagar o progresso de ninguém. `Course#lessons` traz só as ativas; `Section#lessons` traz todas, porque remover um módulo leva também as arquivadas. Um módulo não tem estado: sem aula ativa, os alunos não o veem.
 
-`learning_enrollments.completed_by_archiving` distingue quem fez todas as aulas de quem ficou com o curso concluído porque a aula que faltava foi arquivada. Restaurar uma aula só reabre as matrículas do segundo caso, e só se ela já estava arquivada quando o curso terminou: uma aula nova, posta e arquivada depois, não reabre ninguém. Uma restrição `CHECK` só a deixa verdadeira com `completed_at` preenchido.
+Restaurar uma aula reabre as matrículas concluídas com ela já arquivada (`completed_at` depois de `archived_at`) por quem não a fez. Uma aula nova, posta e arquivada depois da conclusão, não reabre ninguém. `learning_enrollments.completed_by_archiving` registra que o curso terminou porque uma aula foi arquivada, e hoje nenhuma regra a lê. Uma restrição `CHECK` só a deixa verdadeira com `completed_at` preenchido.
 
 `community_questions.accepted_answer_id` tem chave estrangeira, porque as duas tabelas são de `Community`. Se a resposta for apagada, o campo volta a ser nulo. Se a conversa for apagada, as respostas dela saem junto.
 

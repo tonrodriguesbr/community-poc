@@ -256,7 +256,7 @@ Uma aula com progresso de algum aluno não é apagada: "Remover" explica por qu�
 - **Última aula de um curso publicado ou arquivado:** não pode sair nem ser arquivada.
 - **Aluno a quem só faltava a aula que saiu:** o curso dele passa a concluído. Quem já tinha concluído mantém a data.
 - **Aula arquivada:** fica no editor, abaixo das outras do módulo, em "Arquivadas", com "Restaurar". Para os alunos, sai de tudo: página do curso, lista, contagens, próxima aula e Sua semana. O endereço dela diz "Esta aula saiu do curso". As perguntas continuam no fórum, com "Aula removida", e aceitam respostas.
-- **Restaurar:** devolve a aula ao fim do módulo, com o progresso que cada um tinha. Quem só estava com o curso concluído porque ela saiu volta a ter o curso em andamento; quem o concluiu fazendo as aulas continua concluído.
+- **Restaurar:** devolve a aula ao fim do módulo, com o progresso que cada um tinha. Quem concluiu o curso sem ela, enquanto ela estava fora, volta a ter o curso em andamento, também se fez todas as outras aulas. Quem a tinha feito, ou já tinha concluído o curso antes de ela sair, continua concluído.
 - **Remover um módulo em que alguém já começou uma aula:** as aulas dele são arquivadas, e o módulo fica no editor, sem os alunos o verem. Se nenhuma aula dele tem progresso, nem entre as arquivadas, ele pode ser removido.
 - **Duas pessoas na mesma aula:** vale o último envio. Se uma remove o que a outra edita, a outra vê o aviso e não perde o texto.
 - **Tipo da aula:** não muda depois de criada.
