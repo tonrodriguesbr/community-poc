@@ -1,4 +1,5 @@
-scope module: :identity do
+# format: false faz /entrar.xyz ser uma página que não existe.
+scope module: :identity, format: false do
   get "cadastro", to: "registrations#new", as: :signup
   post "cadastro", to: "registrations#create"
 
