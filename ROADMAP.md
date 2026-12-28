@@ -285,7 +285,7 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 - [ ] Criar, editar, reordenar e remover módulos e aulas na mesma tela
 - [x] Aula de vídeo: colar o link do YouTube e ver a prévia
 - [x] Aula de texto
-- [ ] Rascunho e publicação; não dá para publicar um curso sem aulas
+- [x] Rascunho e publicação; não dá para publicar um curso sem aulas
 - [ ] Aula que já tem progresso de alunos é arquivada, não apagada
 - [ ] A Gestão de cursos mostra quantas perguntas de cada curso estão sem resposta
 
@@ -460,6 +460,8 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | No editor do curso, cada ação troca só os blocos que mudaram, com Turbo Frames e Turbo Streams. Trocar a página apagaria uma aula sendo escrita em outro lugar dela |
 | 2026-12-28 | Uma aula de vídeo pode ser salva mesmo que a prévia não toque; a tela avisa. Só o navegador sabe se o vídeo tocou, e um bloqueador de anúncios impediria salvar um vídeo bom |
 | 2026-12-28 | Quem cria a aula digita o nome do canal, para não fazer mais um pedido ao YouTube |
+| 2026-12-28 | Uma confirmação da Gestão envia o que mostrou, e o servidor compara com o que existe agora. Se mudou, nada acontece, e ela volta com a lista atual |
+| 2026-12-28 | Matricular alguém e mudar o estado do curso travam o curso: sem isso, uma pessoa poderia se matricular em um curso que voltava para rascunho naquele instante |
 
 ## Em aberto
 

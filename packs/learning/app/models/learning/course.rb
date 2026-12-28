@@ -103,6 +103,41 @@ module Learning
       end
     end
 
+    # Mostra o curso no catálogo e abre as matrículas. confirmed são os módulos sem aulas que a pessoa já
+    # aceitou publicar assim: se outro ficou vazio depois, ela precisa ver.
+    #
+    # Devolve :published, também se já estava, :archived, :no_lessons ou :unconfirmed.
+    def publish(confirmed: [])
+      with_lock do
+        next :published if published?
+        next :archived if archived?
+        next :no_lessons if lessons.none?
+        next :unconfirmed if (empty_sections.map { it.id.to_s } - confirmed.map(&:to_s)).any?
+
+        published!
+        :published
+      end
+    end
+
+    # Volta para rascunho. Quem já se matriculou perderia o curso, então só sem nenhuma matrícula.
+    #
+    # Devolve :draft, também se já estava, :archived ou :enrolled.
+    def unpublish
+      with_lock do
+        next :draft if draft?
+        next :archived if archived?
+        next :enrolled if enrollments.exists?
+
+        draft!
+        :draft
+      end
+    end
+
+    def unpublishable? = published? && enrollments.none?
+
+    # Os que os alunos não veem.
+    def empty_sections = sections.where.missing(:lessons)
+
     # Preenche o que a pessoa escreve sobre o curso. Sem assunto é uma escolha válida.
     def describe(title:, description:, topic:) = assign_attributes(title:, description: description.to_s, topic: topic.presence)
 
@@ -133,10 +168,11 @@ module Learning
     end
 
     # Matricula a pessoa e devolve a aula que ela deve abrir. Instrutor e admin não viram alunos, e só curso
-    # publicado aceita matrícula nova. O índice único garante uma só, mesmo com dois envios juntos.
+    # publicado aceita matrícula nova. O índice único garante uma só, mesmo com dois envios juntos. A trava
+    # não deixa o curso voltar para rascunho no meio.
     def start(user_id)
-      if enrollment_of(user_id).nil? && published? && first_lesson && !looks_after?(user_id)
-        enrollments.find_or_create_by!(user_id:)
+      if enrollment_of(user_id).nil?
+        with_lock { enrollments.find_or_create_by!(user_id:) if published? && first_lesson && !looks_after?(user_id) }
       end
 
       entry_lesson_for(user_id)

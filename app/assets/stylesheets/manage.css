@@ -130,6 +130,28 @@
   line-height: 1.5;
 }
 
+/* O que a pessoa precisa saber antes de confirmar, e o que ela pode fazer. */
+.confirmation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  justify-self: stretch;
+  padding: 20px;
+  border: var(--border-dark);
+  background: var(--ink-2);
+}
+
+.confirmation__question {
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.confirmation__items {
+  display: grid;
+  gap: 4px;
+  padding-left: 20px;
+}
+
 /* Formulários e confirmações dentro do editor. */
 .editor-form {
   display: grid;

@@ -35,6 +35,29 @@ class Learning::ConcurrencyTest < ActiveSupport::TestCase
     assert_equal [ "Dois" ], Learning::Course.where(submission_token: token).pluck(:title)
   end
 
+  test "a course does not go back to draft while someone starts it" do
+    results = while_uncommitted(-> { @course.start(ANA) }) { Learning::Course.find(@course.id).unpublish }
+
+    assert_equal :enrolled, results.last
+    assert_predicate @course.reload, :published?
+    assert_equal [ ANA ], @course.enrollments.pluck(:user_id)
+  end
+
+  test "nobody starts a course while it goes back to draft" do
+    results = while_uncommitted(-> { @course.unpublish }) { Learning::Course.find(@course.id).start(ANA) }
+
+    assert_equal :draft, results.first
+    assert_predicate @course.reload, :draft?
+    assert_empty @course.enrollments
+  end
+
+  test "publishing twice at once publishes" do
+    @course.draft!
+
+    assert_equal [ :published, :published ],
+      while_uncommitted(-> { @course.publish }) { Learning::Course.find(@course.id).publish }
+  end
+
   test "two people adding at once keep both sections and both lessons, in an order that does not change" do
     add_section = ->(title) { Learning::Course.find(@course.id).add_section(title:) }
     while_uncommitted(-> { add_section.("Um") }) { add_section.("Dois") }

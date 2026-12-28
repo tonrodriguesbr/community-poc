@@ -1,5 +1,12 @@
-<%# locals: (course:) -%>
-<%# O estado do curso. O formulário de uma aula nova olha data-status para avisar que os alunos já a verão. -%>
+<%# locals: (course:, result: nil) -%>
+<%# O estado do curso e o que dá para fazer com ele. result é o que uma tentativa de mudar o estado devolveu.
+    O formulário de uma aula nova olha data-status para avisar que os alunos já a verão. -%>
 <%= turbo_frame_tag "course_publication", class: "publication" do %>
-  <%= tag.p t("learning.statuses.#{course.status}"), class: "label", data: { status: course.status } %>
+  <%= tag.p t("learning.statuses.#{course.status}"), class: "label", tabindex: -1, autofocus: result.present? && result != :unconfirmed, data: { status: course.status } %>
+  <% if result == :unconfirmed %>
+    <%= render "learning/manage/publications/confirmation", course:, sections: course.empty_sections %>
+  <% else %>
+    <%= tag.p "Falta uma aula. Adicione pelo menos uma para publicar.", class: "field__error", role: "alert" if result == :no_lessons %>
+    <%= render "learning/manage/publications/actions", course: %>
+  <% end %>
 <% end %>

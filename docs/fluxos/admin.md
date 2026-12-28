@@ -162,6 +162,10 @@ flowchart TD
     class C erro
 ```
 
+- **Módulo que ficou vazio depois:** se outro módulo ficar sem aulas com a confirmação aberta, ela aparece de novo, com a lista atual.
+- **Publicar duas vezes:** o curso fica publicado, sem erro.
+- **Depois de publicar:** o editor mostra o link para a página do curso, que abre em outra aba.
+
 ### Estados do curso
 
 ```mermaid
@@ -186,7 +190,7 @@ stateDiagram-v2
     end note
 ```
 
-Um curso que já teve alunos não volta para rascunho, então nunca chega ao estado em que pode ser apagado.
+Um curso que já teve alunos não volta para rascunho, então nunca chega ao estado em que pode ser apagado. O editor explica isso no lugar do link "Voltar para rascunho". Sem alunos, o link pede confirmação. Se alguém começa o curso no mesmo instante, só uma das duas coisas acontece.
 
 ## 5. Mudar um curso que já tem alunos (M4)
 

@@ -11,6 +11,9 @@ scope module: :learning, format: false, constraints: { id: /\d+/ } do
 
   scope "gestao", module: :manage, as: :manage do
     resources :courses, path: "cursos", path_names: { new: "novo" }, only: %i[ index new create show ] do
+      resource :publication, path: "publicacao", only: %i[ create destroy ] do
+        get :remove, path: "remover"
+      end
       resources :sections, path: "modulos", only: :create
     end
     resources :sections, path: "modulos", only: [] do
