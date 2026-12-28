@@ -181,7 +181,7 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 - [x] `packs-rails` e `packwerk` funcionando com Ruby 4.0 e Rails 8.1
 - [x] Pack `platform` com as classes base e os componentes visuais
 - [x] Módulo `Identity` com cadastro, login e logout
-- [ ] Testes unitários, `packwerk check` e `packwerk validate` rodando no CI
+- [x] Testes unitários, `packwerk check` e `packwerk validate` rodando no CI
 - [x] Tokens e fontes do `DESIGN.md` aplicados no layout base
 
 **Pronto quando:** uma pessoa consegue criar conta e entrar no app rodando na máquina local, e o CI falha se um módulo usar outro sem declarar.
