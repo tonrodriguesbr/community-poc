@@ -3,26 +3,7 @@
   <%= render "community/questions/empty", list: %>
 <% else %>
   <ol class="questions">
-    <% list.questions.each do |question| %>
-      <li class="questions__item">
-        <p class="label questions__meta">
-          <% if question.general? %>
-            <span><%= question.topic_name %></span>
-          <% elsif !in_lesson? %>
-            <span><%= render "community/questions/lesson", question: %></span>
-          <% end %>
-          <%= render "community/questions/minute", question: %>
-          <span><%= t("community.answers", count: question.answers_count) %><%= " · resolvida" if question.solved? %></span>
-        </p>
-        <%# O link cobre o item inteiro. %>
-        <%= link_to question.excerpt, question_path(question, list_params), class: "questions__link",
-              aria: { current: ("page" if question == current) } %>
-        <div class="questions__footer">
-          <%= render "community/people/person", profile: authors[question.user_id], instructor: question.instructor?(question.user_id) %>
-          <p class="label">Última atividade <%= time_tag question.last_activity_at, format: :short %></p>
-        </div>
-      </li>
-    <% end %>
+    <%= render partial: "community/questions/item", collection: list.questions, as: :question, locals: { authors:, current: } %>
   </ol>
   <% turbo_frame = lesson_list_block_id if in_lesson? %>
   <% if list.previous_page || list.next_page %>

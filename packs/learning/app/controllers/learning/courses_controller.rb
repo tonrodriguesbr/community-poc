@@ -3,7 +3,11 @@ module Learning
     allow_unauthenticated_access
 
     def index
+      # O aviso do fórum depende de quem abre: depois de sair, o botão voltar não pode mostrá-lo.
+      no_store
+
       @courses = Course.catalog
+      @accessible_ids = Learning.course_ids_of(current_user_id)
     end
 
     def show

@@ -23,6 +23,7 @@
 }
 
 .community__title {
+  color: var(--paper);
   font-size: 21px;
   font-weight: 600;
   line-height: 1.2;
@@ -103,6 +104,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
+}
+
+.questions__waiting {
+  color: var(--gold);
+}
+
+/* As conversas do fórum na página do curso. */
+.forum-highlights {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
 }
 
 .questions__footer .person__initials {

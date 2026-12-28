@@ -274,6 +274,7 @@ flowchart TD
 - **Aula que não existe mais:** a pergunta continua no fórum, com "Aula removida" no lugar do link.
 - **Conversas na página do curso:** são duas. Primeiro as perguntas sem resposta e depois as outras, sempre da mais recente para a mais antiga. Se o fórum estiver vazio, aparece só o link para abri-lo.
 - **Aviso no catálogo:** "2 pessoas esperando ajuda no fórum" conta pessoas, não perguntas: quem tem duas perguntas sem resposta conta uma vez, e a própria pessoa não entra. Se não houver ninguém, o aviso não aparece.
+- **Comunidade fora do ar:** a página do curso e o catálogo aparecem sem os dois, e sem mensagem de erro.
 - **Quem vê os dois:** só quem tem acesso ao curso. Para os outros, e para visitantes, o curso aparece sem nada do fórum.
 
 Quem abre o endereço do fórum sem ter acesso volta para a página do curso. A verificação é feita no servidor.

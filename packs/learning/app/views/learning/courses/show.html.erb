@@ -39,4 +39,6 @@
   <div class="course__outline">
     <%= render "learning/courses/outline", course: @course, enrollment: @enrollment, linked: @accessible %>
   </div>
+
+  <%= render "slots/course_forum", course_id: @course.id if @accessible %>
 </div>

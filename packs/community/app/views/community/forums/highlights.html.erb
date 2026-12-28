@@ -1,0 +1,12 @@
+<%= turbo_frame_tag "course_forum" do %>
+  <section class="forum-highlights" aria-labelledby="forum_title">
+    <h2 id="forum_title" class="community__title">Fórum do curso</h2>
+    <% if @questions.any? %>
+      <ol class="questions">
+        <%= render partial: "community/questions/item", collection: @questions, as: :question,
+              locals: { authors: @authors, inviting: true } %>
+      </ol>
+    <% end %>
+    <p><%= link_to "Abrir o fórum", course_forum_path(list.course_id) %></p>
+  </section>
+<% end %>

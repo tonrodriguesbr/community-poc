@@ -190,6 +190,19 @@
     gap: 48px;
   }
 
+  /* As aulas ocupam a coluna da direita inteira, e o fórum fica abaixo da apresentação. */
+  .course:has(.course__forum:not([hidden])) {
+    grid-template-rows: auto 1fr;
+  }
+
+  .course__forum {
+    grid-area: 2 / 1;
+  }
+
+  .course:has(.course__forum:not([hidden])) .course__outline {
+    grid-area: 1 / 2 / span 2;
+  }
+
   .lesson {
     grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
     gap: 48px;

@@ -169,6 +169,29 @@ class Community::LessonQuestionTest < ActiveSupport::TestCase
     assert_nil course_list(topic: "rails").topic
   end
 
+  test "the course page invites with two questions, first the unanswered, each group by the latest activity" do
+    answered, busy, old, recent = %w[ a b c d ].map { ask(body: it) }
+    [ answered, busy ].each { |question| travel(1.hour) { reply(question) } }
+    ask(user_id: STRANGER, lesson_id: 20)
+    publish
+    assert_equal [ recent, old ], course_list.highlights
+
+    reply(recent)
+    travel(2.hours) { reply(busy, body: "Outra") }
+    assert_equal [ old, busy ], course_list.highlights
+  end
+
+  test "counts the people waiting for a first answer, once each, without who is looking" do
+    2.times { ask(user_id: ANA, body: "ana #{it}") }
+    ask(user_id: INSTRUCTOR)
+    waiting = ask(user_id: BETO)
+    ask(user_id: STRANGER, lesson_id: 20)
+    assert_equal [ 2, 2, 3 ], [ ANA, BETO, 1_000 ].map { |user_id| course_list.people_waiting(except: user_id) }
+
+    reply(waiting, user_id: BETO)
+    assert_equal 1, course_list.people_waiting(except: ANA)
+  end
+
   # Mudar
 
   test "editing a question changes only its text" do

@@ -360,6 +360,8 @@ sequenceDiagram
 
 O Turbo Frame vem de `app/views/slots/_lesson_discussion.html.erb`, na aplicação principal. A página da aula só abre o espaço e não conhece a rota de `Community`. Dentro dele, a lista, a pergunta aberta e os formulários trocam só o bloco, e o vídeo não para. O ID do bloco diz ao servidor que o pedido veio da aula. O fórum chega às outras telas de `Learning` do mesmo jeito:
 
+Os blocos do fórum só aparecem quando chegam com algo dentro. Eles se pedem sozinhos: não renovam a sessão nem mudam para onde o login leva a pessoa. Sem acesso ao curso, respondem 403 sem conteúdo.
+
 | Arquivo em `slots/` | Onde aparece | O que mostra |
 |---|---|---|
 | `_course_forum` | Página do curso | Duas conversas e o link para o fórum |

@@ -248,8 +248,8 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 - [x] Quem perguntou marca a resposta aceita
 - [x] Fórum do curso, que reúne as perguntas das suas aulas, com filtro "sem resposta"
 - [x] Só matriculados e instrutores do curso acessam a discussão e o fórum; o admin também, quando o papel existir (M4)
-- [ ] A página do curso mostra duas conversas do fórum, com o link para abri-lo
-- [ ] O catálogo mostra, em cada curso da pessoa, quantas pessoas esperam ajuda no fórum
+- [x] A página do curso mostra duas conversas do fórum, com o link para abri-lo
+- [x] O catálogo mostra, em cada curso da pessoa, quantas pessoas esperam ajuda no fórum
 
 **Espaço geral**
 

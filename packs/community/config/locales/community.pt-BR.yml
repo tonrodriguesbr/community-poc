@@ -7,6 +7,9 @@ pt-BR:
       zero: Ela some para todos.
       one: Ela some para todos, e a resposta que recebeu também é apagada.
       other: "Ela some para todos, e as %{count} respostas que recebeu também são apagadas."
+    waiting:
+      one: 1 pessoa esperando ajuda no fórum
+      other: "%{count} pessoas esperando ajuda no fórum"
     markdown_hint: "Até 5.000 caracteres, em Markdown. Para um bloco de código, escreva ``` em uma linha antes e em outra depois dele."
   activerecord:
     attributes:
