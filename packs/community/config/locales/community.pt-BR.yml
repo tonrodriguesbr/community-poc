@@ -1,0 +1,16 @@
+pt-BR:
+  community:
+    answers:
+      one: 1 resposta
+      other: "%{count} respostas"
+    answers_removed:
+      zero: Ela some para todos.
+      one: Ela some para todos, e a resposta que recebeu também é apagada.
+      other: "Ela some para todos, e as %{count} respostas que recebeu também são apagadas."
+    markdown_hint: "Até 5.000 caracteres, em Markdown. Para um bloco de código, escreva ``` em uma linha antes e em outra depois dele."
+  activerecord:
+    attributes:
+      community/question:
+        body: O texto
+      community/answer:
+        body: O texto

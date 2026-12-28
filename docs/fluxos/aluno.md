@@ -351,7 +351,7 @@ A página Comunidade reúne conversas entre todos os membros, sobre qualquer ass
 flowchart TD
     A(["Abre Comunidade"]) --> B{"Está logado?"}
     B -->|"não"| C["Login ou cadastro"] --> A
-    B -->|"sim"| D["Conversas, das mais recentes para as mais antigas"]
+    B -->|"sim"| D["Conversas, da atividade mais recente para a mais antiga"]
     D --> E["Filtra por assunto ou sem resposta"]
     E --> F{"Há conversas?"}
     F -->|"não"| G["Aviso, com convite para começar uma"]
@@ -378,6 +378,18 @@ flowchart TD
 
 - **Quem participa:** todo membro com conta, sem matrícula em curso nenhum. Visitante não vê as conversas.
 - **Assunto:** um só, obrigatório, da mesma lista do primeiro acesso.
+- **Ordem:** pela última resposta ou, sem nenhuma, pelo começo da conversa. No mesmo instante, a mais nova vem primeiro.
+- **Texto:** até 5.000 caracteres, em Markdown: código, negrito, itálico, listas, citação e links `http` ou `https`, que abrem em outra aba. Título vira negrito, imagem vira o texto alternativo e HTML aparece como texto. Com mais de 20 níveis de citação ou lista, o texto aparece como foi escrito.
+- **Publicar o mesmo texto de novo:** no mesmo assunto, abre a conversa que já existe; na mesma conversa, mostra a resposta que já existe.
+- **Respostas:** da mais antiga para a mais nova. As dos outros chegam sem recarregar a página nem mexer no que a pessoa está escrevendo.
+- **Resposta aceita:** só quem começou a conversa marca, troca e desfaz, e pode ser a própria resposta. Ela ganha a etiqueta "Resposta aceita" sem mudar de lugar, a lista mostra que a conversa foi resolvida, e a ordem da lista não muda.
+- **Editar:** só quem escreveu, a qualquer momento. O texto ganha a marca "Editada", que não aparece se nada mudou. Mudar o assunto leva a conversa para o outro filtro, sem mudar a ordem da lista. Um texto igual a outro que a pessoa já publicou no mesmo lugar é recusado.
+- **Apagar:** só quem escreveu, depois de confirmar em uma página que mostra o texto. Apagar uma conversa apaga também as respostas, de qualquer pessoa: fora de contexto elas não servem, e a página diz quantas são. Não dá para desfazer.
+- **Conversa apagada com a página aberta:** "Esta conversa foi apagada" entra no lugar dela. O que a pessoa estava escrevendo continua à vista, sem ser publicado.
+- **Sessão encerrada com a conversa aberta:** o texto fica na tela, com um aviso e o link para entrar em outra aba. Depois de entrar, dá para publicar.
+- **Conta que não existe mais:** a conversa continua, com "Conta removida" no lugar do nome.
 - **Separado dos cursos:** pergunta de aula não aparece aqui, nem na lista nem na contagem, porque só quem tem acesso ao curso pode vê-la.
 - **Sem selo Instrutor:** o selo vale dentro do curso. Aqui a pessoa aparece com o que contou no primeiro acesso.
-- **Sem rolagem infinita:** a lista é dividida em páginas.
+- **Filtros:** por assunto e "Sem resposta", que se combinam. "Sem resposta" é a conversa que ninguém respondeu, nem quem a começou.
+- **Sem rolagem infinita:** 20 conversas por página.
+- **A lista fica onde estava:** abrir uma conversa, responder ou aceitar uma resposta mantém os filtros e a página. Se a conversa aberta deixa de caber no filtro, ela continua aberta e sai da lista.

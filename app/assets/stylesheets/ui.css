@@ -68,6 +68,11 @@
   text-decoration: none;
 }
 
+.button--link.button--text {
+  text-decoration: underline;
+  text-decoration-color: var(--mist-2);
+}
+
 .button--link.button--primary {
   color: var(--ink);
 }
@@ -91,6 +96,14 @@
   background: var(--ink);
   color: var(--paper);
   font: 400 16px/1 var(--font-sans);
+}
+
+/* Para textos longos. A altura é a das linhas pedidas, e a pessoa pode aumentar. */
+.field__input--long {
+  height: auto;
+  padding: 12px;
+  line-height: 1.6;
+  resize: vertical;
 }
 
 .field__input--error {

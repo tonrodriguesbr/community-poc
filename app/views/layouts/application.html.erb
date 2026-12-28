@@ -15,18 +15,25 @@
     <header class="topbar">
       <%= link_to "Community POC", root_path, class: "topbar__brand" %>
       <nav class="topbar__nav" aria-label="Principal">
-        <%= link_to "Cursos", courses_path %>
         <% if authenticated? %>
-          <%= link_to "Incidentes", incidents_path %>
           <%# Em tela estreita só as iniciais aparecem, e o leitor de tela continua lendo o nome. %>
           <%= link_to onboarding_step_path("apresentacao"), class: "topbar__person" do %>
             <span class="topbar__initials" aria-hidden="true"><%= current_profile.initials %></span>
             <span class="topbar__name"><%= current_profile.name %></span>
           <% end %>
-          <%= form_with url: logout_path, method: :delete do %>
-            <%= render "ui/button", label: "Sair", variant: :secondary %>
-          <% end %>
+          <%# Em tela larga o botão some e o menu fica sempre aberto. O popover abre, fecha com Esc ou com
+              um clique fora e volta fechado em outra página, tudo sem JavaScript. %>
+          <button type="button" class="button button--secondary topbar__toggle" popovertarget="topbar_menu">Menu</button>
+          <div id="topbar_menu" class="topbar__menu" popover>
+            <%= link_to "Cursos", courses_path %>
+            <%= link_to "Incidentes", incidents_path %>
+            <%= link_to "Comunidade", questions_path %>
+            <%= form_with url: logout_path, method: :delete, class: "topbar__logout" do %>
+              <%= render "ui/button", label: "Sair", variant: :secondary %>
+            <% end %>
+          </div>
         <% else %>
+          <%= link_to "Cursos", courses_path %>
           <%= link_to "Entrar", login_path %>
         <% end %>
       </nav>

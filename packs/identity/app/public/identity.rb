@@ -10,6 +10,10 @@ module Identity
   # O perfil da conta com esse e-mail, ou nil.
   def self.profile_by_email(email) = User.find_by(email:)&.profile
 
+  # De quem é esta sessão, ou nil se ela acabou ou não existe. Não conta como uso: é para o tempo real,
+  # que a página abre sozinha. As telas usam Identity::Authentication.
+  def self.user_id_for_session(session_id) = Session.resume(session_id, renew: false)&.user_id
+
   # A lista fixa de assuntos, na ordem em que aparecem.
   def self.topics = Topic::ALL
 

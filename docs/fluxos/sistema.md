@@ -42,7 +42,8 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 
 | Módulo | Chamada | Para quê |
 |---|---|---|
-| `Identity` | `Identity::Authentication` | Exigir login nos controllers dos outros módulos. Todas as ações exigem login; `allow_unauthenticated_access only:` abre exceções. Dá ao controller `authenticated?`, `current_user_id` e `current_profile` (um `Identity::Profile`) |
+| `Identity` | `Identity::Authentication` | Exigir login nos controllers dos outros módulos. Todas as ações exigem login; `allow_unauthenticated_access only:` abre exceções. Dá ao controller `authenticated?`, `current_user_id` e `current_profile` (um `Identity::Profile`). `without_session_renewal only:` marca as ações que a página pede sozinha, que não contam como uso da sessão |
+| `Identity` | `user_id_for_session(session_id)` | De quem é a sessão, ou nulo se ela acabou. Não a renova. Usada só pela conexão do tempo real, na aplicação |
 | `Identity` | `profiles(ids)` | Nome, o que faz e em que trabalha agora, em lote. Nunca traz o e-mail nem o tempo por semana. Cada `Identity::Profile` também dá as iniciais. Não garante a ordem e não traz contas que não existem |
 | `Identity` | `profile_by_email(email)` | O perfil da conta com esse e-mail, ou nulo. Usada só pelo seed, para achar os instrutores e os membros fictícios |
 | `Identity` | `topics` | Lista fixa de assuntos, para interesses, cursos e conversas. Cada `Identity::Topic` tem a `key`, que as tabelas guardam, e o `name`, que as telas mostram |
@@ -144,14 +145,16 @@ erDiagram
         bigint course_id "copiado da aula; vazio no espaço geral"
         string topic "só no espaço geral"
         int video_second "opcional, só com aula"
-        text body
+        text body "Markdown, como foi escrito"
         bigint accepted_answer_id FK "vazio até aceitar"
+        datetime edited_at "vazio se nunca mudou"
     }
     community_answers {
         bigint id PK
         bigint question_id FK
         bigint user_id
-        text body
+        text body "Markdown, como foi escrito"
+        datetime edited_at "vazio se nunca mudou"
     }
     learning_decision_points {
         bigint id PK
@@ -249,11 +252,11 @@ Toda tabela tem `created_at` e `updated_at`, preenchidos pelo Rails. O diagrama 
 
 `learning_lessons.external_video_author` guarda o nome do canal, para a página da aula dar o crédito mesmo quando o player não carrega. Uma restrição `CHECK` exige o ID e o canal na aula de vídeo, e o texto na aula de texto.
 
-`community_questions.accepted_answer_id` tem chave estrangeira, porque as duas tabelas são de `Community`. Se a resposta for apagada, o campo volta a ser nulo.
+`community_questions.accepted_answer_id` tem chave estrangeira, porque as duas tabelas são de `Community`. Se a resposta for apagada, o campo volta a ser nulo. Se a conversa for apagada, as respostas dela saem junto.
 
 `community_questions.course_id` repete um dado de `Learning` para dizer a qual fórum a pergunta pertence sem consultar cada aula. É seguro porque uma aula nunca muda de curso, só de módulo dentro dele.
 
-Uma linha de `community_questions` é uma pergunta de aula ou uma conversa do espaço geral. Uma restrição `CHECK` no banco garante que seja só uma das duas: ou tem `lesson_id` e `course_id`, sem `topic`; ou tem só `topic`, sem aula, curso nem minuto. A mesma tabela serve às duas porque respostas, resposta aceita e tempo real são iguais.
+Uma linha de `community_questions` é uma pergunta de aula ou uma conversa do espaço geral. Uma restrição `CHECK` no banco garante que seja só uma das duas: ou tem `lesson_id` e `course_id`, sem `topic`; ou tem só `topic`, sem aula, curso nem minuto. A mesma tabela serve às duas porque respostas, resposta aceita e tempo real são iguais. Na primeira parte do M3 só existe o espaço geral: `topic` é obrigatório, e as colunas da aula e o `CHECK` nascem na segunda, com quem os usa.
 
 `topic` guarda a `key` de um assunto da lista de `Identity.topics`, conferido no model de cada módulo. A lista fica no código; vira tabela só se alguém precisar editá-la pela tela. O assunto do curso vem do seed até o M4 e depois é escolhido no formulário do curso.
 
@@ -268,6 +271,8 @@ Ser instrutor é um vínculo em `learning_course_instructors`, não um papel em 
 | `learning_course_instructors` | `course_id`, `user_id` |
 | `learning_enrollments` | `user_id`, `course_id` |
 | `learning_lesson_progresses` | `user_id`, `lesson_id` |
+| `community_questions` | `user_id`, `topic`, `md5(body)` |
+| `community_answers` | `question_id`, `user_id`, `md5(body)` |
 | `learning_decision_points` | `lesson_id`, `video_second`, só onde `archived_at` é nulo |
 | `learning_decision_answers` | `decision_point_id`, `user_id` |
 | `practice_incidents` | `published_on` |
@@ -341,7 +346,9 @@ sequenceDiagram
         A->>C: Assina o canal da aula
         B->>C: Envia uma resposta
         C-->>B: Resposta publicada
-        C-->>A: Turbo Stream com a resposta
+        C-->>A: Aviso de que algo mudou, sem conteúdo
+        A->>C: Busca as respostas com a própria sessão
+        C-->>A: Só o bloco das respostas
     else Community falha
         C-->>A: Aviso: discussão indisponível
         Note over A,L: O vídeo e o progresso continuam
@@ -361,6 +368,17 @@ Se `Community` falhar, o bloco não aparece, e o catálogo, a página do curso e
 `Community` confere o acesso em toda requisição, também ao publicar uma resposta. Sem acesso, não mostra nada da discussão: nem conversas, nem avisos, nem contagem.
 
 No espaço geral, a página é de `Community`, sem Turbo Frame nem chamada a `course_accessible?`: basta estar logado. As consultas dele filtram as perguntas sem curso, para nenhuma pergunta de aula aparecer a quem não tem acesso. As respostas em tempo real usam o canal da conversa aberta.
+
+**Tempo real:**
+
+- **Conexão:** `ApplicationCable::Connection`, na aplicação, só aceita quem tem sessão. O canal é o `Turbo::StreamsChannel`, do `turbo-rails`, com nome assinado pelo servidor.
+- **Aviso:** sai depois do commit de qualquer mudança: resposta nova, texto editado, resposta aceita ou algo apagado. Leva só o ID do bloco a atualizar. Se o envio falhar, a resposta continua gravada, e o erro vai para o log.
+- **Busca:** a página pede o bloco quando recebe o aviso, quando a conexão abre, cai ou é recusada e quando a aba volta a ficar visível, porque o canal não guarda o que saiu enquanto ela estava fora. O formulário fica fora do bloco, para o texto e o foco não mudarem.
+- **Ordem das travas:** quem aceita ou apaga uma resposta trava antes a conversa, como quem a apaga. Em ordens diferentes, duas ações ao mesmo tempo ficariam uma à espera da outra. Quem chega depois de a conversa ser apagada recebe 404.
+- **Conversa apagada:** a busca responde 404 com o aviso, que entra no lugar do bloco.
+- **Sessão:** nem a busca nem a conexão renovam os 7 dias. Sem sessão, a página mantém as respostas e o texto e mostra um aviso.
+- **Cookies trocados com a página aberta:** com sessão válida, um envio recusado pelo código do formulário volta com um código novo, e a página envia de novo, sem perder o texto.
+- **Um só processo:** o adaptador é o `async`, em memória.
 
 Ao clicar em `12:34`, a discussão dispara o evento `video:seek` no navegador e o player de `Learning` escuta. No fórum do curso não há player, então a etiqueta é um link para a aula naquele minuto. `Community` pode apontar para uma rota de `Learning`, porque já depende dele.
 

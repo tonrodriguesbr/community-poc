@@ -10,9 +10,31 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_150004) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "community_answers", force: :cascade do |t|
+    t.bigint "question_id", null: false
+    t.bigint "user_id", null: false
+    t.text "body", null: false
+    t.datetime "edited_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index "question_id, user_id, md5(body)", name: "index_community_answers_on_question_author_and_body", unique: true
+  end
+
+  create_table "community_questions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "topic", null: false
+    t.text "body", null: false
+    t.datetime "edited_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "accepted_answer_id"
+    t.index "user_id, topic, md5(body)", name: "index_community_questions_on_author_topic_and_body", unique: true
+    t.index ["accepted_answer_id"], name: "index_community_questions_on_accepted_answer_id"
+  end
 
   create_table "identity_interests", force: :cascade do |t|
     t.bigint "user_id", null: false
@@ -161,6 +183,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_150004) do
     t.check_constraint "(cause_id IS NULL) = (diagnosed_at IS NULL)", name: "practice_investigations_diagnosis_complete"
   end
 
+  add_foreign_key "community_answers", "community_questions", column: "question_id", on_delete: :cascade
+  add_foreign_key "community_questions", "community_answers", column: "accepted_answer_id", on_delete: :nullify
   add_foreign_key "identity_interests", "identity_users", column: "user_id"
   add_foreign_key "identity_sessions", "identity_users", column: "user_id"
   add_foreign_key "learning_course_instructors", "learning_courses", column: "course_id"

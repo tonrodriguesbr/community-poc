@@ -19,6 +19,17 @@ class IdentityTest < ActiveSupport::TestCase
     assert_nil Identity.profile_by_email(nil)
   end
 
+  test "tells whose session it is, without renewing it, and nothing after it ended" do
+    session = @ana.sessions.create!
+
+    travel(6.days) { assert_equal @ana.id, Identity.user_id_for_session(session.id) }
+    travel(8.days) { assert_nil Identity.user_id_for_session(session.id) }
+    [ nil, 0 ].each { assert_nil Identity.user_id_for_session(it) }
+
+    session.destroy
+    assert_nil Identity.user_id_for_session(session.id)
+  end
+
   test "the topics are a fixed list, in this order" do
     assert_equal({ "postgresql" => "PostgreSQL", "jobs" => "Filas e jobs", "architecture" => "Arquitetura",
       "observability" => "Observabilidade", "testing" => "Testes", "rails" => "Rails" },

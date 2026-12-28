@@ -1,0 +1,9 @@
+<%# locals: (message:, author:) -%>
+<%# Uma conversa ou uma resposta: quem escreveu, quando e o texto. -%>
+<div class="message">
+  <header class="message__header">
+    <%= render "community/people/person", profile: author %>
+    <p class="label"><%= time_tag message.created_at, format: :short %><%= " · Editada" if message.edited? %></p>
+  </header>
+  <div class="markdown"><%= message.html %></div>
+</div>

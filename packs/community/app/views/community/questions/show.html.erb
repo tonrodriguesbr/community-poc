@@ -1,0 +1,31 @@
+<% content_for :title, @question.excerpt.truncate(60, separator: " ", omission: "…") %>
+<% turbo_exempts_page_from_cache %>
+
+<%# A conversa vem antes da lista, como em tela estreita. Em tela larga, a lista fica à esquerda. %>
+<div class="community community--open">
+  <%= tag.article class: "conversation", data: {
+        controller: "community--session community--conversation",
+        community__session_login_path_value: login_path,
+        community__conversation_focus_value: flash[:focus],
+        community__conversation_url_value: question_answers_path(@question, list_params),
+        community__conversation_stream_value: Turbo::StreamsChannel.signed_stream_name(@question),
+        action: "turbo:before-fetch-response->community--session#check
+                 community--session:resumed->community--conversation#reconnect
+                 visibilitychange@document->community--conversation#wake
+                 turbo:submit-start->community--conversation#lock turbo:submit-end->community--conversation#unlock".squish } do %>
+    <%= render "community/questions/frame", question: @question, authors: @authors %>
+    <%= render "community/answers/form", question: @question, answer: @answer %>
+    <%= render "community/questions/session_notice" %>
+  <% end %>
+
+  <section class="community__list" aria-labelledby="community_title">
+    <header class="community__header">
+      <h2 id="community_title" class="community__title"><%= link_to "Comunidade", questions_path(list_params) %></h2>
+      <%= render "ui/link_button", label: "Começar uma conversa", href: new_question_path, variant: :secondary %>
+    </header>
+    <%= render "community/questions/filters", list: @list %>
+    <div id="questions">
+      <%= render "community/questions/list", list: @list, authors: @authors, current: @question %>
+    </div>
+  </section>
+</div>

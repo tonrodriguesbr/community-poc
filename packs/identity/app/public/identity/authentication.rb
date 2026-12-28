@@ -13,6 +13,11 @@ module Identity
       def allow_unauthenticated_access(**options)
         skip_before_action :require_authentication, **options
       end
+
+      # Para ações que a página pede sozinha: exigem login, mas não contam como uso da sessão.
+      def without_session_renewal(**options)
+        prepend_before_action(-> { @renew_session = false }, **options)
+      end
     end
 
     private
@@ -25,18 +30,14 @@ module Identity
       def current_session
         return @current_session if defined?(@current_session)
 
-        @current_session = Session.resume(cookies.signed[:session_id])
+        @current_session = Session.resume(cookies.signed[:session_id], renew: @renew_session != false)
       end
 
       def require_authentication
         return if authenticated?
 
-        session[:return_to] = ReturnPath.for(request.fullpath) if navigation?
+        session[:return_to] = ReturnPath.for(request.fullpath) if ReturnPath.navigation?(request)
         redirect_to login_path
       end
-
-      # Só guarda o que a pessoa abriu. O Turbo também pede páginas quando o mouse passa
-      # sobre um link, e isso apagaria o endereço guardado.
-      def navigation? = request.get? && request.headers["X-Sec-Purpose"] != "prefetch"
   end
 end

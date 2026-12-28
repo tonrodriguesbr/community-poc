@@ -105,7 +105,11 @@ community-poc/
     │   ├── config/routes/learning.rb
     │   ├── db/seeds.rb              # cursos de demonstração
     │   └── test/
-    ├── community/                   # mesma forma: question, answer
+    ├── community/                   # mesma forma: question, answer, written
+    │                                # (o que as duas têm em comum), markdown,
+    │                                # question_list (filtros e páginas).
+    │                                # Em javascript/, a conversa aberta e o
+    │                                # aviso de sessão encerrada
     └── practice/                    # mesma forma: incident, clue, cause,
                                      # investigation, clue_opening
 ```
@@ -248,12 +252,13 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 
 **Espaço geral**
 
-- [ ] Página Comunidade, no menu, aberta a todos os membros, sem matrícula
-- [ ] Conversa sem aula nem minuto, com um assunto obrigatório de uma lista fixa
-- [ ] Filtros por assunto e "sem resposta". As mais recentes vêm primeiro, em páginas, sem rolagem infinita
-- [ ] Respostas em tempo real e resposta aceita funcionam como na aula
-- [ ] Quem escreve aparece com o que faz, se tiver contado no primeiro acesso
-- [ ] Seed com conversas em vários assuntos, para o espaço não nascer vazio
+- [x] Página Comunidade, no menu, aberta a todos os membros, sem matrícula
+- [x] Conversa sem aula nem minuto, com um assunto obrigatório de uma lista fixa
+- [x] Filtros por assunto e "sem resposta". As de atividade mais recente vêm primeiro, em páginas, sem rolagem infinita
+- [x] Respostas em tempo real e resposta aceita funcionam como na aula
+- [x] Quem escreveu edita ou apaga a própria conversa e a própria resposta
+- [x] Quem escreve aparece com o que faz, se tiver contado no primeiro acesso
+- [x] Seed com 12 conversas em todos os assuntos, para o espaço não nascer vazio
 
 **Sua semana**
 
@@ -405,6 +410,21 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | Concluir a última etapa encerra o aviso do primeiro acesso, mesmo com respostas em branco: quem chegou ao fim já decidiu não responder. Contas criadas antes também veem o aviso |
 | 2026-12-28 | Um curso pode ficar sem assunto e, nas sugestões, vem depois dos assuntos escolhidos. No seed, um curso é de PostgreSQL e o outro, de Rails |
 | 2026-12-28 | O cartão do primeiro acesso acompanha o que a pessoa digita, com um controller Stimulus na pasta nova `packs/identity/app/javascript` |
+| 2026-12-28 | O M3 é construído em duas partes: primeiro o espaço geral, depois a discussão na aula, o fórum do curso e as conversas em Sua semana |
+| 2026-12-28 | Editar e apagar o que a pessoa escreveu entram no M3, mesmo fora da lista original, como última fatia da primeira parte |
+| 2026-12-28 | O espaço geral é ordenado pela atividade mais recente: a última resposta ou, sem nenhuma, o começo da conversa. Em troca, uma conversa antiga volta ao topo com uma resposta nova. A ordem do fórum do curso é decidida na segunda parte |
+| 2026-12-28 | Conversas e respostas aceitam Markdown em um conjunto fechado: código, negrito, itálico, listas, citação e links. A gem `commonmarker` só é usada em `Community`. O banco guarda o texto como foi escrito, e o HTML é feito ao mostrar |
+| 2026-12-28 | Texto de até 5.000 caracteres. O campo não corta o que passa disso: a pessoa colaria um log e perderia o fim sem saber. O servidor recusa e devolve o texto inteiro |
+| 2026-12-28 | A mesma pessoa não publica duas vezes o mesmo texto no mesmo lugar: um índice único leva à conversa que já existe. Cobre clique duplo e reenvio |
+| 2026-12-28 | O tempo real roda em memória, com o adaptador `async` do Action Cable, para um só processo do app. O do PostgreSQL encerra o app inteiro se perder a conexão que escuta o banco, e recusa mensagens a partir de 8.000 bytes. Em troca, um segundo processo não receberia os avisos: rever no M6 |
+| 2026-12-28 | O canal só avisa que a conversa mudou, sem texto nem nome, e cada navegador busca as respostas com a própria sessão. O mesmo HTML para todos não saberia quem pode aceitar ou editar. Vale também para a discussão da aula |
+| 2026-12-28 | O que a página faz sozinha não renova os 7 dias da sessão: uma aba esquecida em uma conversa ativa nunca expiraria |
+| 2026-12-28 | Se a sessão acaba com uma conversa aberta, a página e o texto ficam, com um aviso e o link para entrar em outra aba |
+| 2026-12-28 | Os filtros e a página da lista ficam no endereço: `assunto`, `sem_resposta` e `pagina`. Um link enviado a outra pessoa abre a mesma lista. O que não vale é ignorado, e depois da última página vem a última |
+| 2026-12-28 | As 12 conversas do seed são das contas fictícias, com datas nas duas semanas anteriores à que ele roda. Rodar de novo não muda nem duplica nada |
+| 2026-12-28 | Apagar uma conversa apaga do banco também as respostas, de qualquer pessoa: fora de contexto elas não servem, e quem apagou não quer que vejam mais. Quem apaga confirma antes, em uma página que diz quantas são |
+| 2026-12-28 | Editar deixa a marca "Editada", sem guardar as versões anteriores, que manteriam o texto que a pessoa quis tirar |
+| 2026-12-28 | Em tela estreita, o menu abre por um botão, com o `popover` do navegador, que funciona sem JavaScript |
 
 ## Em aberto
 
