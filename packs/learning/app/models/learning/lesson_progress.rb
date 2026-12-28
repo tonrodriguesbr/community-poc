@@ -6,8 +6,6 @@ module Learning
     # Uma página que partiu de mais longe do que isto, em segundos, está desatualizada.
     STALE_DISTANCE = 30
 
-    LESSON_GONE = "A aula foi removida enquanto o aluno estava nela"
-
     belongs_to :lesson
 
     validates :user_id, presence: true
@@ -26,6 +24,7 @@ module Learning
       return :invalid unless seconds && from
 
       saved = transaction do
+        lesson.lock_for_progress!
         progress = find_or_create_by!(user_id:, lesson:).lock!
         raise ActiveRecord::Rollback if progress.far_from?(from)
 
@@ -33,8 +32,6 @@ module Learning
       end
 
       saved ? :saved : :stale
-    rescue ActiveRecord::InvalidForeignKey
-      raise ActiveRecord::RecordNotFound, LESSON_GONE
     end
 
     # Conclui a aula e, se era a última pendente, o curso. Devolve false para quem não é matriculado.
@@ -44,12 +41,11 @@ module Learning
       enrollment = lesson.enrollment_of(user_id) or return false
 
       enrollment.with_lock do
+        lesson.lock_for_progress!
         find_or_create_by!(user_id:, lesson:).lock!.complete!(ended:)
         enrollment.complete_if_finished!
       end
       true
-    rescue ActiveRecord::InvalidForeignKey
-      raise ActiveRecord::RecordNotFound, LESSON_GONE
     end
 
     # Em que segundo o vídeo abre. Sem registro, do início.

@@ -15,38 +15,60 @@ module Learning
     def completed? = completed_at.present?
 
     # O último sinal da pessoa no curso: a matrícula, uma posição salva ou uma aula concluída.
-    def last_activity_at = [ created_at, progresses.maximum(:updated_at) ].compact.max
+    def last_activity_at = [ created_at, every_progress.maximum(:updated_at) ].compact.max
 
     # Onde a pessoa parou: a aula pendente com a posição salva mais recente ou, sem nenhuma, a
-    # primeira pendente. Quem já concluiu o curso recomeça da primeira aula.
+    # primeira pendente. Se aquela aula foi arquivada, a pendente seguinte. Quem já concluiu o curso
+    # recomeça da primeira aula.
     def resume_lesson
       return course.first_lesson if completed?
 
-      last = progresses.pending.order(updated_at: :desc, id: :desc).first
-      last&.lesson || pending_lessons.first || course.first_lesson
+      last = every_progress.pending.order(updated_at: :desc, id: :desc).first&.lesson
+      last = next_lesson_after(last) if last&.archived?
+      last || pending_lessons.first || course.first_lesson
     end
 
     def progress = Progress.new(completed: completed_lesson_ids.size, total: course.lessons.count)
 
     def completed_lesson_ids = progresses.completed.pluck(:lesson_id)
 
-    # A próxima pendente depois desta na ordem do curso, dando a volta até o começo.
+    # A próxima pendente depois desta na ordem do curso, dando a volta até o começo. Esta pode ter sido
+    # arquivada agora.
     def next_lesson_after(lesson)
-      pending = pending_lessons.ids
-      lessons = course.lessons.to_a
-
-      lessons.rotate(lessons.index(lesson) + 1).find { it.id.in?(pending) }
+      pending = pending_lessons.includes(:section).to_a
+      pending.find { it.after?(lesson) } || pending.first
     end
 
     # Só na primeira vez: uma aula nova, ou concluir de novo, não muda a data original.
-    def complete_if_finished!
-      update!(completed_at: Time.current) if completed_at.nil? && pending_lessons.none?
+    def complete_if_finished!(by_archiving: false)
+      update!(completed_at: Time.current, completed_by_archiving: by_archiving) if completed_at.nil? && pending_lessons.none?
     end
 
-    def pending_lessons = course.lessons.where.not(id: progresses.completed.select(:lesson_id))
+    # Quem ensina tirou aulas do curso, e pode não ter sobrado nenhuma pendente. Guarda se foi por causa de
+    # uma arquivada que a pessoa não tinha concluído.
+    def complete_if_nothing_left!
+      complete_if_finished!(by_archiving: course.every_lesson.archived.where.not(id: completed_ids).exists?)
+    end
+
+    # Uma aula arquivada voltou ao curso. Só reabre se ela falta à pessoa e se o curso só terminou porque ela
+    # saiu: quem fez as aulas que havia continua com o curso concluído.
+    def reopen_for!(lesson)
+      return unless completed_by_archiving? && !lesson.id.in?(completed_lesson_ids)
+
+      update!(completed_at: nil, completed_by_archiving: false)
+    end
+
+    def pending_lessons = course.lessons.where.not(id: completed_ids)
 
     private
+      def completed_ids = every_progress.completed.select(:lesson_id)
+
       # Só as aulas deste curso: a pessoa pode ter progresso em outros.
-      def progresses = LessonProgress.where(user_id:, lesson_id: course.lessons.reorder(nil).select(:id))
+      def progresses = progress_in(course.every_lesson.active)
+
+      # Também o das aulas arquivadas.
+      def every_progress = progress_in(course.every_lesson)
+
+      def progress_in(lessons) = LessonProgress.where(user_id:, lesson_id: lessons.select(:id))
   end
 end

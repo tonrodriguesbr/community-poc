@@ -5,6 +5,7 @@
     sendo escrito em outro lugar da página fica como está. %>
 <%= render layout: "learning/manage/courses/writing_page", locals: {
       class_name: "editor", actions: "turbo:frame-load->learning--writing#arrive turbo:before-stream-render@document->learning--writing#keepPlace " \
+        "turbo:before-morph-element->learning--writing#keepOpen " \
         "learning--preview:signed-out->identity--session#show" } do %>
   <header class="editor__header">
     <%= link_to "Gestão de cursos", manage_courses_path, class: "lesson__course" %>
@@ -15,9 +16,7 @@
 
   <section class="editor__content" aria-labelledby="sections_title">
     <h2 id="sections_title" class="editor__title" tabindex="-1">Módulos e aulas</h2>
-    <ol id="course_sections" class="editor__sections">
-      <%= render partial: "learning/manage/sections/section", collection: @course.sections.includes(:lessons), as: :section %>
-    </ol>
+    <%= render "learning/manage/sections/list", course: @course %>
     <p class="editor__none">O curso começa por um módulo. Dê um título a ele, e depois adicione as aulas.</p>
     <%= render "learning/manage/sections/new_section", course: @course, section: Learning::Section.for_form %>
   </section>

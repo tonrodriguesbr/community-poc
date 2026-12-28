@@ -145,6 +145,63 @@ class Learning::ConcurrencyTest < ActiveSupport::TestCase
     assert_predicate enrollment.reload, :completed?
   end
 
+  test "completing the other lesson while the last pending one is archived completes the course" do
+    enrollment = enroll(ANA, @course)
+    first, second = @course.lessons.to_a
+    create_lesson(@course.sections.first, position: 3).tap { complete(it) }
+    study(second)
+
+    results = while_uncommitted(-> { complete(first) }) { archive(second) }
+
+    assert_equal [ true, :archived ], results
+    assert_equal [ true, true ], enrollment.reload.then { [ it.completed?, it.completed_by_archiving? ] }
+  end
+
+  test "a lesson archived while someone saves the position or completes it records nothing" do
+    enroll(ANA, @course)
+    lesson = @course.first_lesson
+    stale = Learning::Lesson.find(lesson.id)
+    study(lesson)
+
+    [ -> { study(stale, seconds: 12) }, -> { complete(stale) } ].each do |action|
+      results = while_uncommitted(-> { @course.archive_lesson(lesson) }) do
+        action.call
+      rescue ActiveRecord::RecordNotFound
+        :not_found
+      end
+
+      assert_equal [ :archived, :not_found ], results
+      assert_equal [ [ 10, nil ] ], Learning::LessonProgress.pluck(:position_seconds, :completed_at)
+      @course.restore_lesson(lesson)
+    end
+  end
+
+  test "a lesson is archived after a completion that came first, without an error for anyone" do
+    enrollment = enroll(ANA, @course)
+    lesson = @course.first_lesson
+    study(lesson)
+    archiving = nil
+
+    completed = ApplicationRecord.transaction do
+      enrollment.lock!
+      archiving = Thread.new { ApplicationRecord.connection_pool.with_connection { archive(lesson) } }
+      wait_until_blocked
+      complete(lesson)
+    end
+
+    assert_equal [ true, :archived ], [ completed, archiving.value ]
+    assert_predicate Learning::LessonProgress.sole, :completed?
+  end
+
+  test "two people archiving the last two lessons leave one" do
+    enroll(ANA, @course)
+    first, second = @course.lessons.to_a
+    [ first, second ].each { study(it) }
+
+    assert_equal [ :archived, :last_lesson ], while_uncommitted(-> { @course.archive_lesson(first) }) { archive(second) }
+    assert_equal [ second ], @course.lessons.to_a
+  end
+
   test "two people adding at once keep both sections and both lessons, in an order that does not change" do
     add_section = ->(title) { Learning::Course.find(@course.id).add_section(title:) }
     while_uncommitted(-> { add_section.("Um") }) { add_section.("Dois") }
@@ -202,6 +259,13 @@ class Learning::ConcurrencyTest < ActiveSupport::TestCase
   end
 
   private
+    def study(lesson, seconds: 10) = Learning::LessonProgress.record_position(user_id: ANA, lesson:, seconds:, from: 0)
+
+    def complete(lesson) = Learning::LessonProgress.complete(user_id: ANA, lesson:)
+
+    # Como em outro pedido, que busca as linhas de novo.
+    def archive(lesson) = Learning::Course.find(@course.id).archive_lesson(Learning::Lesson.find(lesson.id))
+
     # Roda o bloco enquanto first já gravou, mas ainda não confirmou. É o pior momento para ele.
     def while_uncommitted(first, &block)
       second = nil

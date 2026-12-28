@@ -1,6 +1,22 @@
-<%# locals: (section:, course:, obstacle:) -%>
+<%# locals: (section:, course:, changed: false) -%>
 <%= turbo_frame_tag "section_#{section.id}", class: "editor-section__heading" do %>
-  <%= render "learning/manage/courses/removal", course:, obstacle:, lessons: section.lessons, url: manage_section_path(section),
-        label: "Remover módulo", question: "Remover o módulo “#{section.title}”?",
-        explanation: "O módulo “#{section.title}” não pode ser removido" %>
+  <% obstacle = course.removal_obstacle(section.lessons) %>
+  <% if obstacle == :started && section.active_lessons.none? %>
+    <div class="editor-confirmation">
+      <%= tag.p "O módulo “#{section.title}” não pode ser removido", class: "editor-confirmation__question", tabindex: -1, autofocus: true %>
+      <p>Ele guarda o histórico das aulas arquivadas: algum aluno já tem progresso em uma delas. Os alunos não veem este módulo.</p>
+      <div class="editor-form__actions">
+        <%= render "ui/link_button", label: "Voltar", href: manage_course_path(course), variant: :text %>
+      </div>
+    </div>
+  <% elsif obstacle == :started %>
+    <%= render "learning/manage/courses/archiving", course:, lessons: section.active_lessons, listed: true, changed:,
+          url: manage_section_archiving_path(section), label: "Arquivar as aulas do módulo",
+          explanation: "O módulo “#{section.title}” não pode ser apagado",
+          consequence: "Algum aluno já tem progresso em uma das aulas dele, e perderia o que fez. Dá para arquivar as aulas: elas saem do curso para todos, e o módulo fica aqui, sem os alunos o verem." %>
+  <% else %>
+    <%= render "learning/manage/courses/removal", course:, last: obstacle == :last_lesson, changed:, lessons: section.lessons,
+          url: manage_section_path(section), label: "Remover módulo", question: "Remover o módulo “#{section.title}”?",
+          explanation: "O módulo “#{section.title}” não pode ser removido" %>
+  <% end %>
 <% end %>

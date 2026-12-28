@@ -1,0 +1,8 @@
+<% content_for :title, "Esta aula saiu do curso" %>
+<% turbo_exempts_page_from_cache %>
+
+<div class="lesson-gone">
+  <h1>Esta aula saiu do curso</h1>
+  <p>Quem ensina a arquivou. O que você fez nela continua guardado, e as perguntas dela estão no fórum do curso.</p>
+  <%= render "ui/link_button", label: "Ver o curso", href: course_path(@course) %>
+</div>

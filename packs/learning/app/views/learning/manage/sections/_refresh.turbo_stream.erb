@@ -1,0 +1,5 @@
+<%# locals: (course:) -%>
+<%# Os módulos e as aulas como estão agora, também com o que outra pessoa mudou. morph muda as linhas de lugar sem
+    recriá-las, e learning--writing#keepOpen protege os formulários abertos. -%>
+<%= turbo_stream.replace "course_sections", method: :morph, partial: "learning/manage/sections/list", formats: :html, locals: { course: } %>
+<%= turbo_stream.replace "course_publication", partial: "learning/manage/publications/publication", formats: :html, locals: { course: } %>

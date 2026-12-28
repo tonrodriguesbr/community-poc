@@ -21,6 +21,8 @@ module Learning
 
         def manageable_sections = Section.manageable_by(current_user_id)
 
+        def manageable_lessons = Lesson.manageable_by(current_user_id)
+
         # Um formulário do editor abre no bloco dele. Aberto direto, leva ao editor.
         def require_frame(course)
           redirect_to manage_course_path(course) unless turbo_frame_request?

@@ -134,6 +134,21 @@ class LearningTest < ActiveSupport::TestCase
     assert_nil Learning.lesson_by_title("Outra")
   end
 
+  test "an archived lesson does not exist for the other modules, until it is restored" do
+    lesson = @course.first_lesson
+    lesson.update!(title: "Só esta")
+    enroll(ANA, @course)
+    watch(lesson, 10)
+    @course.archive_lesson(lesson)
+
+    assert_empty Learning.lessons([ lesson.id ])
+    assert_nil Learning.lesson_by_title("Só esta")
+
+    @course.restore_lesson(lesson)
+    assert_equal [ lesson.id ], Learning.lessons([ lesson.id ]).map(&:id)
+    assert_equal lesson.id, Learning.lesson_by_title("Só esta").id
+  end
+
   test "shows the minute like the player, with hours only when there are any" do
     assert_equal [ "12:34", "1:02:30", "0:05", "59:59", "1:00:00", nil ],
       [ 754, 3_750, 5, 3_599, 3_600, nil ].map { minute_of(it) }

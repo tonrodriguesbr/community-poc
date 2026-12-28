@@ -4,7 +4,11 @@ module Learning
     include SubmittedOnce
 
     belongs_to :course
+    # Todas, também as arquivadas, que saem junto com o módulo.
     has_many :lessons, -> { order(:position, :id) }, dependent: :destroy
+    # As que os alunos veem.
+    has_many :active_lessons, -> { active.order(:position, :id) }, class_name: "Learning::Lesson"
+    has_many :archived_lessons, -> { archived.order(:position, :id) }, class_name: "Learning::Lesson"
 
     normalizes :title, with: TypedText
 
@@ -26,10 +30,13 @@ module Learning
           lesson.section ||= self
           raise ActiveRecord::RecordNotFound unless lesson.section_id == id
 
-          lesson.position ||= lessons.maximum(:position).to_i + 1
+          lesson.position ||= next_position
           lesson.assign_attributes(kind:, **content)
         end
       end
     end
+
+    # O fim do módulo. Conta também as arquivadas, para ninguém repetir um número.
+    def next_position = lessons.maximum(:position).to_i + 1
   end
 end

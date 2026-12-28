@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_180001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -101,8 +101,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_180001) do
     t.datetime "completed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "completed_by_archiving", default: false, null: false
     t.index ["course_id"], name: "index_learning_enrollments_on_course_id"
     t.index ["user_id", "course_id"], name: "index_learning_enrollments_on_user_id_and_course_id", unique: true
+    t.check_constraint "NOT completed_by_archiving OR completed_at IS NOT NULL", name: "learning_enrollments_archiving_completes"
   end
 
   create_table "learning_lesson_progresses", force: :cascade do |t|
@@ -127,6 +129,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_180001) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.uuid "submission_token"
+    t.datetime "archived_at"
     t.index ["section_id"], name: "index_learning_lessons_on_section_id"
     t.index ["submission_token"], name: "index_learning_lessons_on_submission_token", unique: true
     t.check_constraint "kind::text = 'video'::text AND external_video_id IS NOT NULL AND external_video_author IS NOT NULL OR kind::text = 'text'::text AND body IS NOT NULL", name: "learning_lessons_content_matches_kind"

@@ -1,0 +1,7 @@
+<% if @result == :archived %>
+  <%= turbo_stream.replace "section_#{@section.id}", partial: "learning/manage/sections/heading", locals: { section: @section, focus: true } %>
+  <%= render "learning/manage/sections/refresh", course: @course %>
+<% else %>
+  <%= turbo_stream.replace "section_#{@section.id}", partial: "learning/manage/sections/removal",
+        locals: { section: @section, course: @course, changed: @result == :changed } %>
+<% end %>

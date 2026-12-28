@@ -210,6 +210,7 @@ flowchart TD
     I -->|"sim"| L["Explica e oferece arquivar"]
     L --> M["Arquiva: sai do curso, histórico fica"]
     M --> N(["Progresso recalculado sem ela"])
+    N -->|"restaura"| P(["Volta ao fim do módulo, com o progresso de cada um"])
 
     B -->|"remove módulo"| O{"Todas as aulas podem ser apagadas?"}
     O -->|"sim"| J
@@ -220,14 +221,17 @@ flowchart TD
     classDef fim fill:#c2a060,stroke:#0f1114,color:#0f1114
     class J,L tela
     class C,E,G,M sistema
-    class D,F,H,K,N fim
+    class D,F,H,K,N,P fim
 ```
 
-Na parte 1 do M4 ainda não dá para arquivar. Uma aula com progresso de algum aluno não sai nem troca de vídeo, e a tela explica por quê. O título, o texto e o nome do canal podem mudar. Sem progresso, a aula pode sair ou trocar de vídeo, também em um curso com alunos.
+Uma aula com progresso de algum aluno não é apagada: "Remover" explica por quê e oferece arquivar. Ela também ainda não troca de vídeo. O título, o texto e o nome do canal podem mudar. Sem progresso, a aula pode sair ou trocar de vídeo, também em um curso com alunos.
 
-- **Confirmação:** diz o título e, em um módulo, as aulas que saem junto. Se alguém pôs ou tirou uma aula dele depois, nada é apagado, e a pergunta volta com a lista atual.
-- **Última aula de um curso publicado:** não pode sair.
-- **Aluno a quem só faltava a aula removida:** o curso dele passa a concluído. Quem já tinha concluído mantém a data.
+- **Confirmação:** diz o título e, em um módulo, as aulas que saem junto. Se alguém pôs ou tirou uma aula dele depois, nada é apagado nem arquivado, e a pergunta volta com a lista atual.
+- **Última aula de um curso publicado ou arquivado:** não pode sair nem ser arquivada.
+- **Aluno a quem só faltava a aula que saiu:** o curso dele passa a concluído. Quem já tinha concluído mantém a data.
+- **Aula arquivada:** fica no editor, abaixo das outras do módulo, em "Arquivadas", com "Restaurar". Para os alunos, sai de tudo: página do curso, lista, contagens, próxima aula e Sua semana. O endereço dela diz "Esta aula saiu do curso". As perguntas continuam no fórum, com "Aula removida", e aceitam respostas.
+- **Restaurar:** devolve a aula ao fim do módulo, com o progresso que cada um tinha. Quem só estava com o curso concluído porque ela saiu volta a ter o curso em andamento; quem o concluiu fazendo as aulas continua concluído.
+- **Remover um módulo em que alguém já começou uma aula:** as aulas dele são arquivadas, e o módulo fica no editor, sem os alunos o verem. Se nenhuma aula dele tem progresso, nem entre as arquivadas, ele pode ser removido.
 - **Duas pessoas na mesma aula:** vale o último envio. Se uma remove o que a outra edita, a outra vê o aviso e não perde o texto.
 - **Tipo da aula:** não muda depois de criada.
 

@@ -73,7 +73,9 @@
 /* Os avisos de lista vazia somem quando entra o primeiro item, sem depender de quem o colocou. */
 .editor__sections:not(:has(> li)),
 .editor__sections:has(> li) + .editor__none,
-.editor-section__lessons:has(> li) + .editor-section__none {
+.editor-section:has(.editor-lesson) > .editor-section__none,
+.editor-section:not(:has(> .editor-section__archived .editor-lesson)) > :is(.editor-section__hidden, .editor-section__archived),
+.editor-section:has(> .editor-section__lessons > li) > .editor-section__hidden {
   display: none;
 }
 
@@ -128,6 +130,26 @@
 .editor-lesson::before {
   content: counter(lesson, decimal-leading-zero);
   font: 400 12px/1.4 var(--font-mono);
+}
+
+/* Fora do curso, sem número. */
+.editor-section__archived {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.editor-section__archived .editor-lesson {
+  grid-template-columns: minmax(0, 1fr);
+  counter-increment: none;
+}
+
+.editor-section__archived .editor-lesson::before {
+  display: none;
+}
+
+.editor-section__archived .editor-lesson__title {
+  color: var(--mist);
 }
 
 /* Um formulário ou uma confirmação usa a largura toda, com o número acima. */
@@ -218,7 +240,8 @@
 }
 
 /* Muda junto com o estado do curso, sem tocar no formulário aberto. */
-.editor:not(:has([data-status="published"])) .editor-form__live {
+.editor:not(:has([data-status="published"])) .editor-form__live,
+.editor-section__archived .editor-form__live {
   display: none;
 }
 

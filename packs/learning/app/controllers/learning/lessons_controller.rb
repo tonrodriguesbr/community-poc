@@ -1,6 +1,7 @@
 module Learning
   class LessonsController < ApplicationController
     before_action :set_lesson, :require_access
+    before_action(only: :show) { render :archived, status: :not_found if @lesson.archived? }
 
     def show
       # Sem isto, voltar pelo navegador reabriria a aula no segundo antigo.

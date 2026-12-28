@@ -242,7 +242,7 @@ flowchart TD
 - **Texto apagado durante a edição:** o aviso aparece acima do campo, e o que a pessoa escreveu continua à vista. No espaço geral, também.
 - **Publicar o mesmo texto de novo:** na mesma aula e no mesmo minuto, abre a pergunta que já existe.
 - **Sessão encerrada com a aula aberta:** o vídeo, a discussão e o texto ficam, com o aviso e o link para entrar em outra aba. Vale também ao concluir a aula.
-- **Aula removida com a página aberta:** "Concluir aula" e "Perguntar" dizem que ela não existe mais. A página e o texto ficam.
+- **Aula removida ou arquivada com a página aberta:** "Concluir aula" e "Perguntar" dizem que ela saiu do curso. A página e o texto ficam.
 - **Discussão fora do ar:** só o espaço dela mostra o aviso.
 
 ## 6. Ajudar outras pessoas (M3)
@@ -279,7 +279,7 @@ flowchart TD
 
 - **Pergunta aberta pelo fórum:** tem o mesmo endereço de qualquer conversa e tudo o que o espaço geral oferece, com um link para a aula e a lista do fórum ao lado. O minuto é um link que abre a aula naquele trecho.
 - **Fórum vazio ou tudo respondido:** o primeiro explica que as perguntas nascem nas aulas; o segundo aparece com o filtro "Sem resposta".
-- **Aula que não existe mais:** a pergunta continua no fórum, com "Aula removida" no lugar do link.
+- **Aula removida ou arquivada:** a pergunta continua no fórum, com "Aula removida" no lugar do link.
 - **Conversas na página do curso:** são duas. Primeiro as perguntas sem resposta e depois as outras, sempre da mais recente para a mais antiga. Se o fórum estiver vazio, aparece só o link para abri-lo.
 - **Aviso no catálogo:** "2 pessoas esperando ajuda no fórum" conta pessoas, não perguntas: quem tem duas perguntas sem resposta conta uma vez, e a própria pessoa não entra. Se não houver ninguém, o aviso não aparece.
 - **Comunidade fora do ar:** a página do curso e o catálogo aparecem sem os dois, e sem mensagem de erro.

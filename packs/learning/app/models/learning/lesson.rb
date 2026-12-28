@@ -31,6 +31,9 @@ module Learning
     # As aulas dos cursos que a pessoa gere.
     scope :manageable_by, ->(user_id) { where(section_id: Section.manageable_by(user_id).select(:id)) }
 
+    scope :active, -> { where(archived_at: nil) }
+    scope :archived, -> { where.not(archived_at: nil) }
+
     # position não é única: trocar duas aulas de lugar repetiria o número por um instante.
     scope :in_course_order, -> {
       joins(:section).merge(Section.order(:position, :id)).order(:position, :id)
@@ -44,6 +47,19 @@ module Learning
         text? ? self.body = body : assign_attributes(link:, external_video_author:)
         save
       end
+    end
+
+    # Fora do curso, com o progresso e as perguntas guardados.
+    def archived? = archived_at.present?
+
+    # Se vem depois da outra na ordem do curso, também quando a outra está arquivada.
+    def after?(other) = (place <=> other.place).positive?
+
+    # Trava a aula para quem vai gravar progresso nela: vários ao mesmo tempo, mas nunca junto com quem a muda.
+    # Com erro se ela saiu do curso com a página do aluno aberta.
+    def lock_for_progress!
+      lock!("FOR SHARE")
+      raise ActiveRecord::RecordNotFound, "A aula saiu do curso enquanto o aluno estava nela" if archived?
     end
 
     # Se algum aluno já tem progresso nela.
@@ -67,6 +83,9 @@ module Learning
     end
 
     def video_url = "https://www.youtube.com/watch?v=#{external_video_id}"
+
+    protected
+      def place = [ section.position, section_id, position, id ]
 
     private
       # O progresso é do conteúdo que o aluno viu: a posição de um vídeo não serve para outro.

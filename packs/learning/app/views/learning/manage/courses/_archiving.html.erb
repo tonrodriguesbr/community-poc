@@ -1,0 +1,27 @@
+<%# locals: (course:, url:, explanation:, consequence:, label:, lessons:, listed: false, changed: false) -%>
+<%# Não dá para apagar, porque algum aluno já começou: explica e oferece arquivar lessons. Com listed, mostra as
+    aulas e envia as que mostrou, e o servidor pergunta de novo se elas mudaram. -%>
+<%= form_with url:, class: "editor-confirmation" do %>
+  <%= tag.p "As aulas deste módulo mudaram depois que você abriu esta pergunta. Nada foi arquivado.", class: "field__error", role: "alert" if changed %>
+  <%= tag.p explanation, class: "editor-confirmation__question", tabindex: -1, autofocus: true %>
+  <p><%= consequence %></p>
+  <% if listed %>
+    <ul class="editor-confirmation__items">
+      <% lessons.each do |lesson| %>
+        <li><%= lesson.title %><%= hidden_field_tag "lesson_ids[]", lesson.id, id: nil %></li>
+      <% end %>
+    </ul>
+  <% end %>
+  <% last = course.last_lessons?(lessons) %>
+  <p>
+    <% if last %>
+      Mas um curso publicado ou arquivado precisa de pelo menos uma aula. Adicione outra antes de arquivar.
+    <% else %>
+      O progresso de cada aluno fica guardado, e as perguntas continuam no fórum. Para quem só tinha isto pendente, o curso fica concluído. Dá para restaurar depois.
+    <% end %>
+  </p>
+  <div class="editor-form__actions">
+    <%= render "ui/button", label:, variant: :secondary unless last %>
+    <%= render "ui/link_button", label: "Voltar", href: manage_course_path(course), variant: :text %>
+  </div>
+<% end %>

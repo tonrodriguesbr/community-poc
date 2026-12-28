@@ -132,7 +132,7 @@ O padrão a guardar: quanto maior o título, mais apertadas as letras; quanto me
 |---|---|
 | Menu | Links na barra, a partir de 800px. Abaixo disso, só as iniciais da pessoa e o botão "Menu", que abre um painel `ink-2` logo abaixo da barra |
 | Gestão de cursos | Cartões do catálogo, com o estado em rótulo mono acima do título. "Criar curso" é o único `gold`, e só o admin o vê |
-| Editor do curso | Um módulo por bloco com linha, com as aulas numeradas em mono, como o aluno as vê. O formulário abre sobre `ink-2`, no lugar do botão que o abriu, e os botões dele são secundários. O tipo da aula escolhido fica em bloco `blue`. A prévia do vídeo tem até 560px de largura. "Publicar" é o único `gold`; uma confirmação abre no mesmo lugar, sobre `ink-2`. "Editar" e "Remover" são links em `mist` abaixo de cada título |
+| Editor do curso | Um módulo por bloco com linha, com as aulas numeradas em mono, como o aluno as vê. O formulário abre sobre `ink-2`, no lugar do botão que o abriu, e os botões dele são secundários. O tipo da aula escolhido fica em bloco `blue`. A prévia do vídeo tem até 560px de largura. "Publicar" é o único `gold`; uma confirmação abre no mesmo lugar, sobre `ink-2`. "Editar" e "Remover" são links em `mist` abaixo de cada título. As aulas arquivadas ficam no fim do módulo, sob o rótulo mono `ARQUIVADAS`, com o título em `mist`, sem número, e "Restaurar" |
 | Escolher instrutores | Pessoas em linhas de 1px, com o que fazem em `mist`; "Escolher" e "Tirar" são links em texto |
 | Lista de aulas | Linhas de 1px, número em mono; a aula atual em bloco `blue` |
 | Aula | Vídeo sobre `ink`; discussão abaixo dele, separada por linha, e lista de aulas ao lado. Em tela estreita, a lista vem depois da discussão. O único `gold` é o de concluir a aula |

@@ -51,11 +51,11 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 | `Identity` | `admin?(user_id)` | Liberar a criação de cursos e o acesso a todos eles. Falso para nulo e para conta que não existe |
 | `Identity` | `search_profiles(term)` | Admin busca quem será instrutor: até 10 perfis, por parte do nome ou pelo e-mail inteiro. Vazio com menos de 2 letras (`SHORTEST_SEARCH`). Quem chama confere se é admin |
 | `Learning` | `courses(ids)` | Título de cada curso e se está publicado, em lote, para o link nos incidentes. Não garante a ordem e não traz cursos que não existem |
-| `Learning` | `lessons(ids)` | Título e curso de cada aula, e se ela tem vídeo, em lote. Não garante a ordem e não traz aulas que não existem |
+| `Learning` | `lessons(ids)` | Título e curso de cada aula, e se ela tem vídeo, em lote. Não garante a ordem e não traz aulas que não existem nem as arquivadas: para os outros módulos, uma aula arquivada é como uma que não existe |
 | `Learning` | `course_by_title(title)` | O curso com esse título, ou nulo. Usada só pelo seed, porque o ID de um curso muda de um banco para outro |
 | `Learning` | `course_accessible?(user_id:, course_id:)` | Regra única de acesso a aulas, decisões no vídeo, discussões e fórum: matriculados, instrutores do curso e admin. Não vale para o espaço geral, que só exige login |
 | `Learning` | `instructor_ids(course_id)` | Selo Instrutor nas respostas |
-| `Learning` | `lesson_by_title(title)` | A aula com esse título, ou nada. Só para o seed |
+| `Learning` | `lesson_by_title(title)` | A aula com esse título, ou nada. Também não acha uma arquivada. Só para o seed |
 | `Learning` | `minute(seconds)` | O segundo do vídeo como texto: `12:34` ou `1:02:30` |
 | `Learning` | `course_ids_of(user_id)` | Os cursos em que a pessoa é matriculada ou instrutora. O admin tem acesso a todos, mas aqui só vêm os dele: é o que monta as conversas de Sua semana |
 | `Learning` | `manages_courses?(user_id)` | Se a pessoa é admin ou ensina em algum curso, para o menu mostrar "Gestão" |
@@ -68,7 +68,7 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 
 `Learning` e `Community` não sabem que `Practice` existe. Se `weekly_incident` falhar, Sua semana aparece sem o bloco do incidente, e o erro vai para o log.
 
-**Travas em `Learning`:** quem muda o que um aluno pode estar fazendo trava as linhas nesta ordem: curso, matrículas em andamento, aulas. Concluir uma aula trava a matrícula e depois o progresso, na mesma ordem, para um não esperar pelo outro.
+**Travas em `Learning`:** quem muda o que um aluno pode estar fazendo trava as linhas nesta ordem: curso, matrículas em andamento, aulas. Concluir uma aula trava a matrícula, a aula e depois o progresso, na mesma ordem, para um não esperar pelo outro. A trava da aula, ao concluir ou salvar a posição, é compartilhada (`FOR SHARE`): os alunos não esperam uns pelos outros, só por quem arquiva a aula naquele instante. Remover, arquivar e restaurar uma aula seguem a ordem inteira.
 
 ## 3. Dados
 
@@ -131,13 +131,14 @@ erDiagram
         text body "só em texto; Markdown, como foi escrito"
         int position
         uuid submission_token "do formulário que a criou; opcional"
-        datetime archived_at "a partir da parte 2 do M4"
+        datetime archived_at "vazio na aula ativa"
     }
     learning_enrollments {
         bigint id PK
         bigint user_id
         bigint course_id FK
         datetime completed_at
+        boolean completed_by_archiving "concluído porque a aula que faltava saiu"
     }
     learning_lesson_progresses {
         bigint id PK
@@ -259,6 +260,10 @@ Toda tabela tem `created_at` e `updated_at`, preenchidos pelo Rails. O diagrama 
 `learning_lessons.external_video_id` guarda o ID do vídeo no provedor, hoje sempre o YouTube. O nome é genérico para a coluna continuar valendo se o provedor mudar. Se dois provedores conviverem, entra uma coluna que diga qual é o de cada aula.
 
 `learning_lessons.external_video_author` guarda o nome do canal, para a página da aula dar o crédito mesmo quando o player não carrega. Uma restrição `CHECK` exige o ID e o canal na aula de vídeo, e o texto na aula de texto.
+
+`learning_lessons.archived_at` tira a aula do curso sem apagar o progresso de ninguém. `Course#lessons` traz só as ativas; `Section#lessons` traz todas, porque remover um módulo leva também as arquivadas. Um módulo não tem estado: sem aula ativa, os alunos não o veem.
+
+`learning_enrollments.completed_by_archiving` distingue quem fez todas as aulas de quem ficou com o curso concluído porque a aula que faltava foi arquivada. Restaurar uma aula só reabre as matrículas do segundo caso. Uma restrição `CHECK` só a deixa verdadeira com `completed_at` preenchido.
 
 `community_questions.accepted_answer_id` tem chave estrangeira, porque as duas tabelas são de `Community`. Se a resposta for apagada, o campo volta a ser nulo. Se a conversa for apagada, as respostas dela saem junto.
 

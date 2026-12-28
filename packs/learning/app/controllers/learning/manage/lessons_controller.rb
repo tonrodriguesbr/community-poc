@@ -25,12 +25,11 @@ module Learning
 
       def remove
         require_frame @course
-        @obstacle = @course.removal_obstacle([ @lesson ])
       end
 
       def destroy
-        @obstacle = @course.remove_lesson(@lesson)
-        render_blocks invalid: @obstacle != :removed
+        @result = @course.remove_lesson(@lesson)
+        render_blocks invalid: @result != :removed
       end
 
       private
@@ -39,7 +38,7 @@ module Learning
         end
 
         def set_lesson
-          @lesson = Lesson.manageable_by(current_user_id).find(params[:id])
+          @lesson = manageable_lessons.find(params[:id])
           @course = @lesson.course
         end
 

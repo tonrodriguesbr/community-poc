@@ -24,7 +24,7 @@ module Learning
     scope :in_catalog_order, -> { order(Arel.sql(%(learning_courses.title COLLATE "pt-BR-x-icu")), :id) }
 
     scope :with_lessons_count, -> {
-      left_joins(sections: :lessons).group(:id)
+      left_joins(sections: :active_lessons).group(:id)
         .select("learning_courses.*, COUNT(learning_lessons.id) AS lessons_count")
     }
 
@@ -80,8 +80,11 @@ module Learning
         .limit(SUGGESTIONS)
     }
 
-    # Todas as aulas, na ordem em que a pessoa as faz.
-    def lessons = Lesson.in_course_order.merge(Section.where(course_id: id))
+    # As aulas do curso, na ordem em que a pessoa as faz. As arquivadas ficam de fora.
+    def lessons = every_lesson.active.in_course_order
+
+    # Também as arquivadas, sem ordem garantida.
+    def every_lesson = Lesson.joins(:section).merge(Section.where(course_id: id))
 
     def first_lesson = lessons.first
 
@@ -104,29 +107,67 @@ module Learning
     end
 
     # O que impede apagar estas aulas, ou nulo: :started, se algum aluno já tem progresso em uma delas, e
-    # :last_lesson, se um curso publicado ficaria sem nenhuma.
+    # :last_lesson, se elas são as últimas.
     def removal_obstacle(removed)
-      if LessonProgress.exists?(lesson_id: removed.map(&:id))
+      if started?(removed)
         :started
-      elsif published? && removed.any? && lessons.where.not(id: removed.map(&:id)).none?
+      elsif last_lessons?(removed)
         :last_lesson
       end
     end
 
-    # Apaga a aula. Devolve :removed ou o que a impediu.
+    # Se, sem estas aulas, quem está matriculado ficaria com um curso vazio. Um rascunho pode ficar sem aulas.
+    def last_lessons?(gone) = !draft? && !gone.all?(&:archived?) && lessons.where.not(id: gone.map(&:id)).none?
+
+    # Apaga a aula. Devolve :removed ou o que a impediu, também :archived: uma aula arquivada só sai com o
+    # módulo dela.
     def remove_lesson(lesson)
-      with_lock { remove([ lesson ]) { lesson.destroy! } }
+      with_lock { lesson.reload.archived? ? :archived : remove([ lesson ]) { lesson.destroy! } }
     end
 
-    # Apaga o módulo e as aulas dele. confirmed são as aulas que a confirmação mostrou.
+    # Apaga o módulo e as aulas dele, também as arquivadas. confirmed são as aulas que a confirmação mostrou.
     #
     # Devolve :removed, :changed, se as aulas não são mais aquelas, ou o que a impediu.
     def remove_section(section, confirmed:)
       with_lock do
         section.lock!
-        next :changed if section.lessons.map { it.id.to_s }.sort != confirmed.map(&:to_s).uniq.sort
+        next :changed unless same_lessons?(section.lessons, confirmed)
 
         remove(section.lessons) { section.destroy! }
+      end
+    end
+
+    # Tira do curso uma aula que alguém já começou, sem apagar nada.
+    #
+    # Devolve :archived, também se já estava, :not_started, se ela pode ser removida, ou :last_lesson.
+    def archive_lesson(lesson)
+      with_lock { lesson.reload.archived? ? :archived : archive([ lesson ], started: [ lesson ]) }
+    end
+
+    # Arquiva as aulas de um módulo em que alguém já começou alguma. O módulo fica, sem os alunos o verem.
+    # confirmed são as aulas que a confirmação mostrou.
+    #
+    # Devolve o mesmo que archive_lesson, ou :changed, se as aulas não são mais aquelas.
+    def archive_section(section, confirmed:)
+      with_lock do
+        section.lock!
+        next :changed unless same_lessons?(section.active_lessons, confirmed)
+
+        archive(section.active_lessons, started: section.lessons)
+      end
+    end
+
+    # Põe de volta uma aula arquivada, no fim do módulo dela, e reabre o curso de quem só o concluiu porque ela
+    # saiu. Devolve :restored, também se já estava no curso.
+    def restore_lesson(lesson)
+      with_lock do
+        completed = enrollments.where(completed_by_archiving: true).order(:id).lock.to_a
+        lesson.lock!
+        next :restored unless lesson.archived?
+
+        lesson.update!(archived_at: nil, position: lesson.section.next_position)
+        completed.each { it.reopen_for!(lesson) }
+        :restored
       end
     end
 
@@ -162,8 +203,8 @@ module Learning
 
     def unpublishable? = published? && enrollments.none?
 
-    # Os que os alunos não veem.
-    def empty_sections = sections.where.missing(:lessons)
+    # Os que os alunos não veem, também os que só têm aulas arquivadas.
+    def empty_sections = sections.where.missing(:active_lessons)
 
     # Preenche o que a pessoa escreve sobre o curso. Sem assunto é uma escolha válida.
     def describe(title:, description:, topic:) = assign_attributes(title:, description: description.to_s, topic: topic.presence)
@@ -212,19 +253,32 @@ module Learning
     def entry_lesson_for(user_id) = enrollment_of(user_id)&.resume_lesson || first_lesson
 
     private
+      def started?(some_lessons) = LessonProgress.exists?(lesson_id: some_lessons.map(&:id))
+
+      def same_lessons?(some_lessons, confirmed) = some_lessons.map { it.id.to_s }.sort == confirmed.map(&:to_s).uniq.sort
+
+      def remove(removed, &destroy) = take_out(removed, as: :removed, obstacle: -> { removal_obstacle(removed) }, &destroy)
+
+      # started são as aulas em que basta alguém ter progresso para estas serem arquivadas.
+      def archive(archived, started:)
+        obstacle = -> { started?(started) ? (:last_lesson if last_lessons?(archived)) : :not_started }
+
+        take_out(archived, as: :archived, obstacle:) { archived.each { it.update!(archived_at: Time.current) } }
+      end
+
       # Trava as matrículas antes das aulas, na mesma ordem de quem conclui uma aula, para um não esperar pelo
       # outro. Com a aula travada, ninguém começa a ter progresso nela. Quem só tinha estas aulas pendentes
-      # terminou o curso.
-      def remove(removed)
+      # terminou o curso. Devolve o obstáculo, conferido com tudo travado, ou as.
+      def take_out(gone, as:, obstacle:)
         in_progress = enrollments.where(completed_at: nil).order(:id).lock.to_a
         # Com erro se outra pessoa já apagou alguma.
-        Lesson.lock.find(removed.map(&:id).sort)
-        obstacle = removal_obstacle(removed)
-        return obstacle if obstacle
+        Lesson.lock.find(gone.map(&:id).sort)
+        found = obstacle.call
+        return found if found
 
         yield
-        in_progress.each(&:complete_if_finished!) if lessons.any?
-        :removed
+        in_progress.each(&:complete_if_nothing_left!) if lessons.any?
+        as
       end
   end
 end

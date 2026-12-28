@@ -133,6 +133,12 @@
   align-content: start;
 }
 
+.lesson-gone {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+
 .lesson__header {
   display: grid;
   gap: 12px;
