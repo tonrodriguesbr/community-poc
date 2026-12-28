@@ -21,5 +21,7 @@ class Identity::ReturnPathTest < ActiveSupport::TestCase
 
   test "goes home when the path would not fit in the cookie" do
     assert_equal "/", Identity::ReturnPath.for("/?q=#{"a" * 4_000}")
+    # Curto em caracteres, mas cada & vira \u0026 no JSON do cookie.
+    assert_equal "/", Identity::ReturnPath.for("/?#{"a=1&" * 300}")
   end
 end

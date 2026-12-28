@@ -3,7 +3,7 @@
 **Approved**: 2026-12-28 - user: "plano aprovado, mas executarei em outro chat"
 **Settled mid-build:** none
 **Review:** sent at bd82d7b
-**Fix pass:**
+**Fix pass:** done - F1: o endereço de volta guardado no cookie passa a ser medido em bytes do JSON, com limite de 1.500, e um endereço longo com muitos `&` leva a `/entrar` em vez de dar erro 500
 **Break the plan:** round 1 - critical: 0, high: 5 - (1) o limite de tentativas ignorava maiúsculas no e-mail e, no Render, todos dividiriam o IP: e-mail normalizado no critério 14, o resto anotado para o deploy; (2) esquecer a senha trancava a conta e a sessão não acabava: critérios 15 e 13; (3) deploy manual furava o CI: `main` protegida, critério 21; (4) formulário perdido com o app dormindo e (5) migrations e conexão do Neon: saíram com o deploy, por decisão do usuário (Q2)
 
 ## Problem
