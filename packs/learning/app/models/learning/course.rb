@@ -171,6 +171,40 @@ module Learning
       end
     end
 
+    # Põe a aula antes da aula before ou, sem ela, no fim do módulo, que pode ser outro deste curso. O progresso
+    # e as perguntas são da aula, e vão com ela.
+    #
+    # Devolve :moved ou :changed, sem mover nada, se a aula, o módulo ou a referência não estão mais onde a
+    # página mostrava.
+    def move_lesson(lesson, section_id:, before: nil)
+      with_lock do
+        section = own_section(section_id)
+        next :changed if section.nil? || lesson.reload.archived?
+
+        # As arquivadas não saem do lugar, mas têm o próprio número, para nenhum se repetir.
+        ordered = section.lessons.where.not(id: lesson.id).to_a
+        place = place_before(before, ordered, among: ordered.reject(&:archived?)) or next :changed
+
+        lesson.update_columns(section_id: section.id)
+        renumber(ordered.insert(place, lesson))
+        :moved
+      end
+    end
+
+    # O mesmo para um módulo, que leva as aulas dele.
+    def move_section(section, before: nil)
+      with_lock do
+        section.reload
+        next :changed if before.present? && own_section(before).nil?
+
+        ordered = sections.where.not(id: section.id).to_a
+        place = place_before(before, ordered) or next :changed
+
+        renumber(ordered.insert(place, section))
+        :moved
+      end
+    end
+
     # Mostra o curso no catálogo e abre as matrículas. confirmed são os módulos sem aulas que a pessoa já
     # aceitou publicar assim: se outro ficou vazio depois, ela precisa ver.
     #
@@ -254,6 +288,23 @@ module Learning
 
     private
       def started?(some_lessons) = LessonProgress.exists?(lesson_id: some_lessons.map(&:id))
+
+      # O módulo com esse ID, ou nulo se ele não existe mais. Com erro se é de outro curso.
+      def own_section(section_id)
+        section = Section.find_by(id: section_id) or return
+        section.course_id == id ? section : raise(ActiveRecord::RecordNotFound)
+      end
+
+      # O índice de before na lista ou, sem ele, o do fim. Nulo se before não está mais entre estes.
+      def place_before(before, ordered, among: ordered)
+        return ordered.size if before.blank?
+
+        reference = among.find { it.id.to_s == before.to_s } and ordered.index(reference)
+      end
+
+      def renumber(ordered)
+        ordered.each.with_index(1) { |item, position| item.update_columns(position:) unless item.position == position }
+      end
 
       def same_lessons?(some_lessons, confirmed) = some_lessons.map { it.id.to_s }.sort == confirmed.map(&:to_s).uniq.sort
 

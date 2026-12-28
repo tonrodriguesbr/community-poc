@@ -6,7 +6,7 @@
 <%= render layout: "learning/manage/courses/writing_page", locals: {
       class_name: "editor", actions: "turbo:frame-load->learning--writing#arrive turbo:before-stream-render@document->learning--writing#keepPlace " \
         "turbo:before-morph-element->learning--writing#keepOpen " \
-        "learning--preview:signed-out->identity--session#show" } do %>
+        "learning--preview:signed-out->identity--session#show learning--order:signed-out->identity--session#show" } do %>
   <header class="editor__header">
     <%= link_to "Gestão de cursos", manage_courses_path, class: "lesson__course" %>
     <%= render "learning/manage/courses/details", course: @course, instructors: @instructors %>
@@ -14,10 +14,21 @@
 
   <%= render "learning/manage/publications/publication", course: @course %>
 
-  <section class="editor__content" aria-labelledby="sections_title">
+  <section class="editor__content" aria-labelledby="sections_title" data-controller="learning--order"
+    data-action="turbo:before-stream-render@document->learning--order#keepOrder">
     <h2 id="sections_title" class="editor__title" tabindex="-1">Módulos e aulas</h2>
     <%= render "learning/manage/sections/list", course: @course %>
     <p class="editor__none">O curso começa por um módulo. Dê um título a ele, e depois adicione as aulas.</p>
     <%= render "learning/manage/sections/new_section", course: @course, section: Learning::Section.for_form %>
+
+    <%# Onde o que está sendo arrastado vai ficar. %>
+    <div class="move__marker" hidden data-learning--order-target="marker"></div>
+    <p class="visually-hidden" role="status" data-learning--order-target="status"></p>
+    <p class="notice session-notice" role="alert" hidden data-learning--order-target="changed">
+      Outra pessoa mudou este curso, e nada foi movido. A lista mostra a ordem atual.
+    </p>
+    <p class="notice session-notice" role="alert" hidden data-learning--order-target="failed">
+      A nova ordem não foi salva. A lista voltou à última ordem salva. Tente de novo ou, se continuar assim, recarregue a página.
+    </p>
   </section>
 <% end %>

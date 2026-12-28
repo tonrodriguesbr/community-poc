@@ -237,6 +237,29 @@ class Learning::ConcurrencyTest < ActiveSupport::TestCase
     assert_equal [ "Dois" ], Learning::Lesson.where(submission_token: token).pluck(:title)
   end
 
+  test "two people moving lessons at once make both moves, without repeating a position" do
+    course = create_course(sections: [ 3 ])
+    section, (first, second, third) = course.sections.first, course.lessons.to_a
+
+    results = while_uncommitted(-> { course.move_lesson(third, section_id: section.id, before: first.id) }) do
+      Learning::Course.find(course.id).move_lesson(Learning::Lesson.find(first.id), section_id: section.id)
+    end
+
+    assert_equal [ :moved, :moved ], results
+    assert_equal [ [ third, 1 ], [ second, 2 ], [ first, 3 ] ], course.lessons.map { [ it, it.position ] }
+  end
+
+  test "a lesson added while another one moves goes to the end" do
+    section, first = @course.sections.first, @course.first_lesson
+
+    _, added = while_uncommitted(-> { @course.move_lesson(first, section_id: section.id) }) do
+      Learning::Section.find(section.id).add_lesson(kind: "text", title: "Nova", body: "Texto")
+    end
+
+    assert_equal added, @course.lessons.last
+    assert_equal [ 1, 2, 3 ], @course.lessons.map(&:position)
+  end
+
   test "two first positions at once keep one record" do
     lesson = @course.first_lesson
     enroll(ANA, @course)

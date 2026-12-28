@@ -282,7 +282,7 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 - [ ] Criar curso exige pelo menos um instrutor (feito); o admin pode trocar a equipe depois (parte 2)
 - [x] Cada instrutor acessa e edita só os cursos em que foi colocado
 - [ ] Editar (título, descrição e assunto) curso (feito) e arquivar (parte 2)
-- [ ] Criar, editar e remover (feito) e reordenar (parte 2) módulos e aulas na mesma tela
+- [x] Criar, editar, remover e reordenar módulos e aulas na mesma tela
 - [x] Aula de vídeo: colar o link do YouTube e ver a prévia
 - [x] Aula de texto
 - [x] Rascunho e publicação; não dá para publicar um curso sem aulas
@@ -473,6 +473,8 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | Uma aula já começada pode trocar de vídeo, com uma confirmação que vale só para aquele vídeo: a posição de todos volta ao início, sem volta. Substitui a decisão que proibia a troca |
 | 2026-12-28 | Uma pergunta com minuto guarda de que vídeo ele é. Se a aula trocou de vídeo, o minuto aparece com "do vídeo anterior", sem link: apagá-lo perderia o que a pessoa marcou, e o link abriria o trecho errado |
 | 2026-12-28 | O vídeo entra no índice único da pergunta de aula: o mesmo texto no mesmo minuto de outro vídeo é outra pergunta |
+| 2026-12-28 | Mudar a ordem envia só o item e o que fica depois dele. Enviar a lista inteira apagaria o que outra pessoa mudou no mesmo instante |
+| 2026-12-28 | Arrastar é feito com os eventos de ponteiro do navegador, sem biblioteca: servem para mouse e dedo. "Subir" e "Descer" fazem o mesmo pelo teclado |
 
 ## Em aberto
 

@@ -52,7 +52,7 @@ flowchart TD
 
     F --> G["Adiciona módulo"] --> F
     F --> H["Adiciona aula a um módulo"] --> I(["Ver fluxo 3"])
-    F --> J["Arrasta para reordenar"]
+    F --> J["Arrasta, ou usa Subir e Descer"]
     J --> K["Salva a nova ordem"]
     K --> L{"Salvou?"}
     L -->|"sim"| F
@@ -77,6 +77,16 @@ A busca só encontra quem já tem conta, por parte do nome, sem diferenciar mai�
 - **Falha ou sessão encerrada:** a página fica, com o que foi escrito e um aviso.
 
 No editor, cada formulário abre no próprio lugar, e uma ação troca só o que mudou: dá para adicionar um módulo no meio de uma aula sem perder o texto. Vale o mesmo cuidado com reenvio, falha e sessão. O título de um módulo tem até 120 letras. Com duas pessoas adicionando ao mesmo tempo, as duas coisas ficam.
+
+**Mudar a ordem** de um módulo ou de uma aula:
+
+- **Arrastar:** pela alça ao lado do título, com o mouse ou com o dedo. Fora dela, a página rola normalmente. Uma linha mostra onde o item vai ficar, e Esc desiste.
+- **"Subir" e "Descer":** uma posição por clique, também pelo teclado. O foco fica no botão, e o leitor de tela ouve a nova posição.
+- **Para onde:** a aula pode ir para outro módulo do mesmo curso, também um vazio. A primeira de um módulo sobe para o fim do de cima, e a última desce para o começo do de baixo. O módulo leva as aulas dele.
+- **Com um formulário aberto:** dá para mover também o item que está sendo editado, e o texto fica.
+- **Se não salvou:** por falha ou sessão encerrada, a lista volta à última ordem salva e avisa.
+- **Duas pessoas ao mesmo tempo:** valem as duas mudanças. Se o lugar escolhido não existe mais, porque outra pessoa removeu, arquivou ou moveu a aula de referência, nada é movido, e a lista mostra a ordem atual.
+- **Aulas arquivadas:** não se movem nem contam na numeração.
 
 ### Trocar os instrutores
 
@@ -227,7 +237,7 @@ flowchart TD
     class D,F,H,K,N,P fim
 ```
 
-Uma aula com progresso de algum aluno não é apagada: "Remover" explica por quê e oferece arquivar. Para trocar de vídeo, ela pede uma confirmação. O título, o texto e o nome do canal podem mudar sem aviso. Sem progresso, a aula pode sair ou trocar de vídeo direto, também em um curso com alunos.
+Uma aula com progresso de algum aluno não é apagada: "Remover" explica por quê e oferece arquivar. Para trocar de vídeo, ela pede uma confirmação. O título, o texto, o nome do canal e a ordem podem mudar sem aviso. Uma aula movida, também para outro módulo, leva o progresso e as perguntas, e a próxima aula de cada aluno segue a ordem nova. Sem progresso, a aula pode sair ou trocar de vídeo direto, também em um curso com alunos.
 
 - **Confirmação:** diz o título e, em um módulo, as aulas que saem junto. Se alguém pôs ou tirou uma aula dele depois, nada é apagado nem arquivado, e a pergunta volta com a lista atual.
 - **Última aula de um curso publicado ou arquivado:** não pode sair nem ser arquivada.

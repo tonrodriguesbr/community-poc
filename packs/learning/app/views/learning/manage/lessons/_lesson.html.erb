@@ -1,4 +1,5 @@
 <%# locals: (lesson:, focus: false, **) -%>
-<li id="lesson_<%= lesson.id %>_item" class="editor-lesson">
+<li id="lesson_<%= lesson.id %>_item" class="editor-lesson" data-id="<%= lesson.id %>" data-position-url="<%= manage_lesson_position_path(lesson) %>">
   <%= render "learning/manage/lessons/details", lesson:, focus: %>
+  <%= render "learning/manage/sections/move", item: "lesson_#{lesson.id}" unless lesson.archived? %>
 </li>

@@ -1,6 +1,9 @@
 <%# locals: (section:, focus: false, **) -%>
-<li id="section_<%= section.id %>_item" class="editor-section">
-  <%= render "learning/manage/sections/heading", section:, focus: %>
+<li id="section_<%= section.id %>_item" class="editor-section" data-id="<%= section.id %>" data-position-url="<%= manage_section_position_path(section) %>">
+  <div class="editor-section__top">
+    <%= render "learning/manage/sections/heading", section:, focus: %>
+    <%= render "learning/manage/sections/move", item: "section_#{section.id}" %>
+  </div>
   <ol id="section_<%= section.id %>_lessons" class="editor-section__lessons">
     <%= render partial: "learning/manage/lessons/lesson", collection: section.active_lessons, as: :lesson %>
   </ol>
