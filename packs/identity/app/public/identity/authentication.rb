@@ -29,7 +29,14 @@ module Identity
       end
 
       def require_authentication
-        redirect_to login_path unless authenticated?
+        return if authenticated?
+
+        session[:return_to] = ReturnPath.for(request.fullpath) if navigation?
+        redirect_to login_path
       end
+
+      # Só guarda o que a pessoa abriu. O Turbo também pede páginas quando o mouse passa
+      # sobre um link, e isso apagaria o endereço guardado.
+      def navigation? = request.get? && request.headers["X-Sec-Purpose"] != "prefetch"
   end
 end

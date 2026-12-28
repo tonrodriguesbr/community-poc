@@ -1,5 +1,8 @@
 module Identity
   class ApplicationController < ::ApplicationController
+    ATTEMPTS = { to: 10, within: 3.minutes }
+    TOO_MANY_ATTEMPTS = "Muitas tentativas. Tente de novo em 3 minutos."
+
     include Authentication
 
     private
@@ -14,6 +17,14 @@ module Identity
         current_session.destroy
         @current_session = nil
         cookies.delete(:session_id)
+      end
+
+      def redirect_to_requested_page
+        redirect_to ReturnPath.for(session.delete(:return_to)), status: :see_other
+      end
+
+      def redirect_authenticated
+        redirect_to root_path if authenticated?
       end
   end
 end

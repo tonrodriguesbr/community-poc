@@ -5,4 +5,11 @@
     <h1>Entrar</h1>
     <p>Ainda não tem conta? <%= link_to "Criar conta", signup_path %></p>
   </header>
+
+  <%= form_with url: login_path, class: "auth__form", html: { novalidate: true } do %>
+    <%= render "ui/notice", message: @notice if @notice %>
+    <%= render "ui/field", name: "email", label: "E-mail", type: "email", value: params[:email], autocomplete: "email" %>
+    <%= render "ui/field", name: "password", label: "Senha", type: "password", autocomplete: "current-password" %>
+    <%= render "ui/button", label: "Entrar" %>
+  <% end %>
 </section>
