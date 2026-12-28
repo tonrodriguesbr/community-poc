@@ -10,9 +10,9 @@
     <%= render "ui/progress", percent: position * 100 / steps.size, label: "Etapa #{position} de #{steps.size}" %>
     <%= render "identity/onboarding_steps/#{steps.fetch(@step)}", user: @user %>
 
-    <%# "Continuar" vem primeiro: é o botão que o Enter aciona. Os dois gravam o que está na tela. %>
+    <%# O dourado vem primeiro: é o botão que o Enter aciona. Os dois gravam o que está na tela. %>
     <div class="onboarding__actions">
-      <%= render "ui/button", label: "Continuar" %>
+      <%= render "ui/button", label: position == steps.size ? "Concluir" : "Continuar" %>
       <%= render "ui/button", label: "Preencher depois", variant: :secondary, name: "later", value: "1" %>
     </div>
   <% end %>

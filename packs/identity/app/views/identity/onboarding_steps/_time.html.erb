@@ -1,0 +1,23 @@
+<%# locals: (user:) -%>
+<% content_for :title, "Tempo" %>
+<header class="onboarding__intro">
+  <h1>Tempo</h1>
+  <p>Só você vê esta resposta. Com menos de 1 hora, Sua semana começa pelo incidente.</p>
+</header>
+
+<%= render "ui/notice", message: user.errors.full_messages_for(:weekly_time).first if user.errors.any? %>
+
+<% options = { "under_1h" => "Menos de 1 hora", "from_1h_to_3h" => "De 1 a 3 horas", "over_3h" => "Mais de 3 horas",
+     "" => "Prefiro não dizer" } %>
+<% chosen = user.weekly_time_in_database.to_s %>
+<fieldset class="options">
+  <legend class="options__question">Quanto tempo você tem por semana?</legend>
+  <div class="options__grid options__grid--single">
+    <% options.each do |value, label| %>
+      <label class="options__option">
+        <%= radio_button_tag :weekly_time, value, value == chosen, id: nil %>
+        <span><%= label %></span>
+      </label>
+    <% end %>
+  </div>
+</fieldset>

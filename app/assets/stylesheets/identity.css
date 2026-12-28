@@ -45,6 +45,10 @@
   padding: 0 1px 1px 0;
 }
 
+.options__grid--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .options__option {
   display: flex;
   align-items: baseline;
@@ -116,5 +120,9 @@
 
   .options__grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .options__grid--single {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -7,7 +7,10 @@ module Practice
   def self.weekly_incident(user_id)
     investigation = Investigation.to_suggest(user_id:) or return
 
+    # Quem tem pouco tempo começa pelo que cabe nele, até concluir.
+    comes_first = !investigation.diagnosed? && Identity.preferences(user_id).short_on_time?
+
     WeeklyIncident.new(id: investigation.incident_id, title: investigation.title,
-      this_week: investigation.this_week?, state: investigation.state)
+      this_week: investigation.this_week?, state: investigation.state, comes_first:)
   end
 end

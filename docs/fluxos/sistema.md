@@ -46,7 +46,7 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 | `Identity` | `profiles(ids)` | Nome, o que faz e em que trabalha agora, em lote. Nunca traz o e-mail nem o tempo por semana. Cada `Identity::Profile` também dá as iniciais. Não garante a ordem e não traz contas que não existem |
 | `Identity` | `profile_by_email(email)` | O perfil da conta com esse e-mail, ou nulo. Usada só pelo seed, para achar os instrutores e os membros fictícios |
 | `Identity` | `topics` | Lista fixa de assuntos, para interesses, cursos e conversas. Cada `Identity::Topic` tem a `key`, que as tabelas guardam, e o `name`, que as telas mostram |
-| `Identity` | `preferences(user_id)` | Um `Identity::Preferences` com os assuntos que a pessoa quer aprender. Sem conta com esse ID, vem tudo vazio. Os assuntos em que pode ajudar entram no M3, com quem os usa. Usada só para montar a tela da própria pessoa |
+| `Identity` | `preferences(user_id)` | Um `Identity::Preferences` com os assuntos que a pessoa quer aprender e o tempo por semana, com `short_on_time?` para menos de 1 hora. Sem conta com esse ID, vem tudo vazio. Os assuntos em que pode ajudar entram no M3, com quem os usa. Usada só para montar a tela da própria pessoa |
 | `Identity` | `admin?(user_id)` | Liberar a criação de cursos e o acesso a todos eles |
 | `Identity` | `search_profiles(term)` | Admin busca quem será instrutor |
 | `Learning` | `courses(ids)` | Título de cada curso e se está publicado, em lote, para o link nos incidentes. Não garante a ordem e não traz cursos que não existem |
@@ -58,7 +58,7 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 | `Learning` | `continue_watching(user_id)` | Sua semana: a aula onde a pessoa parou e o segundo salvo, no curso em andamento com a atividade mais recente. Nulo se não houver |
 | `Learning` | `suggested_courses(user_id)` | Sua semana: até 2 cursos publicados, primeiro os dos assuntos que a pessoa quer aprender e, em cada grupo, na ordem do catálogo. Sem os que ela já fez, faz ou ensina |
 | `Community` | `relevant_questions(user_id:, limit: 3)` | Sua semana: conversas dos cursos da pessoa e do espaço geral; cada item traz o motivo |
-| `Practice` | `weekly_incident(user_id)` | Sua semana: incidente a mostrar, se é o desta semana e em que ponto a pessoa está. Nunca a causa real nem a explicação. Nulo se não houver |
+| `Practice` | `weekly_incident(user_id)` | Sua semana: incidente a mostrar, se é o desta semana em que ponto a pessoa está e se ele vem antes dos cursos (`comes_first`), para quem tem menos de 1 hora e não o concluiu. Nunca a causa real nem a explicação. Nulo se não houver |
 
 **Eventos:** nenhum por enquanto, porque nenhum módulo precisa reagir a outro que não o conhece. Se um fluxo passar a precisar, siga a regra 4 do [ROADMAP](../../ROADMAP.md#regras) e liste o evento aqui.
 
@@ -78,7 +78,7 @@ erDiagram
         string role "member ou admin, a partir do M4"
         string headline "o que faz; opcional, até 60 caracteres"
         string current_work "opcional, até 140 caracteres"
-        string weekly_time "opcional; só a própria pessoa vê"
+        string weekly_time "under_1h, from_1h_to_3h, over_3h; opcional; só a própria pessoa vê"
         datetime onboarding_dismissed_at "dispensou o aviso"
         datetime created_at "quando criou a conta"
         datetime updated_at

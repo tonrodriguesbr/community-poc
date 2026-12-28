@@ -165,6 +165,35 @@ class Identity::UserTest < ActiveSupport::TestCase
     assert_raises(ActiveRecord::RecordNotUnique) { user.interests.create!(kind: "learn", topic: "rails") }
   end
 
+  test "stores the time per week, and nothing for who prefers not to say" do
+    user = create_user
+    %w[ under_1h from_1h_to_3h over_3h ].each do |weekly_time|
+      assert user.update(weekly_time:)
+      assert_equal weekly_time, user.reload.preferences.weekly_time
+    end
+
+    assert user.update(weekly_time: "")
+    assert_nil user.reload.weekly_time
+  end
+
+  test "refuses a time outside the list, and so does the database" do
+    user = create_user(weekly_time: "over_3h")
+
+    assert_not user.update(weekly_time: "10h")
+    assert_equal [ "O tempo por semana não está na lista" ], user.errors.full_messages
+    assert_equal "over_3h", user.reload.weekly_time
+    assert_raises(ActiveRecord::StatementInvalid) do
+      Identity::User.transaction(requires_new: true) { Identity::User.connection.execute("UPDATE identity_users SET weekly_time = '10h'") }
+    end
+  end
+
+  test "the time per week never leaves in what describes the person to others" do
+    user = create_user(weekly_time: "under_1h")
+
+    assert_not_includes Identity::Profile.members, :weekly_time
+    assert_not_includes Identity.profiles([ user.id ]).sole.to_h.values, "under_1h"
+  end
+
   test "the topics of one person do not change the ones of another" do
     ana, beto = create_user, create_user(email: "beto@x.com")
     beto.choose_topics(learn: %w[ jobs ])

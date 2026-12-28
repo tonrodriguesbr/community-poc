@@ -49,7 +49,11 @@
 
 .week__minute {
   padding: 2px 8px;
-  border: 1px solid currentColor;
+  border: 1px solid var(--gold);
+}
+
+.week__block--main .week__minute {
+  border-color: currentColor;
 }
 
 .week__title {

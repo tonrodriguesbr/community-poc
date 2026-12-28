@@ -5,6 +5,9 @@ module Identity
     has_many :sessions, dependent: :delete_all
     has_many :interests, dependent: :delete_all
 
+    # Vazio é "Prefiro não dizer", e vira nil. Só a própria pessoa vê.
+    enum :weekly_time, %w[ under_1h from_1h_to_3h over_3h ].index_by(&:itself), validate: { allow_nil: true }
+
     normalizes :name, with: ->(name) { name.strip }
     normalizes :email, with: ->(email) { email.strip.downcase }
     normalizes :headline, :current_work, with: ->(text) { text.strip.presence }
@@ -64,7 +67,7 @@ module Identity
       true
     end
 
-    def preferences = Preferences.new(learning_topics: topics("learn").map(&:key))
+    def preferences = Preferences.new(learning_topics: topics("learn").map(&:key), weekly_time:)
 
     def profile = Profile.new(id:, name:, headline:, current_work:)
   end

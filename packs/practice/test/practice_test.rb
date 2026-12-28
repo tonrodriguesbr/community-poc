@@ -3,6 +3,7 @@ require_relative "incident_factory"
 
 class PracticeTest < ActiveSupport::TestCase
   include IncidentFactory
+  include PreferencesTestHelper
 
   setup { travel_to Time.zone.local(2026, 12, 30, 10) }
 
@@ -10,7 +11,7 @@ class PracticeTest < ActiveSupport::TestCase
     incident = create_incident
     create_incident(published_on: MONDAY - 7)
     assert_equal Practice::WeeklyIncident.new(id: incident.id, title: "Checkout lento", this_week: true,
-      state: :not_started), Practice.weekly_incident(ANA)
+      state: :not_started, comes_first: false), Practice.weekly_incident(ANA)
 
     open_clue(ANA, incident.clues.first)
     assert_equal :investigating, Practice.weekly_incident(ANA).state
@@ -47,6 +48,37 @@ class PracticeTest < ActiveSupport::TestCase
     create_incident(published_on: MONDAY + 7)
 
     assert_nil Practice.weekly_incident(ANA)
+  end
+
+  test "comes first for who has less than 1 hour, until finished" do
+    incident = create_incident
+
+    with_preferences(ANA, weekly_time: "under_1h") do
+      assert Practice.weekly_incident(ANA).comes_first
+      assert_not Practice.weekly_incident(BETO).comes_first
+
+      open_clue(ANA, incident.clues.first)
+      assert Practice.weekly_incident(ANA).comes_first
+
+      diagnose(ANA, incident, incident.causes.first)
+      assert_not Practice.weekly_incident(ANA).comes_first
+    end
+  end
+
+  test "one of another week comes first too" do
+    create_incident(published_on: MONDAY - 7)
+
+    with_preferences(ANA, weekly_time: "under_1h") do
+      assert_equal [ false, true ], Practice.weekly_incident(ANA).then { [ it.this_week, it.comes_first ] }
+    end
+  end
+
+  test "does not come first for who has more time or did not say" do
+    create_incident
+
+    [ "from_1h_to_3h", "over_3h", nil ].each do |weekly_time|
+      with_preferences(ANA, weekly_time:) { assert_not Practice.weekly_incident(ANA).comes_first, weekly_time.inspect }
+    end
   end
 
   private

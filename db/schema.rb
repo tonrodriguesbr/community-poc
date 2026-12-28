@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_150002) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_150003) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -39,7 +39,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_150002) do
     t.datetime "updated_at", null: false
     t.string "headline", limit: 60
     t.string "current_work", limit: 140
+    t.string "weekly_time"
     t.index ["email"], name: "index_identity_users_on_email", unique: true
+    t.check_constraint "weekly_time::text = ANY (ARRAY['under_1h'::character varying, 'from_1h_to_3h'::character varying, 'over_3h'::character varying]::text[])", name: "identity_users_weekly_time_known"
   end
 
   create_table "learning_course_instructors", force: :cascade do |t|

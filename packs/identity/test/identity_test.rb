@@ -34,6 +34,14 @@ class IdentityTest < ActiveSupport::TestCase
     [ 0, nil ].each { assert_empty Identity.preferences(it).learning_topics }
   end
 
+  test "is short on time only with less than 1 hour" do
+    { "under_1h" => true, "from_1h_to_3h" => false, "over_3h" => false, nil => false }.each do |weekly_time, short|
+      @ana.update!(weekly_time:)
+      assert_equal short, Identity.preferences(@ana.id).short_on_time?, weekly_time.inspect
+    end
+    assert_equal false, Identity.preferences(0).short_on_time?
+  end
+
   private
     def create_user(name, email) = Identity::User.create!(name:, email:, password: "segredo-da-ana")
 end

@@ -29,6 +29,7 @@ module Identity
         case @step
         when "apresentacao" then @user.update(params.permit(:headline, :current_work))
         when "assuntos" then @user.choose_topics(**params.permit(learn: [], help: []).to_h.symbolize_keys)
+        when "tempo" then @user.update(params.permit(:weekly_time))
         end
       end
 
