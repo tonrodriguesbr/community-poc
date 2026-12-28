@@ -13,5 +13,8 @@ __pycache__/
 /config/*.key
 /config/credentials/*.key
 
+# Planos e revisões da skill tlc-spec-lean: ficam só na máquina.
+/.specs/
+
 # Restos do navegador usado para verificar as telas.
 /.playwright-mcp/
