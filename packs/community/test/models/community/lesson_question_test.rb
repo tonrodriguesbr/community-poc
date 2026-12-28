@@ -230,6 +230,22 @@ class Community::LessonQuestionTest < ActiveSupport::TestCase
     assert_equal 1, course_list.people_waiting(except: ANA)
   end
 
+  test "counts every question without an answer, as the filtered list shows them" do
+    assert_equal 0, course_list.unanswered_count
+
+    mine, answered = ask(user_id: ANA), ask(user_id: BETO)
+    ask(user_id: ANA, body: "Outra")
+    ask(user_id: STRANGER, lesson_id: 20)
+    # Uma resposta basta, mesmo sem ser aceita.
+    reply(answered)
+
+    assert_equal 2, course_list.unanswered_count
+    assert_equal 2, course_list(unanswered: "1").questions.size
+
+    reply(mine, user_id: ANA)
+    assert_equal 1, course_list.unanswered_count
+  end
+
   # Mudar
 
   test "editing a question changes only its text" do

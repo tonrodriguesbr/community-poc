@@ -287,7 +287,7 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 - [x] Aula de texto
 - [x] Rascunho e publicação; não dá para publicar um curso sem aulas
 - [x] Aula que já tem progresso de alunos é arquivada, não apagada, e pode ser restaurada
-- [ ] A Gestão de cursos mostra quantas perguntas de cada curso estão sem resposta
+- [x] A Gestão de cursos mostra quantas perguntas de cada curso estão sem resposta
 
 **Pronto quando:** crio um curso com 2 módulos e 4 aulas pela tela, publico, e outra conta consegue fazer esse curso até o fim.
 

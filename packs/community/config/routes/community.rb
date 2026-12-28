@@ -11,6 +11,7 @@ scope module: :community, format: false, constraints: { id: /\d+/ } do
     resource :forum, path: "forum", only: :show do
       get :highlights, path: "destaques"
       get :waiting, path: "espera"
+      get :unanswered, path: "pendentes"
     end
   end
 

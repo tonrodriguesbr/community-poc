@@ -271,7 +271,12 @@ Trocar o vídeo de uma aula que alguém já começou:
 
 ## 6. Responder dúvidas dos alunos (M3)
 
-No M3, o instrutor chega ao fórum pela página do curso. A entrada pela Gestão de cursos, com a contagem, vem no M4.
+O instrutor chega ao fórum pela página do curso ou pela Gestão de cursos. Lá, cada curso publicado ou arquivado mostra quantas perguntas não têm nenhuma resposta, com o link para o fórum já filtrado por elas:
+
+- **O que conta:** toda pergunta sem resposta, também a da própria pessoa e a de uma aula que saiu do curso. Uma pergunta com resposta não aceita não conta.
+- **Nenhuma esperando:** aparece só "Abrir o fórum".
+- **Rascunho:** não mostra nada, porque ainda não tem alunos.
+- **Se a comunidade falhar:** a Gestão aparece inteira, sem a contagem.
 
 ```mermaid
 flowchart TD

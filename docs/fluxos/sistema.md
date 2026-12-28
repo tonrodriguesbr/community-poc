@@ -391,7 +391,7 @@ Os blocos do fórum só aparecem quando chegam com algo dentro. Eles se pedem so
 |---|---|---|
 | `_course_forum` | Página do curso | Duas conversas e o link para o fórum |
 | `_forum_waiting` | Catálogo, em cada curso a que a pessoa tem acesso | Quantas pessoas esperam ajuda |
-| `_forum_unanswered_count` | Gestão de cursos, a partir do M4 | Quantas perguntas estão sem resposta |
+| `_forum_unanswered_count` | Gestão de cursos, em cada curso publicado ou arquivado | Quantas perguntas estão sem resposta, com o link para o fórum filtrado; sem nenhuma, só o link para o fórum |
 
 Se `Community` falhar, o bloco não aparece, e o catálogo, a página do curso e a Gestão de cursos continuam funcionando.
 
