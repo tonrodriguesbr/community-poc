@@ -46,7 +46,7 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 | `Identity` | `profiles(ids)` | Nome, o que faz e em que trabalha agora, em lote. Nunca traz o e-mail nem o tempo por semana. Cada `Identity::Profile` também dá as iniciais. Não garante a ordem e não traz contas que não existem |
 | `Identity` | `profile_by_email(email)` | O perfil da conta com esse e-mail, ou nulo. Usada só pelo seed, para achar os instrutores e os membros fictícios |
 | `Identity` | `topics` | Lista fixa de assuntos, para interesses, cursos e conversas. Cada `Identity::Topic` tem a `key`, que as tabelas guardam, e o `name`, que as telas mostram |
-| `Identity` | `preferences(user_id)` | Um `Identity::Preferences` com os assuntos que a pessoa quer aprender e o tempo por semana, com `short_on_time?` para menos de 1 hora. Sem conta com esse ID, vem tudo vazio. Os assuntos em que pode ajudar entram no M3, com quem os usa. Usada só para montar a tela da própria pessoa |
+| `Identity` | `preferences(user_id)` | Um `Identity::Preferences` com os assuntos que a pessoa quer aprender e o tempo por semana, com `short_on_time?` para menos de 1 hora, e a etapa do primeiro acesso para lembrar (`pending_step`), nula se não falta nenhuma ou se o aviso foi encerrado. Sem conta com esse ID, vem tudo vazio. Os assuntos em que pode ajudar entram no M3, com quem os usa. Usada só para montar a tela da própria pessoa |
 | `Identity` | `admin?(user_id)` | Liberar a criação de cursos e o acesso a todos eles |
 | `Identity` | `search_profiles(term)` | Admin busca quem será instrutor |
 | `Learning` | `courses(ids)` | Título de cada curso e se está publicado, em lote, para o link nos incidentes. Não garante a ordem e não traz cursos que não existem |
@@ -79,7 +79,7 @@ erDiagram
         string headline "o que faz; opcional, até 60 caracteres"
         string current_work "opcional, até 140 caracteres"
         string weekly_time "under_1h, from_1h_to_3h, over_3h; opcional; só a própria pessoa vê"
-        datetime onboarding_dismissed_at "dispensou o aviso"
+        datetime onboarding_closed_at "concluiu a última etapa ou dispensou o aviso"
         datetime created_at "quando criou a conta"
         datetime updated_at
     }

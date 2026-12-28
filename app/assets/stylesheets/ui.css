@@ -35,6 +35,22 @@
   border-color: var(--mist-2);
 }
 
+/* Com a aparência de um link, para o que é menos importante que o resto da tela. */
+.button--text {
+  height: 32px;
+  padding: 0;
+  background: transparent;
+  color: var(--mist);
+  font-weight: 400;
+  text-decoration: underline;
+  text-decoration-color: var(--mist-2);
+  text-underline-offset: .2em;
+}
+
+.button--text:hover {
+  text-decoration-color: currentColor;
+}
+
 /* Para a ação de um bloco dourado, onde o botão dourado não apareceria. */
 .button--ink {
   background: var(--ink);

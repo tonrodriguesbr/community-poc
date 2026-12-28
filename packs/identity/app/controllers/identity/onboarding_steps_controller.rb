@@ -29,12 +29,17 @@ module Identity
         case @step
         when "apresentacao" then @user.update(params.permit(:headline, :current_work))
         when "assuntos" then @user.choose_topics(**params.permit(learn: [], help: []).to_h.symbolize_keys)
-        when "tempo" then @user.update(params.permit(:weekly_time))
+        when "tempo"
+          answers = params.permit(:weekly_time).to_h
+          later? ? @user.update(answers) : @user.finish_onboarding(answers)
         end
       end
 
+      # "Preencher depois".
+      def later? = params.key?(:later)
+
       def next_path
-        following = Onboarding.step_after(@step) unless params.key?(:later)
+        following = Onboarding.step_after(@step) unless later?
 
         if following
           onboarding_step_path(following)

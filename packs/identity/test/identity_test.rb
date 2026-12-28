@@ -34,6 +34,14 @@ class IdentityTest < ActiveSupport::TestCase
     [ 0, nil ].each { assert_empty Identity.preferences(it).learning_topics }
   end
 
+  test "tells the step to remind of, and none without an account" do
+    assert_equal "apresentacao", Identity.preferences(@ana.id).pending_step
+    assert_nil Identity.preferences(0).pending_step
+
+    @ana.close_onboarding
+    assert_nil Identity.preferences(@ana.id).pending_step
+  end
+
   test "is short on time only with less than 1 hour" do
     { "under_1h" => true, "from_1h_to_3h" => false, "over_3h" => false, nil => false }.each do |weekly_time, short|
       @ana.update!(weekly_time:)

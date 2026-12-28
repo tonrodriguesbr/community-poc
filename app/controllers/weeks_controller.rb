@@ -9,6 +9,7 @@ class WeeksController < ApplicationController
     @continue = Learning.continue_watching(current_user_id)
     @suggestions = @continue ? [] : Learning.suggested_courses(current_user_id)
     @incident = weekly_incident
+    @pending_step = Identity.preferences(current_user_id).pending_step
   end
 
   private

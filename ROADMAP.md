@@ -225,10 +225,10 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 
 **Primeiro acesso**
 
-- [ ] Depois do cadastro, três etapas opcionais: o que a pessoa faz e em que trabalha agora, o que quer aprender e em que pode ajudar, e quanto tempo tem por semana
-- [ ] "Preencher depois" em qualquer etapa, sem perder o que já foi escrito. Sua semana lembra quem não terminou, até a pessoa completar ou dispensar o aviso
-- [ ] A pessoa edita as respostas quando quiser, pelo próprio nome no menu
-- [ ] As respostas mudam Sua semana: curso sugerido pelo assunto, e o incidente em primeiro lugar para quem tem menos de 1 hora
+- [x] Depois do cadastro, três etapas opcionais: o que a pessoa faz e em que trabalha agora, o que quer aprender e em que pode ajudar, e quanto tempo tem por semana
+- [x] "Preencher depois" em qualquer etapa, sem perder o que já foi escrito. Sua semana lembra quem não terminou, até a pessoa completar ou dispensar o aviso
+- [x] A pessoa edita as respostas quando quiser, pelo próprio nome no menu
+- [x] As respostas mudam Sua semana: curso sugerido pelo assunto, e o incidente em primeiro lugar para quem tem menos de 1 hora
 
 **Pronto quando:** em uma tela, sem rolar, sei o que fazer esta semana. Investigo o incidente em até 10 minutos, dou o diagnóstico e vejo como os outros chegaram ao deles. Antes do diagnóstico, a causa real não aparece nem no HTML da página. Um incidente com data futura não abre. Quem adia todas as etapas do primeiro acesso usa a plataforma sem bloqueio. Remover o módulo `Practice` não exige mudar `Learning`.
 
@@ -400,6 +400,11 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | A contagem no resultado inclui a própria pessoa: "3 DE 8" conta com ela |
 | 2026-12-28 | Os incidentes anteriores ficam na página Incidentes, no menu de quem está logado, com o ponto em que a pessoa está em cada um |
 | 2026-12-28 | Sua semana mostra só o curso em andamento com a atividade mais recente ou, sem nenhum, até 2 sugestões, para caber em uma tela de celular sem rolar. Sem curso em andamento, o bloco dourado é o do incidente ainda não concluído |
+| 2026-12-28 | Tempo por semana em três faixas e "Prefiro não dizer". Só o corte de 1 hora muda Sua semana: o incidente vem antes de tudo, até ser concluído. As outras faixas dão uma resposta honesta a quem tem mais tempo |
+| 2026-12-28 | "O que você faz" é texto livre de até 60 caracteres, porque uma lista de cargos não diria "backend em uma fintech" |
+| 2026-12-28 | Concluir a última etapa encerra o aviso do primeiro acesso, mesmo com respostas em branco: quem chegou ao fim já decidiu não responder. Contas criadas antes também veem o aviso |
+| 2026-12-28 | Um curso pode ficar sem assunto e, nas sugestões, vem depois dos assuntos escolhidos. No seed, um curso é de PostgreSQL e o outro, de Rails |
+| 2026-12-28 | O cartão do primeiro acesso acompanha o que a pessoa digita, com um controller Stimulus na pasta nova `packs/identity/app/javascript` |
 
 ## Em aberto
 

@@ -67,7 +67,8 @@ flowchart TD
 | Tempo por semana: menos de 1 hora, de 1 a 3, mais de 3 ou "Prefiro não dizer" | Só a própria pessoa | Escolher a ação principal de Sua semana |
 
 - **Etapa em branco:** dá para continuar sem responder.
-- **Mudar depois:** a pessoa abre as mesmas etapas pelo próprio nome no menu, mesmo se dispensou o aviso.
+- **Mudar depois:** a pessoa abre as mesmas etapas pelo próprio nome no menu, mesmo se dispensou o aviso. Em tela estreita, o menu mostra as iniciais.
+- **Aviso em Sua semana:** aparece enquanto alguma etapa estiver sem resposta, também para contas criadas antes do primeiro acesso. "Agora não" e "Concluir" o encerram de vez, mesmo com etapas em branco. Uma etapa com só um dos campos preenchido conta como respondida.
 - **Quem veio de uma aula:** passa pelo primeiro acesso e depois volta para a aula. Vale para qualquer página que a pessoa tentava abrir, uma só vez, e sair da conta a esquece.
 - **"Preencher depois":** grava o que está na tela, como "Continuar". Só muda para onde a pessoa vai.
 - **Texto acima do limite:** a etapa mostra o erro no campo, com o texto ainda nele, e não grava nada.
@@ -100,7 +101,7 @@ flowchart TD
     class L,M,N,O fim
 ```
 
-No M2, a tela tem dois blocos: continuar e incidente. As conversas entram no M3.
+No M2, a tela tem dois blocos, continuar e incidente, e uma linha com o aviso do primeiro acesso para quem não terminou. As conversas entram no M3.
 
 As conversas são escolhidas nesta ordem, até completar três:
 

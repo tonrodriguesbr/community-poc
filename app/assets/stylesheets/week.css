@@ -9,7 +9,7 @@
 }
 
 .week__person {
-  margin-top: 8px;
+  margin-top: 4px;
   color: var(--paper);
   font-size: 17px;
 }
@@ -73,6 +73,15 @@
   line-height: 1.55;
 }
 
+.week__reminder {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 32px;
+  font-size: 14px;
+}
+
 .week__courses {
   display: grid;
   gap: 12px;
@@ -83,6 +92,10 @@
 @media (min-width: 800px) {
   .week {
     gap: 32px;
+  }
+
+  .week__person {
+    margin-top: 8px;
   }
 
   .week__blocks {

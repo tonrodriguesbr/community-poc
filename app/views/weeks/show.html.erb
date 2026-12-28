@@ -28,4 +28,6 @@
 
     <%= incident_block unless incident_first %>
   </div>
+
+  <%= render "weeks/reminder", step: @pending_step if @pending_step %>
 </div>

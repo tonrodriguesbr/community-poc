@@ -194,6 +194,50 @@ class Identity::UserTest < ActiveSupport::TestCase
     assert_not_includes Identity.profiles([ user.id ]).sole.to_h.values, "under_1h"
   end
 
+  test "reminds of the first step without an answer, and one field is enough to answer it" do
+    user = create_user
+    assert_equal "apresentacao", user.pending_step
+
+    user.update!(current_work: "Relatórios")
+    assert_equal "assuntos", user.pending_step
+    user.choose_topics(help: %w[ rails ])
+    assert_equal "tempo", user.pending_step
+    user.update!(weekly_time: "over_3h")
+    assert_nil user.pending_step
+
+    user.update!(current_work: nil)
+    assert_equal "apresentacao", user.pending_step
+    user.update!(headline: "Backend")
+    assert_nil user.pending_step
+  end
+
+  test "finishing the last step ends the reminder for good, even with everything blank" do
+    user = create_user
+    assert user.finish_onboarding(weekly_time: "")
+    assert_nil user.reload.pending_step
+
+    closed_at = user.onboarding_closed_at
+    travel(1.day) { user.finish_onboarding(weekly_time: "under_1h") }
+    user.update!(weekly_time: nil, headline: "")
+    assert_nil user.reload.pending_step
+    assert_equal closed_at, user.onboarding_closed_at
+  end
+
+  test "an error on the last step does not end the reminder" do
+    user = create_user(weekly_time: "over_3h")
+
+    assert_not user.finish_onboarding(weekly_time: "10h")
+    assert_equal [ "apresentacao", "over_3h" ], user.reload.then { [ it.pending_step, it.weekly_time ] }
+  end
+
+  test "dismissing ends the reminder of that person only, and twice is the same as once" do
+    ana, beto = create_user, create_user(email: "beto@x.com")
+    2.times { Identity::User.find(ana.id).close_onboarding }
+
+    assert_nil ana.reload.pending_step
+    assert_equal "apresentacao", beto.reload.pending_step
+  end
+
   test "the topics of one person do not change the ones of another" do
     ana, beto = create_user, create_user(email: "beto@x.com")
     beto.choose_topics(learn: %w[ jobs ])
