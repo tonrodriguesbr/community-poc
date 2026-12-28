@@ -11,13 +11,31 @@ export default class extends Controller {
     // Um link também passa por aqui, quando o Turbo o busca antes do clique.
     if (!event.target.matches("form, turbo-frame")) return
 
-    if (this.isSignedOut(event.detail.fetchResponse.response)) {
+    const { response } = event.detail.fetchResponse
+    const newToken = response.headers.get("X-CSRF-Token")
+
+    if (newToken && !this.resent) {
+      event.preventDefault()
+      this.resend(event.target, newToken)
+      return
+    }
+
+    // Um código novo que também não vale: o navegador não guarda os cookies, e ninguém fica com sessão.
+    this.resent = false
+    if (newToken || this.isSignedOut(response)) {
       event.preventDefault()
       this.noticeTarget.hidden = false
     } else if (!this.noticeTarget.hidden) {
       this.noticeTarget.hidden = true
       this.dispatch("resumed")
     }
+  }
+
+  // O Turbo envia o código que está no meta, junto com o do formulário, e basta um deles valer.
+  resend(form, token) {
+    this.resent = true
+    document.querySelector("meta[name=csrf-token]").content = token
+    form.addEventListener("turbo:submit-end", () => requestAnimationFrame(() => form.requestSubmit()), { once: true })
   }
 
   isSignedOut({ redirected, url }) {

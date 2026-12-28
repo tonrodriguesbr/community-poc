@@ -377,6 +377,7 @@ No espaço geral, a página é de `Community`, sem Turbo Frame nem chamada a `co
 - **Ordem das travas:** quem aceita ou apaga uma resposta trava antes a conversa, como quem a apaga. Em ordens diferentes, duas ações ao mesmo tempo ficariam uma à espera da outra. Quem chega depois de a conversa ser apagada recebe 404.
 - **Conversa apagada:** a busca responde 404 com o aviso, que entra no lugar do bloco.
 - **Sessão:** nem a busca nem a conexão renovam os 7 dias. Sem sessão, a página mantém as respostas e o texto e mostra um aviso.
+- **Cookies trocados com a página aberta:** com sessão válida, um envio recusado pelo código do formulário volta com um código novo, e a página envia de novo, sem perder o texto.
 - **Um só processo:** o adaptador é o `async`, em memória.
 
 Ao clicar em `12:34`, a discussão dispara o evento `video:seek` no navegador e o player de `Learning` escuta. No fórum do curso não há player, então a etiqueta é um link para a aula naquele minuto. `Community` pode apontar para uma rota de `Learning`, porque já depende dele.

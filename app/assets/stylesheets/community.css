@@ -263,9 +263,13 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-  /* No máximo 72 letras por linha: ch é a largura do "0", maior que a da letra média. */
-  max-width: 60ch;
   color: var(--paper);
+}
+
+/* No máximo 72 letras por linha: ch é a largura do "0", bem maior que a da letra média. O código usa a
+   largura toda, porque tem rolagem própria. */
+.markdown > :not(pre) {
+  max-width: 48ch;
 }
 
 .markdown__raw {

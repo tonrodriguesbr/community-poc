@@ -5,8 +5,7 @@ module Community
     # As conversas mudam o tempo todo, e quem saiu da conta não pode revê-las pelo botão voltar.
     before_action :no_store
 
-    # Sem os cookies, o envio é recusado antes de chegar ao login. Para a pessoa, é o mesmo caso.
-    rescue_from(ActionController::InvalidAuthenticityToken) { redirect_to login_path }
+    rescue_from ActionController::InvalidAuthenticityToken, with: :refuse_token
 
     rescue_from(NotAuthor) { head :forbidden }
 
@@ -14,6 +13,17 @@ module Community
     helper_method :list_params
 
     private
+      # O código que protege o formulário não vale mais, porque os cookies mudaram com a página aberta. Sem
+      # sessão, é o mesmo caso de quem saiu da conta. Com ela, a página recebe um código novo e envia de
+      # novo: levar a pessoa a outra tela apagaria o que ela escreveu.
+      def refuse_token
+        if authenticated? && request.format.turbo_stream?
+          head :unprocessable_content, "X-CSRF-Token" => form_authenticity_token
+        else
+          redirect_to login_path
+        end
+      end
+
       def set_question
         @question = Question.find(params[:question_id])
       end
