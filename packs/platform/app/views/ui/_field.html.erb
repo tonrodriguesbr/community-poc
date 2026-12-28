@@ -1,0 +1,16 @@
+<%# locals: (name:, label:, type: "text", value: nil, autocomplete: nil, hint: nil, error: nil) -%>
+<% note_id = "#{name}_note" if error || hint %>
+<div class="field">
+  <%= label_tag name, label, class: "field__label" %>
+  <%= text_field_tag name, value,
+        type: type,
+        autocomplete: autocomplete,
+        autofocus: error.present?,
+        class: [ "field__input", "field__input--error": error ],
+        aria: { invalid: (true if error), describedby: note_id } %>
+  <% if error %>
+    <%= tag.p error, id: note_id, class: "field__error" %>
+  <% elsif hint %>
+    <%= tag.p hint, id: note_id, class: "field__hint" %>
+  <% end %>
+</div>

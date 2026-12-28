@@ -42,7 +42,7 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 
 | Módulo | Chamada | Para quê |
 |---|---|---|
-| `Identity` | `Identity::Authentication` | Exigir login nos controllers dos outros módulos |
+| `Identity` | `Identity::Authentication` | Exigir login nos controllers dos outros módulos. Todas as ações exigem login; `allow_unauthenticated_access only:` abre exceções. Dá ao controller `authenticated?`, `current_user_id` e `current_profile` (um `Identity::Profile`, com `id` e `name`) |
 | `Identity` | `profiles(ids)` | Nome, o que faz e em que trabalha agora, em lote. Nunca traz o tempo por semana |
 | `Identity` | `topics` | Lista fixa de assuntos, para interesses, cursos e conversas |
 | `Identity` | `preferences(user_id)` | O que a pessoa quer aprender, em que pode ajudar, tempo por semana e se falta completar o primeiro acesso. Usada só para montar a tela da própria pessoa |

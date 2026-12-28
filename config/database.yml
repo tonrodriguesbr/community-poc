@@ -1,0 +1,24 @@
+# Em desenvolvimento e nos testes, o banco é o do compose.yaml.
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  host: localhost
+  port: 5434
+  username: postgres
+  password: postgres
+
+development:
+  <<: *default
+  database: community_poc_development
+
+test:
+  <<: *default
+  database: community_poc_test
+
+# Em produção, tudo vem do ambiente.
+production:
+  adapter: postgresql
+  encoding: unicode
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  url: <%= ENV["DATABASE_URL"] %>
