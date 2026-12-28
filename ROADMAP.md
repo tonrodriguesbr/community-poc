@@ -77,9 +77,10 @@ community-poc/
     │   │   ├── public/
     │   │   │   ├── identity.rb      # API pública
     │   │   │   └── identity/        # authentication.rb, profile.rb
-    │   │   ├── models/identity/     # user, session, interest
+    │   │   ├── models/identity/     # user, session, interest, onboarding
     │   │   ├── controllers/identity/
-    │   │   └── views/identity/
+    │   │   ├── views/identity/
+    │   │   └── javascript/          # cartão do primeiro acesso
     │   ├── config/
     │   │   ├── routes/identity.rb
     │   │   └── locales/             # nomes dos campos em português

@@ -1,0 +1,72 @@
+/* Telas de packs/identity: primeiro acesso */
+.onboarding {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+}
+
+.onboarding__step {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+}
+
+.onboarding__intro {
+  display: grid;
+  gap: 12px;
+}
+
+.onboarding__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.member-card {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  align-self: start;
+  padding: 28px 24px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.member-card__heading,
+.member-card__headline {
+  color: var(--slate);
+}
+
+.member-card__person {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.member-card__initials {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid var(--ink);
+  font: 500 16px/1 var(--font-mono);
+}
+
+.member-card__name {
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.member-card__headline {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+@media (min-width: 800px) {
+  .onboarding {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+    gap: 48px;
+  }
+}

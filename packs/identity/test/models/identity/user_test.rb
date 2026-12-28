@@ -90,10 +90,38 @@ class Identity::UserTest < ActiveSupport::TestCase
     assert_equal "[FILTERED]", filter.filter("password" => "segredo-da-ana")["password"]
   end
 
-  test "exposes only the id and the name to other modules" do
-    user = create_user(name: "Ana")
+  test "exposes the introduction to other modules, and never the email" do
+    user = create_user(name: "Ana", headline: "Backend em uma fintech", current_work: "Relatórios")
 
-    assert_equal({ id: user.id, name: "Ana" }, user.profile.to_h)
+    assert_equal({ id: user.id, name: "Ana", headline: "Backend em uma fintech", current_work: "Relatórios" },
+      user.profile.to_h)
+  end
+
+  # Primeiro acesso
+
+  test "stores the introduction without surrounding spaces, and a blank one as empty" do
+    user = create_user(headline: "  Backend ", current_work: "   ")
+    assert_equal [ "Backend", nil ], [ user.headline, user.current_work ]
+
+    user.update!(headline: "")
+    assert_nil user.reload.headline
+  end
+
+  test "accepts an introduction up to the limit, counted without the surrounding spaces" do
+    user = create_user(headline: " #{"é" * 60} ", current_work: "a" * 140)
+
+    assert_equal [ 60, 140 ], [ user.reload.headline.size, user.current_work.size ]
+  end
+
+  test "refuses an introduction over the limit and stores nothing of it" do
+    user = create_user(headline: "Backend", current_work: "Relatórios")
+
+    assert_not user.update(headline: "a" * 61, current_work: "Filas")
+    assert_equal [ "O que você faz precisa ter no máximo 60 caracteres" ], user.errors.full_messages
+    assert_not user.update(headline: "Frontend", current_work: "a" * 141)
+    assert_equal [ "Em que trabalha agora precisa ter no máximo 140 caracteres" ], user.errors.full_messages
+
+    assert_equal [ "Backend", "Relatórios" ], user.reload.then { [ it.headline, it.current_work ] }
   end
 
   test "authenticates with the right password, whatever the case of the email" do

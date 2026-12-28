@@ -61,14 +61,17 @@ flowchart TD
 
 | Resposta | Quem vê | Para que serve |
 |---|---|---|
-| O que faz | Todos os membros | Aparece junto do nome nas perguntas e respostas |
+| O que faz, em até 60 caracteres | Todos os membros | Aparece junto do nome nas perguntas e respostas |
 | Em que trabalha agora, em até 140 caracteres | Todos os membros | Mostra de onde a pessoa fala |
 | O que quer aprender e em que pode ajudar, por assunto | Todos os membros | Sugerir cursos e escolher conversas |
 | Tempo por semana | Só a própria pessoa | Escolher a ação principal de Sua semana |
 
 - **Etapa em branco:** dá para continuar sem responder.
 - **Mudar depois:** a pessoa abre as mesmas etapas pelo próprio nome no menu, mesmo se dispensou o aviso.
-- **Quem veio de uma aula:** passa pelo primeiro acesso e depois volta para a aula.
+- **Quem veio de uma aula:** passa pelo primeiro acesso e depois volta para a aula. Vale para qualquer página que a pessoa tentava abrir, uma só vez, e sair da conta a esquece.
+- **"Preencher depois":** grava o que está na tela, como "Continuar". Só muda para onde a pessoa vai.
+- **Texto acima do limite:** a etapa mostra o erro no campo, com o texto ainda nele, e não grava nada.
+- **Cartão ao lado da etapa:** mostra como a comunidade vai ver a pessoa e acompanha o que ela digita. Sem JavaScript, mostra o que está gravado.
 
 ## 2. Sua semana (M2)
 

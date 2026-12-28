@@ -42,8 +42,8 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 
 | Módulo | Chamada | Para quê |
 |---|---|---|
-| `Identity` | `Identity::Authentication` | Exigir login nos controllers dos outros módulos. Todas as ações exigem login; `allow_unauthenticated_access only:` abre exceções. Dá ao controller `authenticated?`, `current_user_id` e `current_profile` (um `Identity::Profile`, com `id` e `name`) |
-| `Identity` | `profiles(ids)` | Nome, o que faz e em que trabalha agora, em lote. Nunca traz o tempo por semana. Até o M2, só `id` e `name`. Não garante a ordem e não traz contas que não existem |
+| `Identity` | `Identity::Authentication` | Exigir login nos controllers dos outros módulos. Todas as ações exigem login; `allow_unauthenticated_access only:` abre exceções. Dá ao controller `authenticated?`, `current_user_id` e `current_profile` (um `Identity::Profile`) |
+| `Identity` | `profiles(ids)` | Nome, o que faz e em que trabalha agora, em lote. Nunca traz o e-mail nem o tempo por semana. Cada `Identity::Profile` também dá as iniciais. Não garante a ordem e não traz contas que não existem |
 | `Identity` | `profile_by_email(email)` | O perfil da conta com esse e-mail, ou nulo. Usada só pelo seed, para achar os instrutores e os membros fictícios |
 | `Identity` | `topics` | Lista fixa de assuntos, para interesses, cursos e conversas |
 | `Identity` | `preferences(user_id)` | O que a pessoa quer aprender, em que pode ajudar, tempo por semana e se falta completar o primeiro acesso. Usada só para montar a tela da própria pessoa |
@@ -76,7 +76,7 @@ erDiagram
         string email
         string password_digest "hash da senha, nunca a senha"
         string role "member ou admin, a partir do M4"
-        string headline "o que faz; opcional"
+        string headline "o que faz; opcional, até 60 caracteres"
         string current_work "opcional, até 140 caracteres"
         string weekly_time "opcional; só a própria pessoa vê"
         datetime onboarding_dismissed_at "dispensou o aviso"

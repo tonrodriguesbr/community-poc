@@ -14,7 +14,8 @@ module Identity
 
       if @user.register
         start_session_for @user
-        redirect_to_requested_page
+        session[:after_onboarding] = ReturnPath.keep(session.delete(:return_to), user_id: @user.id)
+        redirect_to onboarding_step_path(Onboarding.first_step), status: :see_other
       else
         render :new, status: :unprocessable_content
       end

@@ -17,6 +17,7 @@ module Identity
         current_session.destroy
         @current_session = nil
         cookies.delete(:session_id)
+        session.delete(:after_onboarding)
       end
 
       def redirect_to_requested_page

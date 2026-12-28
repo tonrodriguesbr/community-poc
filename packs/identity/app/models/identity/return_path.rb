@@ -15,5 +15,17 @@ module Identity
       path = path.to_s
       path.match?(INTERNAL) && path.to_json.bytesize <= MAX_BYTES ? path : HOME
     end
+
+    # Quem cria a conta passa antes pelo primeiro acesso, e a página pedida espera na sessão com o ID
+    # da pessoa: outra que entre depois no mesmo navegador não vai para lá.
+    def self.keep(path, user_id:) = { "user_id" => user_id, "path" => self.for(path) }
+
+    # Para onde ir no fim do primeiro acesso. Uma das próprias etapas não vale: a pessoa as repetiria.
+    def self.after_onboarding(kept, user_id:)
+      return HOME unless kept && kept["user_id"] == user_id
+
+      path = self.for(kept["path"])
+      path.start_with?("/primeiro-acesso/") ? HOME : path
+    end
   end
 end
