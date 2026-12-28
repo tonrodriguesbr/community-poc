@@ -17,6 +17,8 @@ module Practice
     # pista parte daqui.
     scope :published, -> { where(published_on: ..Date.current) }
 
+    scope :newest_first, -> { order(published_on: :desc) }
+
     def actual_cause = causes.find(&:actual?)
 
     private

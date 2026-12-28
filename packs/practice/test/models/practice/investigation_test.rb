@@ -79,6 +79,30 @@ class Practice::InvestigationTest < ActiveSupport::TestCase
     assert_nothing_recorded
   end
 
+  # Lista
+
+  test "lists the published incidents, newest first, each with where the person is" do
+    oldest = create_incident(published_on: MONDAY - 14, title: "Terceiro")
+    middle = create_incident(published_on: MONDAY - 7, title: "Segundo")
+    create_incident(published_on: MONDAY + 7, title: "Futuro")
+    open_clue(ANA, middle.clues.first)
+    diagnose(ANA, oldest, oldest.causes.first)
+    diagnose(BETO, @incident, @wrong)
+
+    assert_equal [ [ "Checkout lento", :not_started ], [ "Segundo", :investigating ], [ "Terceiro", :diagnosed ] ],
+      Practice::Investigation.of_each_incident(user_id: ANA).map { [ it.title, it.state ] }
+    assert_equal %i[ diagnosed not_started not_started ],
+      Practice::Investigation.of_each_incident(user_id: BETO).map(&:state)
+  end
+
+  test "listing records nothing, and has nothing to show before the first incident comes out" do
+    Practice::Investigation.of_each_incident(user_id: ANA)
+    assert_nothing_recorded
+
+    travel_to Time.zone.local(2026, 12, 27, 23, 59)
+    assert_empty Practice::Investigation.of_each_incident(user_id: ANA)
+  end
+
   # Diagnóstico
 
   test "without a cause of this incident, asks for one and records nothing" do

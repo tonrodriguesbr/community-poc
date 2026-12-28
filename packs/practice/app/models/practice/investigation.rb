@@ -26,12 +26,21 @@ module Practice
 
     scope :diagnosed, -> { where.not(diagnosed_at: nil) }
 
-    delegate :title, :situation, to: :incident
+    delegate :title, :situation, :published_on, to: :incident
 
     # A investigação da pessoa ou, se ela não começou, uma nova que não é gravada: abrir a página
     # não conta como começar. Incidente que ainda não saiu não existe para ninguém.
     def self.of(user_id:, incident_id:)
       find_or_initialize_by(user_id:, incident: Incident.published.find(incident_id))
+    end
+
+    # O mesmo para todos os incidentes que já saíram, do mais novo para o mais antigo.
+    def self.of_each_incident(user_id:)
+      started = where(user_id:).index_by(&:incident_id)
+
+      Incident.published.newest_first.map do |incident|
+        (started[incident.id] || new(user_id:)).tap { it.incident = incident }
+      end
     end
 
     # Registra a abertura uma só vez. Depois do diagnóstico, tudo já está à vista e nada conta mais.
@@ -62,6 +71,13 @@ module Practice
     end
 
     def diagnosed? = diagnosed_at.present?
+
+    # Em que ponto a pessoa está. A investigação só é gravada na primeira pista ou no diagnóstico.
+    def state
+      return :diagnosed if diagnosed?
+
+      persisted? ? :investigating : :not_started
+    end
 
     # A causa escolhida, ainda sem gravar. Se não for uma deste incidente, nil e o erro.
     def choose(cause_id)

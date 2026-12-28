@@ -288,7 +288,7 @@ flowchart TD
 ```
 
 - **Quem participa:** todo membro com conta, sem matrícula em curso nenhum.
-- **Quando sai:** um por semana, na segunda-feira, no fuso `America/Sao_Paulo`. Os anteriores continuam disponíveis para investigar.
+- **Quando sai:** um por semana, na segunda-feira, no fuso `America/Sao_Paulo`. Os anteriores continuam disponíveis na página Incidentes, no menu, com o ponto em que a pessoa está em cada um: não começou, investigando ou concluído.
 - **Pistas:** cada uma mostra só o tipo e o título até ser aberta, como `LOG · worker de pagamentos`. Dá para diagnosticar sem abrir nenhuma.
 - **Causas possíveis:** de 4 a 6, visíveis desde o início, e só uma é a real.
 - **Confirmação:** uma página à parte mostra a causa escolhida e avisa que não dá para trocar. "Voltar" leva ao caso, com a causa ainda marcada. Só confirmar grava.

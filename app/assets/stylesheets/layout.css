@@ -10,6 +10,7 @@
 
 .topbar__brand {
   font-weight: 600;
+  line-height: 1.2;
   letter-spacing: -.02em;
   text-decoration: none;
 }
@@ -17,6 +18,8 @@
 .topbar__nav {
   display: flex;
   align-items: center;
+  /* Em tela estreita, quem quebra a linha é a marca, e não os links. */
+  flex: none;
   gap: 20px;
   font-size: 14px;
 }

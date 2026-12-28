@@ -213,7 +213,7 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 - [x] Um diagnóstico por pessoa, escolhido entre 4 a 6 causas possíveis, sem poder trocar
 - [x] Depois do diagnóstico: a causa real, a explicação, o que os outros escolheram e que pistas abriram
 - [x] Sair no meio e retomar com as pistas já abertas
-- [ ] Incidentes anteriores continuam disponíveis
+- [x] Incidentes anteriores continuam disponíveis
 - [x] Seed com 3 incidentes e investigações de exemplo. As datas são relativas ao dia em que o seed roda: o mais novo sai na segunda-feira daquela semana, e os outros nas duas anteriores
 
 **Sua semana**
@@ -396,6 +396,7 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | Rodar o seed de novo em outra semana não move as datas dos incidentes: mover devolveria como "da semana" um caso que a pessoa já resolveu. Em troca, uma semana depois não há incidente novo, a não ser recriando o banco com `bin/setup --reset` |
 | 2026-12-28 | As investigações de exemplo ficam em 8 contas fictícias, criadas pelo seed de `Identity` com senha aleatória. Sem contas próprias, elas ocupariam os IDs de pessoas reais, que veriam o incidente como já feito |
 | 2026-12-28 | A contagem no resultado inclui a própria pessoa: "3 DE 8" conta com ela |
+| 2026-12-28 | Os incidentes anteriores ficam na página Incidentes, no menu de quem está logado, com o ponto em que a pessoa está em cada um |
 
 ## Em aberto
 

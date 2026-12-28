@@ -7,8 +7,8 @@ module IncidentFactory
 
   private
     # causes: quantas são. actual: a posição de cada causa real.
-    def build_incident(published_on: MONDAY, clues: 3, causes: 4, actual: [ 2 ], **)
-      Practice::Incident.new(title: "Checkout lento", situation: "Desde as 14h.", explanation: "Faltou o ANALYZE.",
+    def build_incident(published_on: MONDAY, clues: 3, causes: 4, actual: [ 2 ], title: "Checkout lento", **)
+      Practice::Incident.new(title:, situation: "Desde as 14h.", explanation: "Faltou o ANALYZE.",
         published_on:, **).tap do |incident|
         1.upto(clues) { |n| incident.clues.build(kind: "log", title: "Pista #{n}", body: "conteúdo #{n}", position: n) }
         1.upto(causes) { |n| incident.causes.build(description: "Causa #{n}", position: n, actual: n.in?(actual)) }

@@ -1,4 +1,29 @@
-/* Telas de packs/practice: incidente, confirmação e resultado */
+/* Telas de packs/practice: lista, incidente, confirmação e resultado */
+.incidents__intro {
+  max-width: 60ch;
+  margin-block: 16px 32px;
+}
+
+.incidents {
+  padding: 0;
+  border-top: var(--border-dark);
+  list-style: none;
+}
+
+.incidents__item {
+  display: grid;
+  gap: 8px;
+  padding: 20px 0;
+  border-bottom: var(--border-dark);
+}
+
+.incidents__title {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+}
+
 .incident {
   display: grid;
   gap: 40px;
@@ -233,6 +258,12 @@ label.causes__option:hover {
 }
 
 @media (min-width: 1000px) {
+  .incidents__item {
+    grid-template-columns: 120px minmax(0, 1fr) auto;
+    gap: 24px;
+    align-items: baseline;
+  }
+
   .incident {
     grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
     gap: 48px;
