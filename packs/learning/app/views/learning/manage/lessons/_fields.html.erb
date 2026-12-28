@@ -1,0 +1,25 @@
+<%# locals: (lesson:, prefix:, kinds:) -%>
+<%# Mais de um destes formulários pode estar aberto na mesma página: prefix deixa os IDs diferentes. -%>
+<% kind_error = lesson.errors[:kind].first %>
+<%= render "ui/field", name: "title", id: "#{prefix}_title", label: "Título da aula", value: lesson.title, autocomplete: "off",
+      autofocus: lesson.errors.empty?, error: lesson.errors.full_messages_for(:title).first %>
+
+<%= tag.fieldset class: "kinds", aria: { describedby: ("#{prefix}_kind_error" if kind_error) } do %>
+  <legend class="field__label">Tipo</legend>
+  <div class="kinds__options">
+    <% kinds.each do |kind| %>
+      <label class="kinds__option">
+        <%= radio_button_tag :kind, kind, lesson.kind == kind, id: "#{prefix}_kind_#{kind}", autofocus: kind_error && kind == kinds.first %>
+        <%= t("learning.kinds.#{kind}") %>
+      </label>
+    <% end %>
+  </div>
+  <%= tag.p kind_error, id: "#{prefix}_kind_error", class: "field__error" if kind_error %>
+<% end %>
+
+<%# O CSS mostra só os campos do tipo escolhido. %>
+<div class="editor-form__text">
+  <%= render "ui/text_area", name: "body", id: "#{prefix}_body", label: "Texto", value: lesson.body, rows: 12,
+        hint: "Até 20.000 letras, em Markdown. Para um bloco de código, escreva ``` em uma linha antes e em outra depois dele.",
+        error: lesson.errors.full_messages_for(:body).first %>
+</div>

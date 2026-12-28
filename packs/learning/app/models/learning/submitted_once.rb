@@ -5,6 +5,9 @@ module Learning
     extend ActiveSupport::Concern
 
     class_methods do
+      # Uma linha em branco para abrir um formulário, já com o código dele.
+      def for_form = new(submission_token: SecureRandom.uuid)
+
       # Entrega ao bloco a linha que este formulário já criou, ou uma nova, para ele preencher, e salva. Assim
       # fica o que foi enviado por último. Devolve a linha, com os erros, se não deu para salvar.
       def submit_once(token)

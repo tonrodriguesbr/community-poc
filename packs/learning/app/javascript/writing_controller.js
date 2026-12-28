@@ -30,15 +30,25 @@ export default class extends Controller {
     this.show(this.unavailableTarget)
   }
 
-  // O que fosse digitado entre o envio e a resposta sumiria com o formulário.
-  lock({ target }) {
-    this.setReadOnly(target, true)
+  // Um formulário abriu ou fechou no bloco dele, e o link usado saiu da tela com o foco. Quem abre um
+  // formulário já vai para o primeiro campo, pelo autofocus.
+  arrive({ target }) {
+    if (document.activeElement === document.body) target.querySelector("a, button")?.focus()
   }
 
-  // O Turbo desliga o botão durante o envio, e com isso o navegador tira o foco dele.
-  unlock({ target, detail: { formSubmission } }) {
+  // O que fosse digitado entre o envio e a resposta sumiria com o formulário. O foco sai do campo porque o
+  // Turbo o devolveria a ele, e não ao erro ou ao que foi criado.
+  lock({ target }) {
+    this.setReadOnly(target, true)
+    this.focused = document.activeElement
+    if (target.contains(this.focused)) this.focused.blur()
+  }
+
+  // Quando a resposta não troca os blocos da página, o foco volta para onde estava.
+  unlock({ target, detail: { fetchResponse } }) {
     this.setReadOnly(target, false)
-    if (document.activeElement === document.body) formSubmission.submitter?.focus()
+    const replaces = fetchResponse?.contentType?.startsWith("text/vnd.turbo-stream")
+    if (!replaces && document.activeElement === document.body) this.focused?.focus()
   }
 
   // Só um envio que grava deixa a dúvida se foi salvo.

@@ -34,12 +34,169 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 40px;
+  max-width: 880px;
 }
 
-.editor__header {
+.editor__header,
+.editor__details,
+.publication {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   justify-items: start;
+}
+
+.editor__content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.editor__title {
+  color: var(--paper);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+}
+
+/* O número de cada aula segue o curso inteiro, como o aluno a vê. */
+.editor__sections {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding: 0;
+  counter-reset: lesson;
+  list-style: none;
+}
+
+/* Os avisos de lista vazia somem quando entra o primeiro item, sem depender de quem o colocou. */
+.editor__sections:not(:has(> li)),
+.editor__sections:has(> li) + .editor__none,
+.editor-section__lessons:has(> li) + .editor-section__none {
+  display: none;
+}
+
+.editor-section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 24px 20px;
+  border: var(--border-dark);
+}
+
+.editor-section > turbo-frame {
+  display: block;
+}
+
+.editor-section__title {
+  color: var(--paper);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.editor-section__lessons {
+  padding: 0;
+  border-top: var(--border-dark);
+  list-style: none;
+}
+
+.editor-lesson {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: baseline;
+  padding: 12px 0;
+  border-bottom: var(--border-dark);
+  counter-increment: lesson;
+}
+
+.editor-lesson::before {
+  content: counter(lesson, decimal-leading-zero);
+  font: 400 12px/1.4 var(--font-mono);
+}
+
+.editor-lesson__details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+
+.editor-lesson__title {
+  color: var(--paper);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* Formulários e confirmações dentro do editor. */
+.editor-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding: 20px;
+  border: var(--border-dark);
+  background: var(--ink-2);
+}
+
+.editor-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+
+.editor-form:not(:has([name="kind"][value="text"]:checked)) .editor-form__text {
+  display: none;
+}
+
+/* Muda junto com o estado do curso, sem tocar no formulário aberto. */
+.editor:not(:has([data-status="published"])) .editor-form__live {
+  display: none;
+}
+
+.editor-form__live {
+  font-size: 14px;
+}
+
+.kinds {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.kinds > legend {
+  margin-bottom: 8px;
+  padding: 0;
+}
+
+.kinds__options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.kinds__option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: var(--border-dark);
+  color: var(--paper);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.kinds__option input {
+  accent-color: var(--gold);
+}
+
+.kinds__option:has(:checked) {
+  border-color: var(--blue);
+  background: var(--blue);
 }
 
 /* Quem vai ensinar: as pessoas escolhidas, a busca e o que ela trouxe. */

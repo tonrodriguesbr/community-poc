@@ -35,6 +35,27 @@ class Learning::ConcurrencyTest < ActiveSupport::TestCase
     assert_equal [ "Dois" ], Learning::Course.where(submission_token: token).pluck(:title)
   end
 
+  test "two people adding at once keep both sections and both lessons, in an order that does not change" do
+    add_section = ->(title) { Learning::Course.find(@course.id).add_section(title:) }
+    while_uncommitted(-> { add_section.("Um") }) { add_section.("Dois") }
+    assert_equal [ [ "Um", 2 ], [ "Dois", 3 ] ], @course.reload.sections.last(2).map { [ it.title, it.position ] }
+
+    section = @course.sections.first
+    add_lesson = ->(title) { Learning::Section.find(section.id).add_lesson(kind: "text", title:, body: "Texto") }
+    while_uncommitted(-> { add_lesson.("Um") }) { add_lesson.("Dois") }
+    assert_equal [ [ "Um", 3 ], [ "Dois", 4 ] ], section.reload.lessons.last(2).map { [ it.title, it.position ] }
+  end
+
+  test "the same lesson form sent twice at once creates one lesson" do
+    section, token = @course.sections.first, SecureRandom.uuid
+    add = ->(title) { Learning::Section.find(section.id).add_lesson(token:, kind: "text", title:, body: "Texto") }
+
+    first, second = while_uncommitted(-> { add.("Um") }) { add.("Dois") }
+
+    assert_equal first, second
+    assert_equal [ "Dois" ], Learning::Lesson.where(submission_token: token).pluck(:title)
+  end
+
   test "two first positions at once keep one record" do
     lesson = @course.first_lesson
     enroll(ANA, @course)

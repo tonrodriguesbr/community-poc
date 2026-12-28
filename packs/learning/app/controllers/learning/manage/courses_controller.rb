@@ -14,7 +14,7 @@ module Learning
       end
 
       def new
-        @course = Course.new(submission_token: SecureRandom.uuid)
+        @course = Course.for_form
         @instructors = []
       end
 

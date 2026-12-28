@@ -1,4 +1,4 @@
-<%# locals: (name:, label:, id: name, type: "text", value: nil, autocomplete: nil, maxlength: nil, hint: nil, error: nil) -%>
+<%# locals: (name:, label:, id: name, type: "text", value: nil, autocomplete: nil, maxlength: nil, hint: nil, error: nil, autofocus: error.present?) -%>
 <% note_id = "#{id}_note" if error || hint %>
 <div class="field">
   <%= label_tag id, label, class: "field__label" %>
@@ -7,7 +7,7 @@
         type: type,
         autocomplete: autocomplete,
         maxlength: maxlength,
-        autofocus: error.present?,
+        autofocus: autofocus,
         class: [ "field__input", "field__input--error": error ],
         aria: { invalid: (true if error), describedby: note_id } %>
   <% if error %>

@@ -13,7 +13,7 @@ flowchart TD
     C["Community<br/>perguntas, respostas, espaço geral, fórum do curso"]
     R["Practice<br/>incidente da semana"]
     I["Identity<br/>conta, sessão, papel, apresentação e interesses"]
-    P["Platform<br/>classes base, componentes visuais"]
+    P["Platform<br/>classes base, componentes visuais, Markdown"]
 
     APP --> L
     APP --> C
@@ -126,7 +126,7 @@ erDiagram
         string kind "video ou text"
         string external_video_id "só em vídeo; ID no provedor"
         string external_video_author "só em vídeo; canal, para o crédito"
-        text body "só em texto"
+        text body "só em texto; Markdown, como foi escrito"
         int position
         uuid submission_token "do formulário que a criou; opcional"
         datetime archived_at "a partir da parte 2 do M4"

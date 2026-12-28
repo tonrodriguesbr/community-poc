@@ -89,6 +89,20 @@ module Learning
 
     def instructor_ids = course_instructors.reject(&:marked_for_destruction?).map(&:user_id)
 
+    # Põe um módulo no fim do curso, ou atualiza o que este formulário já criou. Com erro, devolve o módulo
+    # sem gravar. A trava dá uma posição a cada um, mesmo com duas pessoas ao mesmo tempo.
+    def add_section(title:, token: nil)
+      with_lock do
+        Section.submit_once(token) do |section|
+          section.course ||= self
+          raise ActiveRecord::RecordNotFound unless section.course_id == id
+
+          section.position ||= sections.maximum(:position).to_i + 1
+          section.title = title
+        end
+      end
+    end
+
     # Preenche o que a pessoa escreve sobre o curso. Sem assunto é uma escolha válida.
     def describe(title:, description:, topic:) = assign_attributes(title:, description: description.to_s, topic: topic.presence)
 

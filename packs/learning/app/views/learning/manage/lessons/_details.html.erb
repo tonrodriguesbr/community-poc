@@ -1,0 +1,5 @@
+<%# locals: (lesson:, focus: false) -%>
+<%= turbo_frame_tag "lesson_#{lesson.id}", class: "editor-lesson__details" do %>
+  <%= tag.h4 lesson.title, class: "editor-lesson__title", tabindex: -1, autofocus: focus %>
+  <p class="label"><%= t("learning.kinds.#{lesson.kind}") %></p>
+<% end %>

@@ -1,0 +1,5 @@
+<%# locals: (course:) -%>
+<%# O estado do curso. O formulário de uma aula nova olha data-status para avisar que os alunos já a verão. -%>
+<%= turbo_frame_tag "course_publication", class: "publication" do %>
+  <%= tag.p t("learning.statuses.#{course.status}"), class: "label", data: { status: course.status } %>
+<% end %>

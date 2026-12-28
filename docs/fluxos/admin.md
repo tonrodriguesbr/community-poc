@@ -76,6 +76,8 @@ A busca só encontra quem já tem conta, por parte do nome, sem diferenciar mai�
 - **Reenvio:** clicar duas vezes, ou enviar de novo depois de uma falha, não cria outro curso.
 - **Falha ou sessão encerrada:** a página fica, com o que foi escrito e um aviso.
 
+No editor, cada formulário abre no próprio lugar, e uma ação troca só o que mudou: dá para adicionar um módulo no meio de uma aula sem perder o texto. Vale o mesmo cuidado com reenvio, falha e sessão. O título de um módulo tem até 120 letras. Com duas pessoas adicionando ao mesmo tempo, as duas coisas ficam.
+
 ### Trocar os instrutores
 
 ```mermaid
@@ -129,6 +131,9 @@ flowchart TD
     class O fim
     class G,K,M erro
 ```
+
+- **Texto:** em Markdown, com as mesmas marcações das conversas, até 20.000 letras. O título tem até 120. O que passa do limite é recusado, sem cortar.
+- **Curso publicado:** a tela avisa, antes de salvar, que os alunos verão a aula na hora.
 
 ## 4. Publicar (M4)
 

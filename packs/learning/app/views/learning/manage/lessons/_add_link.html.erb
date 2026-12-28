@@ -1,0 +1,4 @@
+<%# locals: (section:) -%>
+<%= turbo_frame_tag "section_#{section.id}_new_lesson" do %>
+  <%= link_to new_manage_section_lesson_path(section), class: "button button--link button--secondary" do %>Adicionar aula<span class="visually-hidden"> em <%= section.title %></span><% end %>
+<% end %>

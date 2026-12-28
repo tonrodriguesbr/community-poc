@@ -1,10 +1,10 @@
-<%# locals: (class_name:) -%>
+<%# locals: (class_name:, actions: nil) -%>
 <%# Uma tela em que a pessoa escreve: a página fica, com o texto, se a sessão acabar ou se o servidor falhar. -%>
 <%= tag.div class: class_name, data: {
       controller: "identity--session learning--writing", identity__session_login_path_value: login_path,
       action: "turbo:before-fetch-response->identity--session#check turbo:before-fetch-response->learning--writing#check
                turbo:fetch-request-error->learning--writing#fail turbo:frame-missing->learning--writing#miss
-               turbo:submit-start->learning--writing#lock turbo:submit-end->learning--writing#unlock".squish } do %>
+               turbo:submit-start->learning--writing#lock turbo:submit-end->learning--writing#unlock #{actions}".squish } do %>
   <%= yield %>
 
   <%# Presos ao pé da tela: a pessoa pode estar longe do começo da página. %>

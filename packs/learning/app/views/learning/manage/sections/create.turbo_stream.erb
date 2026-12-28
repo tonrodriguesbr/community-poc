@@ -1,0 +1,9 @@
+<% if @section.errors.any? %>
+  <%= turbo_stream.replace "new_section", partial: "learning/manage/sections/new_section", locals: { course: @course, section: @section } %>
+<% else %>
+  <%# Em um reenvio, o que já está na página sai antes de entrar de novo. %>
+  <%= turbo_stream.append "course_sections", partial: "learning/manage/sections/section", locals: { section: @section, focus: true } %>
+  <%= turbo_stream.replace "new_section", partial: "learning/manage/sections/new_section",
+        locals: { course: @course, section: Learning::Section.for_form } %>
+  <%= turbo_stream.replace "course_publication", partial: "learning/manage/publications/publication", locals: { course: @course } %>
+<% end %>

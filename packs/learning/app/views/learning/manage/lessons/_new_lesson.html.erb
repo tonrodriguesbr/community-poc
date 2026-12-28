@@ -1,0 +1,12 @@
+<%# locals: (section:, lesson:) -%>
+<%= turbo_frame_tag "section_#{section.id}_new_lesson" do %>
+  <%= form_with url: manage_section_lessons_path(section), class: "editor-form", html: { novalidate: true } do %>
+    <%= hidden_field_tag :submission_token, lesson.submission_token, id: nil %>
+    <%= render "learning/manage/lessons/fields", lesson:, prefix: "section_#{section.id}_new_lesson", kinds: %w[ text ] %>
+    <p class="editor-form__live">O curso está publicado: os alunos verão esta aula assim que você salvar.</p>
+    <div class="editor-form__actions">
+      <%= render "ui/button", label: "Salvar aula", variant: :secondary %>
+      <%= render "ui/link_button", label: "Voltar", href: manage_course_path(section.course), variant: :text %>
+    </div>
+  <% end %>
+<% end %>

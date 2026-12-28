@@ -27,7 +27,7 @@ Cada módulo só depende dos que estão acima dele na tabela.
 
 | Módulo | Responsabilidade | Pode depender de | Nasce em |
 |---|---|---|---|
-| `Platform` | Classes base do Rails e componentes visuais, sem regra de negócio | - | M0 |
+| `Platform` | Classes base do Rails, componentes visuais e Markdown, sem regra de negócio | - | M0 |
 | `Identity` | Conta, sessão, papel (membro ou admin), apresentação e interesses da pessoa | `Platform` | M0 |
 | `Learning` | Cursos, instrutores de cada curso, aulas, decisões no vídeo, criação de conteúdo, matrícula, progresso | `Platform`, `Identity` | M1 |
 | `Community` | Perguntas, respostas, espaço geral, fórum de cada curso | `Platform`, `Identity`, `Learning` | M3 |
@@ -66,11 +66,12 @@ community-poc/
 └── packs/
     ├── platform/
     │   ├── package.yml
-    │   └── app/
-    │       ├── controllers/application_controller.rb
-    │       ├── models/application_record.rb
-    │       ├── jobs/application_job.rb
-    │       └── views/ui/            # botão, etiqueta, barra de progresso
+    │   ├── app/
+    │   │   ├── controllers/application_controller.rb
+    │   │   ├── models/              # application_record, markdown
+    │   │   ├── jobs/application_job.rb
+    │   │   └── views/ui/            # botão, etiqueta, barra de progresso
+    │   └── test/
     ├── identity/
     │   ├── package.yml
     │   ├── app/
@@ -112,7 +113,7 @@ community-poc/
     │   ├── db/seeds.rb              # cursos de demonstração
     │   └── test/
     ├── community/                   # mesma forma: question, answer, written
-    │                                # (o que as duas têm em comum), markdown,
+    │                                # (o que as duas têm em comum),
     │                                # question_list (filtros e páginas),
     │                                # weekly_picks (as de Sua semana),
     │                                # no_access. Em javascript/, a conversa
@@ -282,7 +283,7 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 - [ ] Editar (título, descrição e assunto) e arquivar curso
 - [ ] Criar, editar, reordenar e remover módulos e aulas na mesma tela
 - [ ] Aula de vídeo: colar o link do YouTube e ver a prévia
-- [ ] Aula de texto
+- [x] Aula de texto
 - [ ] Rascunho e publicação; não dá para publicar um curso sem aulas
 - [ ] Aula que já tem progresso de alunos é arquivada, não apagada
 - [ ] A Gestão de cursos mostra quantas perguntas de cada curso estão sem resposta
@@ -453,6 +454,9 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | Título de até 120 letras e descrição de até 1.000. O servidor recusa o que passa disso e devolve o texto inteiro |
 | 2026-12-28 | O formulário que cria um curso, um módulo ou uma aula leva um código feito pelo servidor, único no banco. Um reenvio encontra o que já foi criado e fica com o que foi enviado por último. Um título único não serviria: dois cursos podem ter o mesmo título de propósito |
 | 2026-12-28 | As telas da Gestão em que se escreve usam o controller `learning--writing`: se o servidor falha ou não responde, a página e o texto ficam, com um aviso |
+| 2026-12-28 | A aula de texto é escrita em Markdown, com as mesmas marcações das conversas: uma aula de programação precisa de bloco de código. O renderizador passa de `Community` para `Platform`, como `Markdown`, o único lugar que usa a gem `commonmarker`. Substitui a decisão sobre parágrafos simples |
+| 2026-12-28 | O texto de uma aula tem até 20.000 letras, e o título de módulo ou de aula, até 120 |
+| 2026-12-28 | No editor do curso, cada ação troca só os blocos que mudaram, com Turbo Frames e Turbo Streams. Trocar a página apagaria uma aula sendo escrita em outro lugar dela |
 
 ## Em aberto
 

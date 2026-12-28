@@ -1,0 +1,9 @@
+<%# locals: (section:, focus: false, **) -%>
+<li id="section_<%= section.id %>_item" class="editor-section">
+  <%= render "learning/manage/sections/heading", section:, focus: %>
+  <ol id="section_<%= section.id %>_lessons" class="editor-section__lessons">
+    <%= render partial: "learning/manage/lessons/lesson", collection: section.lessons, as: :lesson %>
+  </ol>
+  <p class="editor-section__none">Nenhuma aula ainda</p>
+  <%= render "learning/manage/lessons/add_link", section: %>
+</li>

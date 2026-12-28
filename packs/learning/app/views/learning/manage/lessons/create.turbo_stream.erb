@@ -1,0 +1,9 @@
+<% block = "section_#{@section.id}_new_lesson" %>
+<% if @lesson.errors.any? %>
+  <%= turbo_stream.replace block, partial: "learning/manage/lessons/new_lesson", locals: { section: @section, lesson: @lesson } %>
+<% else %>
+  <%# Em um reenvio, a que já está na página sai antes de entrar de novo. %>
+  <%= turbo_stream.append "section_#{@section.id}_lessons", partial: "learning/manage/lessons/lesson", locals: { lesson: @lesson, focus: true } %>
+  <%= turbo_stream.replace block, partial: "learning/manage/lessons/add_link", locals: { section: @section } %>
+  <%= turbo_stream.replace "course_publication", partial: "learning/manage/publications/publication", locals: { course: @section.course } %>
+<% end %>

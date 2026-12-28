@@ -1,0 +1,6 @@
+<%# locals: (course:, instructors:) -%>
+<%= turbo_frame_tag "course_details", class: "editor__details" do %>
+  <h1><%= course.title %></h1>
+  <% if course.description.present? %><p class="course__description"><%= course.description %></p><% end %>
+  <p>Com <span class="course__instructors"><%= instructors.map(&:name).to_sentence %></span></p>
+<% end %>

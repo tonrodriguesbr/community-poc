@@ -1,0 +1,4 @@
+<%# locals: (section:, focus: false) -%>
+<%= turbo_frame_tag "section_#{section.id}", class: "editor-section__heading" do %>
+  <%= tag.h3 section.title, class: "editor-section__title", tabindex: -1, autofocus: focus %>
+<% end %>

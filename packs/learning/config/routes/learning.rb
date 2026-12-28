@@ -10,7 +10,12 @@ scope module: :learning, format: false, constraints: { id: /\d+/ } do
   end
 
   scope "gestao", module: :manage, as: :manage do
-    resources :courses, path: "cursos", path_names: { new: "novo" }, only: %i[ index new create show ]
+    resources :courses, path: "cursos", path_names: { new: "novo" }, only: %i[ index new create show ] do
+      resources :sections, path: "modulos", only: :create
+    end
+    resources :sections, path: "modulos", only: [] do
+      resources :lessons, path: "aulas", path_names: { new: "nova" }, only: %i[ new create ]
+    end
     resources :instructors, path: "instrutores", only: :index
   end
 end

@@ -19,6 +19,19 @@ module Learning
 
         def manageable_courses = Course.manageable_by(current_user_id)
 
+        def manageable_sections = Section.manageable_by(current_user_id)
+
+        # Um formulário do editor abre no bloco dele. Aberto direto, leva ao editor.
+        def require_frame(course)
+          redirect_to manage_course_path(course) unless turbo_frame_request?
+        end
+
+        # A resposta a um envio do editor: só os blocos que mudaram. O resto da página fica, com o que a
+        # pessoa estiver escrevendo.
+        def render_blocks(template = action_name, invalid: false)
+          render template, formats: :turbo_stream, status: invalid ? :unprocessable_content : :ok
+        end
+
         # Um campo de texto do formulário. Em outro formato, como uma lista ou um arquivo, não vale.
         def text_param(name) = params[name].then { it if it.is_a?(String) }
     end

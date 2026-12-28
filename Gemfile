@@ -11,7 +11,7 @@ gem "stimulus-rails"
 # has_secure_password
 gem "bcrypt", "~> 3.1.7"
 
-# Transforma em HTML o Markdown das conversas. Usada só em packs/community.
+# Transforma em HTML o Markdown das conversas e das aulas de texto. Usada só em packs/platform.
 gem "commonmarker", "~> 3.1"
 
 # Faz o Rails carregar o código de packs/

@@ -144,6 +144,11 @@
   font-size: 14px;
 }
 
+/* O texto da aula fica sobre --ink, a cor que o código tem em uma conversa. */
+.lesson__content > .markdown :is(code, pre) {
+  background: var(--ink-2);
+}
+
 .player {
   aspect-ratio: 16 / 9;
   /* O YouTube exige no mínimo 200px de lado. */
@@ -174,14 +179,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 16px;
-}
-
-.lesson__text {
-  display: grid;
-  gap: 16px;
-  /* No máximo 72 letras por linha: ch é a largura do "0", maior que a da letra média. */
-  max-width: 48ch;
-  color: var(--paper);
 }
 
 @media (min-width: 1000px) {
