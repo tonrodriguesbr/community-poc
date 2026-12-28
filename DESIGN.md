@@ -1,0 +1,194 @@
+# Guia visual
+
+Referência: https://expert.techleads.club, medida em 2026-12-23 no CSS e nos estilos calculados pelo navegador.
+
+- **Medido** é o que existe no site.
+- **Proposta** é a adaptação para esta POC. O site é uma página de venda; aqui é um produto de uso diário, então nem tudo se transporta igual.
+
+**Em uma frase:** editorial e técnico, com fundo quase preto, papel quente, dourado para agir, cantos retos, linhas finas e rótulos em fonte mono.
+
+## Cores
+
+### Medido
+
+| Token | Hex | Uso no site |
+|---|---|---|
+| `ink` | `#0F1114` | Fundo principal escuro; texto sobre claro |
+| `ink-2` | `#14171B` | Superfície escura |
+| `ink-3` | `#171A1F` | Seção escura alternada |
+| `line-dark` | `#2A2E35` | Bordas sobre escuro (a mais usada) |
+| `line-dark-soft` | `#22262C` | Divisórias discretas sobre escuro |
+| `paper` | `#F3F1EB` | Fundo claro; texto principal sobre escuro |
+| `line-light` | `#D9D5CA` | Bordas sobre claro |
+| `mist` | `#A3A8B1` | Texto secundário sobre escuro |
+| `mist-2` | `#7D828B` | Texto auxiliar sobre escuro |
+| `slate` | `#5A5F68` | Texto secundário sobre claro |
+| `gold` | `#C2A060` | Botão principal e destaque sobre escuro |
+| `gold-dark` | `#8A6A2E` | Rótulos dourados sobre claro |
+| `blue` | `#2747D6` | Blocos cheios e botão secundário |
+| `blue-light` | `#5A72E3` | Linhas e detalhes sobre o azul e o escuro |
+| `blue-mist` | `#E6E9FB` | Texto secundário sobre azul |
+| `red` | `#E5181E` | Uma única seção de urgência |
+
+Seleção de texto: `ink` sobre `gold`.
+
+### Proposta de papéis
+
+| Papel | Cor | Exemplo |
+|---|---|---|
+| Ação principal | `gold` | "Continuar aula", no máximo uma por tela |
+| Estrutura e seleção | `blue` | Aula atual, aba ativa, resposta aceita, a opção que a pessoa escolheu |
+| Progresso | `gold` | Barra do curso |
+| Erro | `error` | Validação de formulário |
+
+- **Tema:** escuro em todo o app, porque a tela principal é um vídeo. `paper` aparece em blocos de destaque, não como segundo tema.
+- **Vermelho:** só para erro. No site ele é urgência de venda, o que não existe aqui.
+- **Erro sobre escuro:** `#FF3B40`, que o site usa em um detalhe, porque `red` tem contraste baixo para texto pequeno.
+
+### Contraste
+
+Mínimo WCAG AA para texto normal: 4,5.
+
+| Texto sobre fundo | Razão | Texto pequeno |
+|---|---|---|
+| `paper` sobre `ink` | 16,7 | Sim |
+| `mist` sobre `ink` | 7,9 | Sim |
+| `gold` sobre `ink`, e o inverso | 7,7 | Sim |
+| `paper` sobre `blue` | 6,3 | Sim |
+| `slate` sobre `paper` | 5,7 | Sim |
+| `#FF3B40` sobre `ink` | 5,4 | Sim |
+| `mist-2` sobre `ink` | 4,9 | Sim |
+| `blue-light` sobre `ink` | 4,46 | Não, por pouco |
+| `gold-dark` sobre `paper` | 4,45 | Não, por pouco |
+| `red` sobre `ink` | 4,0 | Não |
+| `blue` sobre `ink` | 2,7 | Não; use só como fundo |
+| `gold` sobre `paper` | 2,2 | Não; use `gold-dark` em texto grande |
+
+## Tipografia
+
+Duas famílias, ambas gratuitas e com licença SIL Open Font License: **Geist** para texto e títulos, **Geist Mono** para rótulos, números e metadados. Pesos carregados no site: Geist 300, 400, 500 e 600; Geist Mono 400 e 500.
+
+### Medido
+
+| Estilo | Tamanho | Peso | Altura de linha | Espaço entre letras |
+|---|---|---|---|---|
+| Título da página | até 68px | 600 | 1,02 | -0,045em |
+| Título de seção | `clamp(34px, 4.2vw, 56px)` | 600 | 1,04 | -0,035em |
+| Subtítulo grande | `clamp(28px, 3vw, 40px)` | 600 | 1,05 | -0,03em |
+| Título de cartão | 21px | 600 | 1,2 | -0,02em |
+| Texto de abertura | 17px | 400 | 1,6 | 0 |
+| Texto | 15 a 16px | 400 | 1,6 a 1,65 | 0 |
+| Texto menor | 14px | 400 | 1,55 | 0 |
+| Botão | 14px | 600 | - | 0 |
+| Rótulo (mono, maiúsculas) | 11px | 400 | - | 0,14em |
+| Etiqueta (mono, maiúsculas) | 11px | 400 | - | 0,06 a 0,10em |
+
+O padrão a guardar: quanto maior o título, mais apertadas as letras; quanto menor o rótulo mono, mais abertas.
+
+### Proposta
+
+- Título de página em 32 a 40px. Os 68px do site são para vender, não para usar todo dia.
+- Rótulos mono em 12px no mínimo, e só para metadados curtos: `AULA 03`, `12:34`, `7 PISTAS`.
+- Perguntas e respostas em 16px, com no máximo 72 caracteres por linha.
+
+## Formas
+
+### Medido
+
+- **Cantos retos em tudo:** botões, cartões, etiquetas e blocos têm raio 0. As exceções são círculos (números em destaque, pontos de status) e o contador regressivo, com raio de 5 a 8px.
+- **Linhas no lugar de sombras:** bordas de 1px separam o conteúdo, e os cartões não têm sombra.
+- **Grades coladas:** os cartões dividem a mesma linha de 1px, como uma tabela.
+- **Blocos de cor cheia:** um cartão azul ou dourado marca o destaque.
+- **Números como elemento gráfico:** `01`, `02`, `03` em mono, dentro de quadrados pretos de cerca de 50px, ligados por uma linha.
+- **Ícones mínimos:** `→` nos botões, `+` nas listas e perguntas.
+
+### Medidas
+
+| Item | Valor |
+|---|---|
+| Altura de botão | 40, 48, 52 ou 56px |
+| Espaço lateral do botão | 18 ou 24px |
+| Espaço interno do cartão | 28px 24px |
+| Espaço interno da etiqueta | 6px 10px ou 8px 10px |
+| Espaços mais usados | 8, 12, 16, 20, 24px |
+| Largura máxima | 1280px |
+| Margem lateral | `clamp(20px, 4vw, 48px)` |
+| Espaço entre seções | `clamp(72px, 8vw, 112px)` |
+
+### Movimento
+
+- Transições de 0,35s com `cubic-bezier(.2, .7, .2, 1)`.
+- O CSS do site respeita `prefers-reduced-motion`. Faremos o mesmo.
+
+### Proposta
+
+- Espaço entre seções de 32 a 48px, por ser um app e não uma página de venda.
+- Em grades coladas, ponha a borda nos cartões, não no fundo da grade. No site, uma linha incompleta deixa um bloco cinza vazio.
+- Foco do teclado sempre visível: contorno de 2px em `gold` sobre escuro e em `blue` sobre claro.
+
+## Aplicação nas telas
+
+| Tela | Como usar |
+|---|---|
+| Lista de aulas | Linhas de 1px, número em mono; a aula atual em bloco `blue` |
+| Aula | Vídeo sobre `ink`; discussão ao lado, separada por linha |
+| Minuto do vídeo | Etiqueta mono com borda `gold`: `12:34` |
+| Resposta aceita | Etiqueta `blue` com texto `paper` |
+| Sua semana | Um bloco `gold` para a ação principal; o resto em cartões com linha |
+| Pessoa em uma conversa | Quadrado com as iniciais em mono e borda de 1px, nome em destaque e o que ela faz em `mist` |
+| Comunidade e fórum do curso | Lista à esquerda, com a conversa aberta em bloco `blue`; a conversa à direita sobre `ink-2`. Em tela estreita, uma embaixo da outra |
+| Fórum na página do curso | Duas conversas em cartões com linha; "Ninguém respondeu ainda" em `gold`. No catálogo, só um link em texto |
+| Primeiro acesso | Uma etapa por tela, com barra de progresso; ao lado, cartão `paper` que mostra como a comunidade vai ver a pessoa. "Preencher depois" sempre visível |
+| Incidente: pistas | Grade colada, com tipo em rótulo mono e título; aberta, o conteúdo aparece em Geist Mono sobre `ink-2`, com rolagem própria |
+| Incidente: resultado | Causa real em bloco `paper`; a escolha da pessoa com etiqueta `blue`, certa ou não |
+| Divisão das escolhas | Barras horizontais retas, com a contagem em mono: `3 DE 8`; `blue` na opção da pessoa, `mist-2` nas outras |
+| Decisão no vídeo | Painel `ink` sobre o vídeo pausado, com as opções em linhas de 1px; "Pular" tem o mesmo tamanho das opções |
+| Desafio | Restrição em etiqueta mono com borda `gold`: `SEM REDIS`; a solução da pessoa e a outra em duas colunas, empilhadas em tela estreita |
+
+**Tom do incidente, da decisão e do desafio:** ferramenta de trabalho, não jogo. Sem confete, medalha, contador de sequência ou mascote, e sem `error` para um diagnóstico diferente da causa real.
+
+## Tokens
+
+Fonte única dos valores no código. Copiar para o CSS do app no M0.
+
+```css
+:root {
+  --ink: #0f1114;
+  --ink-2: #14171b;
+  --ink-3: #171a1f;
+  --line-dark: #2a2e35;
+  --line-dark-soft: #22262c;
+  --paper: #f3f1eb;
+  --line-light: #d9d5ca;
+  --mist: #a3a8b1;
+  --mist-2: #7d828b;
+  --slate: #5a5f68;
+  --gold: #c2a060;
+  --gold-dark: #8a6a2e;
+  --blue: #2747d6;
+  --blue-light: #5a72e3;
+  --blue-mist: #e6e9fb;
+  --red: #e5181e;
+  --error: #ff3b40;
+
+  --font-sans: "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+
+  --radius: 0;
+  --border-dark: 1px solid var(--line-dark);
+  --border-light: 1px solid var(--line-light);
+
+  --page-max: 1280px;
+  --page-gutter: clamp(20px, 4vw, 48px);
+
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --duration: .35s;
+}
+```
+
+## O que não copiar
+
+- Logotipo, nome, fotos, textos e depoimentos do site.
+- Elementos de venda: contagem de vagas, faixa vermelha, botão fixo no rodapé.
+
+Se o projeto ficar público, incluir no README que é um estudo independente, sem vínculo com a marca de referência.
