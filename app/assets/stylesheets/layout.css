@@ -1,0 +1,58 @@
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 64px;
+  padding: 12px max(var(--page-gutter), (100% - var(--page-max)) / 2 + var(--page-gutter));
+  border-bottom: var(--border-dark);
+}
+
+.topbar__brand {
+  font-weight: 600;
+  letter-spacing: -.02em;
+  text-decoration: none;
+}
+
+.page {
+  max-width: var(--page-max);
+  margin-inline: auto;
+  padding: 48px var(--page-gutter);
+  color: var(--mist);
+}
+
+.page h1 {
+  color: var(--paper);
+}
+
+.week__person {
+  margin-block: 16px 4px;
+  color: var(--paper);
+  font-size: 17px;
+}
+
+.auth {
+  display: grid;
+  gap: 32px;
+}
+
+.auth__intro {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+
+.auth__form {
+  display: grid;
+  gap: 20px;
+  padding: 28px 24px;
+  border: var(--border-dark);
+  background: var(--ink-2);
+}
+
+@media (min-width: 800px) {
+  .auth {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
+    gap: 48px;
+  }
+}
