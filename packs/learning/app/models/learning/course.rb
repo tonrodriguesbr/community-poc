@@ -165,8 +165,8 @@ module Learning
         lesson.lock!
         next :restored unless lesson.archived?
 
+        completed.select { it.finished_without?(lesson) }.each(&:reopen!)
         lesson.update!(archived_at: nil, position: lesson.section.next_position)
-        completed.each { it.reopen_for!(lesson) }
         :restored
       end
     end

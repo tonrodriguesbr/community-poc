@@ -248,6 +248,22 @@ class Learning::ArchivingTest < ActiveSupport::TestCase
     assert_equal [ true, true ], state(@enrollment)
   end
 
+  test "a new lesson archived and restored reopens nobody, and the one that was missing still does" do
+    [ @first, @second, @third ].each { complete(it) }
+    study(@fourth)
+    @course.archive_lesson(@fourth)
+    added = @section.add_lesson(kind: "text", title: "Nova", body: "Texto")
+    enroll(BETO, @course)
+    complete(added, user_id: BETO)
+
+    assert_equal :archived, @course.archive_lesson(added)
+    @course.restore_lesson(added)
+    assert_equal [ true, true ], state(@enrollment)
+
+    @course.restore_lesson(@fourth)
+    assert_equal [ false, false ], state(@enrollment)
+  end
+
   test "a removal that completes the course because another lesson is archived is undone with it" do
     [ @first, @second ].each { complete(it) }
     study(@third)

@@ -21,8 +21,9 @@ export default class extends Controller {
   }
 
   disconnect() {
-    this.release()
     this.queue = []
+    this.latest = undefined
+    this.release()
   }
 
   // Uma posição por vez
@@ -102,6 +103,7 @@ export default class extends Controller {
     this.drag.item.classList.remove("is-dragging")
     this.markerTarget.hidden = true
     this.drag = undefined
+    this.settle()
   }
 
   // Antes do primeiro item cujo meio está abaixo do ponteiro ou, sem nenhum, no fim da lista.
@@ -160,24 +162,23 @@ export default class extends Controller {
       await this.receive(response, change)
     }
     this.sending = false
+    this.settle()
   }
 
   async receive(response, change) {
     const answered = response?.ok || response?.status === 422
     const blocks = answered && await response.text().catch(() => "")
+    this.latest = blocks || this.latest
 
     if (response?.ok) {
       this.confirmed = change.order
       this.show()
-      // Com outras mudanças na fila, a página já está à frente desta resposta.
-      if (this.queue.length === 0) this.render(blocks)
       return
     }
 
     this.queue = []
     if (blocks) {
       this.show(this.changedTarget)
-      this.render(blocks)
     } else {
       this.restore(this.confirmed)
       this.isSignedOut(response) ? this.dispatch("signed-out") : this.show(this.failedTarget)
@@ -206,22 +207,28 @@ export default class extends Controller {
     return response?.type === "opaqueredirect"
   }
 
-  // A ordem do servidor, também com o que outra pessoa mudou.
-  render(blocks) {
+  // Mostra a última ordem que o servidor mandou, também com o que outra pessoa mudou. Com outra mudança na fila,
+  // a página já está à frente dela; com um item na mão, a lista não muda. Nos dois casos, espera terminar.
+  settle() {
+    if (!this.latest || this.sending || this.drag?.started) return
+
     const template = document.createElement("template")
-    template.innerHTML = blocks
+    template.innerHTML = this.latest
     for (const stream of template.content.children) stream.dataset.order = "server"
     Turbo.renderStreamMessage(template.innerHTML)
   }
 
-  // O Turbo espera um quadro antes de trocar os blocos. Se a pessoa moveu ou pegou outro item nesse meio-tempo, a
-  // resposta já é antiga, e a do próximo envio vem completa.
+  // O Turbo espera um quadro antes de trocar os blocos. Se a pessoa moveu ou pegou outro item nesse meio-tempo,
+  // fica para o próximo settle.
   keepOrder({ target: stream, detail }) {
     if (stream.dataset.order !== "server") return
 
     const { render } = detail
     detail.render = async element => {
-      if (!this.sending && !this.drag?.started) await render(element)
+      if (this.sending || this.drag?.started) return
+
+      this.latest = undefined
+      await render(element)
     }
   }
 
