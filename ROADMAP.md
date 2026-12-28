@@ -106,7 +106,8 @@ community-poc/
     │   ├── db/seeds.rb              # cursos de demonstração
     │   └── test/
     ├── community/                   # mesma forma: question, answer, written
-    │                                # (o que as duas têm em comum), markdown.
+    │                                # (o que as duas têm em comum), markdown,
+    │                                # question_list (filtros e páginas).
     │                                # Em javascript/, a conversa aberta e o
     │                                # aviso de sessão encerrada
     └── practice/                    # mesma forma: incident, clue, cause,
@@ -253,10 +254,10 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 
 - [x] Página Comunidade, no menu, aberta a todos os membros, sem matrícula
 - [x] Conversa sem aula nem minuto, com um assunto obrigatório de uma lista fixa
-- [ ] Filtros por assunto e "sem resposta". As de atividade mais recente vêm primeiro, em páginas, sem rolagem infinita
+- [x] Filtros por assunto e "sem resposta". As de atividade mais recente vêm primeiro, em páginas, sem rolagem infinita
 - [x] Respostas em tempo real e resposta aceita funcionam como na aula
 - [x] Quem escreve aparece com o que faz, se tiver contado no primeiro acesso
-- [ ] Seed com conversas em vários assuntos, para o espaço não nascer vazio
+- [x] Seed com 12 conversas em todos os assuntos, para o espaço não nascer vazio
 
 **Sua semana**
 
@@ -418,6 +419,8 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | O canal só avisa que a conversa mudou, sem texto nem nome, e cada navegador busca as respostas com a própria sessão. O mesmo HTML para todos não saberia quem pode aceitar ou editar. Vale também para a discussão da aula |
 | 2026-12-28 | O que a página faz sozinha não renova os 7 dias da sessão: uma aba esquecida em uma conversa ativa nunca expiraria |
 | 2026-12-28 | Se a sessão acaba com uma conversa aberta, a página e o texto ficam, com um aviso e o link para entrar em outra aba |
+| 2026-12-28 | Os filtros e a página da lista ficam no endereço: `assunto`, `sem_resposta` e `pagina`. Um link enviado a outra pessoa abre a mesma lista. O que não vale é ignorado, e depois da última página vem a última |
+| 2026-12-28 | As 12 conversas do seed são das contas fictícias, com datas nas duas semanas anteriores à que ele roda. Rodar de novo não muda nem duplica nada |
 | 2026-12-28 | Em tela estreita, o menu abre por um botão, com o `popover` do navegador, que funciona sem JavaScript |
 
 ## Em aberto

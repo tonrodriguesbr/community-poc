@@ -8,7 +8,7 @@ module Community
 
     # Só o bloco com a conversa e as respostas. Aberto direto, leva à página inteira.
     def index
-      return redirect_to question_path(@question) unless turbo_frame_request?
+      return redirect_to question_path(@question, list_params) unless turbo_frame_request?
 
       @authors = authors_of(@question, *@question.answers)
     end
@@ -19,7 +19,7 @@ module Community
 
       respond_to do |format|
         if @answer.persisted?
-          format.html { redirect_to question_path(@question, anchor: @answer.dom_id), status: :see_other }
+          format.html { redirect_to question_path(@question, anchor: @answer.dom_id, **list_params), status: :see_other }
           format.turbo_stream
         else
           format.html { render "community/questions/show", status: :unprocessable_content }

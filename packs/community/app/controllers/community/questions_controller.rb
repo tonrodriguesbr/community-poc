@@ -1,8 +1,7 @@
 module Community
   class QuestionsController < ApplicationController
     def index
-      set_list
-      @authors = authors_of(*@questions)
+      @authors = authors_of(*@list.questions)
     end
 
     def show

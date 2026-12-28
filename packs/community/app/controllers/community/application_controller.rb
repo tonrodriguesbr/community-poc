@@ -10,6 +10,9 @@ module Community
 
     rescue_from(NotAuthor) { head :forbidden }
 
+    before_action :set_list
+    helper_method :list_params
+
     private
       def set_question
         @question = Question.find(params[:question_id])
@@ -23,12 +26,16 @@ module Community
 
       # O que a página de @question mostra: a lista e quem escreveu cada texto.
       def set_page
-        set_list
-        @authors = authors_of(@question, *@question.answers, *@questions)
+        @authors = authors_of(@question, *@question.answers, *@list.questions)
       end
 
       def set_list
-        @questions = Question.by_activity
+        @list = QuestionList.new(topic: text_param(:assunto), unanswered: text_param(:sem_resposta), page: text_param(:pagina))
+      end
+
+      # Os filtros e a página da lista, para o próximo endereço continuar com eles.
+      def list_params(topic: @list.topic, unanswered: @list.unanswered?, page: @list.requested_page)
+        { assunto: topic, sem_resposta: ("1" if unanswered), pagina: (page if page > 1) }.compact
       end
   end
 end

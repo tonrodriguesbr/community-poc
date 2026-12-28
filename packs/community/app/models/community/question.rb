@@ -30,6 +30,9 @@ module Community
         .order("last_activity_at DESC", id: :desc)
     }
 
+    # Sem nenhuma resposta, nem de quem começou a conversa.
+    scope :unanswered, -> { where.missing(:answers) }
+
     # Grava a conversa ou, se a pessoa já publicou este texto neste assunto, devolve a que existe. O
     # índice único resolve dois envios ao mesmo tempo. Com erro, devolve a conversa sem gravar.
     def self.publish(user_id:, topic:, body:) = create_or_find_by(user_id:, topic:, body:)

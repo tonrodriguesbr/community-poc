@@ -29,6 +29,50 @@
   letter-spacing: -.02em;
 }
 
+.filters,
+.filters__topics,
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* "Sem resposta" não é um assunto: fica separado deles. */
+.filters {
+  gap: 16px 32px;
+}
+
+.filters__topics {
+  padding: 0;
+  list-style: none;
+}
+
+.filters__option {
+  display: block;
+  padding: 8px 10px;
+  border: var(--border-dark);
+  color: var(--paper);
+  font-size: 14px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+
+.filters__option:hover {
+  border-color: var(--mist-2);
+}
+
+.filters__option[aria-current] {
+  border-color: var(--blue);
+  background: var(--blue);
+}
+
+.pages {
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 24px;
+}
+
 .questions {
   padding: 0;
   border-top: var(--border-dark);

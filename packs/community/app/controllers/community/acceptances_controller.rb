@@ -27,7 +27,7 @@ module Community
         set_page
 
         respond_to do |format|
-          format.html { redirect_to question_path(@question), status: :see_other }
+          format.html { redirect_to question_path(@question, list_params), status: :see_other }
           format.turbo_stream { render "community/questions/changes", status: }
         end
       end

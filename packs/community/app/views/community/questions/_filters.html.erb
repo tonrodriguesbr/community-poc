@@ -1,0 +1,14 @@
+<%# locals: (list:) -%>
+<%# Cada filtro é um endereço: dá para enviar a alguém e voltar pelo navegador. Trocar um filtro volta à
+    primeira página. -%>
+<nav class="filters" aria-label="Filtros">
+  <ul class="filters__topics">
+    <% [ [ nil, "Todos" ], *Identity.topics.map { [ it.key, it.name ] } ].each do |topic, name| %>
+      <li><%= link_to name, questions_path(list_params(topic:, page: 1)), class: "filters__option",
+                aria: { current: ("true" if topic == list.topic) } %></li>
+    <% end %>
+  </ul>
+  <%# Usar de novo desfaz. %>
+  <%= link_to "Sem resposta", questions_path(list_params(unanswered: !list.unanswered?, page: 1)), class: "filters__option",
+        aria: { current: ("true" if list.unanswered?) } %>
+</nav>

@@ -6,7 +6,7 @@
   <div class="answers__acceptance">
     <% if accepted %><p class="label answers__accepted">Resposta aceita</p><% end %>
     <% if author %>
-      <%= form_with url: question_acceptance_path(question), method: accepted ? :delete : :put do %>
+      <%= form_with url: question_acceptance_path(question, list_params), method: accepted ? :delete : :put do %>
         <%= hidden_field_tag :answer_id, answer.id, id: nil unless accepted %>
         <%= render "ui/button", label: accepted ? "Desfazer" : "Aceitar resposta", variant: accepted ? :text : :secondary, autofocus: focus %>
       <% end %>

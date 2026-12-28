@@ -4,5 +4,5 @@
   <%= render "community/questions/conversation", question: @question, authors: @authors, focus: @answer, toggled: @toggled %>
 <% end %>
 <%= turbo_stream.update "questions" do %>
-  <%= render "community/questions/list", questions: @questions, authors: @authors, current: @question %>
+  <%= render "community/questions/list", list: @list, authors: @authors, current: @question %>
 <% end %>

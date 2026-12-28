@@ -387,4 +387,6 @@ flowchart TD
 - **Conta que não existe mais:** a conversa continua, com "Conta removida" no lugar do nome.
 - **Separado dos cursos:** pergunta de aula não aparece aqui, nem na lista nem na contagem, porque só quem tem acesso ao curso pode vê-la.
 - **Sem selo Instrutor:** o selo vale dentro do curso. Aqui a pessoa aparece com o que contou no primeiro acesso.
-- **Sem rolagem infinita:** a lista é dividida em páginas.
+- **Filtros:** por assunto e "Sem resposta", que se combinam. "Sem resposta" é a conversa que ninguém respondeu, nem quem a começou.
+- **Sem rolagem infinita:** 20 conversas por página.
+- **A lista fica onde estava:** abrir uma conversa, responder ou aceitar uma resposta mantém os filtros e a página. Se a conversa aberta deixa de caber no filtro, ela continua aberta e sai da lista.

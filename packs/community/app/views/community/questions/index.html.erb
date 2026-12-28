@@ -8,5 +8,6 @@
     <%= render "ui/link_button", label: "Começar uma conversa", href: new_question_path %>
   </header>
 
-  <%= render "community/questions/list", questions: @questions, authors: @authors %>
+  <%= render "community/questions/filters", list: @list %>
+  <%= render "community/questions/list", list: @list, authors: @authors %>
 </div>
