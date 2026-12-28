@@ -1,0 +1,144 @@
+# Fluxos da aplicação
+
+| Arquivo | O que mostra |
+|---|---|
+| [aluno.md](aluno.md) | Entrar, se apresentar, escolher um curso, assistir, perguntar, conversar no espaço geral, investigar o incidente da semana |
+| [admin.md](admin.md) | Criar cursos e escolher instrutores (admin); montar, publicar, manter, responder dúvidas e colocar decisões no vídeo (instrutor) |
+| [sistema.md](sistema.md) | O que acontece por trás: módulos, dados, tempo real e regras de acesso |
+| [ideias.md](ideias.md) | Fluxos já desenhados que estão fora dos marcos: e-mail de segunda-feira e desafio |
+
+**Quem é quem:**
+
+- **Admin:** papel da conta, dado pelo console, que nasce no M4. Cria cursos, escolhe os instrutores e acessa todos os cursos. Não precisa ser instrutor.
+- **Instrutor:** vínculo com um curso, dado pelo admin (até o M4, pelo seed). Um curso tem um ou mais, e todos sempre têm acesso a ele, sem matrícula.
+- **Aluno:** quem se matriculou no curso.
+
+A mesma pessoa pode ser instrutora em um curso e aluna em outro. Não há painel geral de usuários.
+
+**Marcos:** os rótulos `M1`, `M2` e assim por diante são os do [ROADMAP.md](../../ROADMAP.md).
+
+**Cores:** claro é tela, azul é ação do sistema, dourado é resultado, vermelho é erro ou bloqueio.
+
+## Mapa geral
+
+```mermaid
+flowchart TD
+    V(["Visitante"]) --> CAT["Catálogo de cursos"]
+    V --> LOGIN["Entrar ou criar conta"]
+    CAT --> CURSO["Página do curso"]
+    CURSO -->|"quer assistir"| LOGIN
+    LOGIN --> SEMANA
+    LOGIN -->|"conta nova"| PRIMEIRO["Primeiro acesso"]
+    PRIMEIRO --> SEMANA
+
+    subgraph ALUNO["Área de todos os membros"]
+        SEMANA["Sua semana"] --> AULA["Aula"]
+        SEMANA --> DISC["Discussão da aula"]
+        SEMANA --> INCIDENTE["Incidente da semana"]
+        SEMANA --> GERAL["Comunidade: espaço geral"]
+        AULA --> DISC
+        FORUM["Fórum do curso"] --> DISC
+    end
+
+    subgraph ADMIN["Área do admin e dos instrutores"]
+        GESTAO["Gestão de cursos"] -->|"só admin"| CRIAR["Criar curso e escolher instrutores"]
+        CRIAR --> EDITOR["Editor do curso"]
+        GESTAO --> EDITOR
+        EDITOR --> PUBLICAR["Publicação"]
+    end
+
+    SEMANA -->|"se for admin ou instrutor"| GESTAO
+    CURSO -->|"se tiver acesso ao curso"| FORUM
+    GESTAO --> FORUM
+    PUBLICAR -.->|"aparece no"| CAT
+
+    classDef tela fill:#f3f1eb,stroke:#0f1114,color:#0f1114
+    classDef pessoa fill:#0f1114,stroke:#c2a060,color:#f3f1eb
+    class CAT,LOGIN,PRIMEIRO,CURSO,SEMANA,GERAL,AULA,FORUM,INCIDENTE,DISC,GESTAO,CRIAR,EDITOR,PUBLICAR tela
+    class V pessoa
+```
+
+## O ciclo completo
+
+É o que funciona com todos os marcos até o M5 prontos. Dá para apresentar antes: a partir do M2, a hipótese já aparece no incidente e em Sua semana.
+
+```mermaid
+sequenceDiagram
+    actor D as Admin
+    actor I as Instrutor
+    participant P as Plataforma
+    actor A as Aluno
+    actor B as Outro aluno
+
+    D->>P: Cria o curso e escolhe os instrutores
+    P-->>I: Curso aparece na Gestão de cursos
+    I->>P: Cria módulos e aulas
+    I->>P: Coloca uma decisão no minuto 08:10
+    I->>P: Publica
+    P-->>A: Curso aparece no catálogo
+    A->>P: Começa o curso
+    P-->>A: Matrícula criada, abre a primeira aula
+    P-->>A: O vídeo pausa em 08:10 com a decisão
+    A->>P: Escolhe uma opção
+    P-->>A: Mostra como os outros se dividiram
+    A->>P: Pergunta no minuto 12:34
+    P-->>I: Pergunta aparece no fórum do curso, sem resposta
+    B->>P: Responde
+    P-->>A: Resposta aparece na hora
+    A->>P: Marca como aceita
+    A->>P: Conclui a aula
+    P-->>A: Progresso atualizado
+    P-->>A: Sua semana mostra o incidente novo
+    A->>P: Investiga o incidente e dá o diagnóstico
+    P-->>A: Causa real e o que os outros escolheram
+```
+
+## Quem pode fazer o quê
+
+Os papéis valem por curso: em um curso onde não é instrutora nem matriculada, a pessoa conta como "sem matrícula".
+
+| Ação | Visitante ou sem matrícula | Matriculado | Instrutor do curso | Admin |
+|---|---|---|---|---|
+| Ver catálogo e página do curso | Sim | Sim | Sim | Sim |
+| Assistir aula | Não | Sim | Sim | Sim |
+| Ver o fórum do curso, perguntar e responder | Não | Sim | Sim | Sim |
+| Ver o espaço geral, começar conversa e responder | Só com conta | Sim | Sim | Sim |
+| Responder a uma decisão do vídeo | Não | Sim | Só se matriculado; senão, vê a divisão direto | Só se matriculado; senão, vê a divisão direto |
+| Investigar o incidente | Só com conta | Sim | Sim | Sim |
+| Ver o resultado do incidente | Só depois do próprio diagnóstico | Só depois do próprio diagnóstico | Só depois do próprio diagnóstico | Só depois do próprio diagnóstico |
+| Aceitar resposta | Só na própria conversa do espaço geral | Só na própria pergunta | Só na própria pergunta | Só na própria pergunta |
+| Ver o curso em rascunho | Não | Não | Sim | Sim |
+| Editar, publicar e arquivar o curso | Não | Não | Sim | Sim |
+| Criar, editar e arquivar decisões no vídeo | Não | Não | Sim | Sim |
+| Criar curso e apagar rascunho | Não | Não | Não | Sim |
+| Escolher e trocar os instrutores | Não | Não | Não | Sim |
+
+## Decisões que os fluxos exigiram
+
+O roadmap não cobria estes casos. Usei a opção mais simples em cada um; mude o que não fizer sentido.
+
+| Caso | Adotado nos diagramas |
+|---|---|
+| Visitante sem conta | Vê o catálogo e o curso, mas precisa entrar para assistir |
+| Curso arquivado com alunos | Sai do catálogo; quem já está matriculado continua, inclusive no fórum |
+| Curso concluído | A pessoa continua com acesso às aulas e ao fórum |
+| Instrutor ou admin abre uma aula sem matrícula | Vê tudo, mas a visita não conta como progresso |
+| Curso com vários instrutores | Todos têm as mesmas permissões |
+| Escolher um instrutor | A pessoa precisa já ter conta |
+| Curso sem instrutor | Não existe: é preciso um para criar, e o último não pode ser retirado |
+| Instrutor retirado do curso | Perde o acesso, a não ser que esteja matriculado; as respostas dele ficam, sem o selo |
+| Curso publicado que já tem alunos | Não volta para rascunho, só pode ser arquivado |
+| Aula de texto | Concluída por botão |
+| Aula de vídeo | Concluída quando o vídeo termina ou por botão |
+| Vídeo que deixou de permitir incorporação | Mostra link para o YouTube e mantém o botão de concluir |
+| Aula nova em curso já concluído | A conclusão do curso continua valendo |
+| Trocar o vídeo de uma aula com decisões | As decisões são arquivadas, porque os minutos mudam |
+| Decisão com respostas | Só o minuto pode mudar; pergunta e opções ficam travadas |
+| Semana sem incidente novo | Sua semana mostra o mais recente que a pessoa não concluiu |
+| Incidente com data futura | Página não encontrada, também para admin |
+| Curso relacionado que não está publicado | O link não aparece no incidente |
+| Primeiro acesso adiado ou incompleto | Nada fica bloqueado; Sua semana mostra um aviso, que a pessoa pode dispensar |
+| Fórum do curso ainda vazio | A página do curso mostra só o link para abri-lo, e o catálogo não mostra aviso |
+| Pessoa sem apresentação | Aparece só com o nome |
+| Dúvida de aula publicada no espaço geral | Fica onde está; não há como mover na POC |
+| Conversa inadequada no espaço geral | O responsável pelo app remove pelo console, como no resto da plataforma |

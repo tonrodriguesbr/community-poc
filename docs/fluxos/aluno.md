@@ -1,0 +1,374 @@
+# Fluxos do aluno
+
+[Voltar ao mapa geral](README.md)
+
+## 1. Entrar na plataforma (M0)
+
+```mermaid
+flowchart TD
+    A(["Abre a plataforma"]) --> B{"Tem conta?"}
+    B -->|"não"| C["Cadastro: nome, e-mail e senha"]
+    C --> D{"Dados válidos?"}
+    D -->|"não"| E["Mostra o erro no campo"] --> C
+    D -->|"sim"| PA["Primeiro acesso, que dá para adiar (M2)"] --> OK
+
+    B -->|"sim"| F["Login"]
+    F --> G{"E-mail e senha corretos?"}
+    G -->|"sim"| OK
+    G -->|"não"| H["E-mail ou senha incorretos"] --> F
+
+    OK{"Tentava abrir uma aula?"}
+    OK -->|"sim"| M(["Volta para a aula"])
+    OK -->|"não"| N(["Sua semana"])
+
+    classDef tela fill:#f3f1eb,stroke:#0f1114,color:#0f1114
+    classDef fim fill:#c2a060,stroke:#0f1114,color:#0f1114
+    classDef erro fill:#b80f14,stroke:#b80f14,color:#f3f1eb
+    class C,F,PA tela
+    class M,N fim
+    class E,H erro
+```
+
+A mensagem de login não diz qual dos dois campos está errado. Assim ninguém descobre por ali quem tem conta.
+
+Não há recuperação de senha por e-mail por enquanto. Quem esquece a senha pede ao responsável pelo app, que a redefine pelo terminal.
+
+### Primeiro acesso (M2)
+
+Vem logo depois do cadastro. Serve para a comunidade conhecer a pessoa e para Sua semana já começar com algo do interesse dela. Tudo é opcional.
+
+```mermaid
+flowchart TD
+    A(["Acabou de criar a conta"]) --> B["1. O que faz e em que trabalha agora"]
+    B -->|"continuar"| C["2. O que quer aprender e em que pode ajudar"]
+    C -->|"continuar"| D["3. Quanto tempo tem por semana"]
+    D -->|"concluir"| E["Salva as respostas"]
+    B -->|"preencher depois"| F["Salva o que já foi escrito"]
+    C -->|"preencher depois"| F
+    D -->|"preencher depois"| F
+    E --> G(["Sua semana"])
+    F --> H(["Sua semana, com o aviso para completar"])
+    H -->|"completar"| I["Volta à primeira etapa sem resposta"]
+    H -->|"agora não"| J(["O aviso não aparece mais"])
+
+    classDef tela fill:#f3f1eb,stroke:#0f1114,color:#0f1114
+    classDef sistema fill:#2747d6,stroke:#2747d6,color:#f3f1eb
+    classDef fim fill:#c2a060,stroke:#0f1114,color:#0f1114
+    class B,C,D,I tela
+    class E,F sistema
+    class G,H,J fim
+```
+
+| Resposta | Quem vê | Para que serve |
+|---|---|---|
+| O que faz | Todos os membros | Aparece junto do nome nas perguntas e respostas |
+| Em que trabalha agora, em até 140 caracteres | Todos os membros | Mostra de onde a pessoa fala |
+| O que quer aprender e em que pode ajudar, por assunto | Todos os membros | Sugerir cursos e escolher conversas |
+| Tempo por semana | Só a própria pessoa | Escolher a ação principal de Sua semana |
+
+- **Etapa em branco:** dá para continuar sem responder.
+- **Mudar depois:** a pessoa abre as mesmas etapas pelo próprio nome no menu, mesmo se dispensou o aviso.
+- **Quem veio de uma aula:** passa pelo primeiro acesso e depois volta para a aula.
+
+## 2. Sua semana (M2)
+
+```mermaid
+flowchart TD
+    A(["Abre Sua semana"]) --> B{"Tem curso em andamento?"}
+    B -->|"sim"| C["Continuar: próxima aula e minuto"]
+    B -->|"não"| D["Sugere cursos do catálogo"]
+
+    A --> E{"Há conversas nos cursos da pessoa ou no espaço geral? (M3)"}
+    E -->|"sim"| F["Até 3, com o motivo de cada uma"]
+    E -->|"não"| Y["O bloco não aparece"]
+
+    A --> K{"Há incidente para mostrar?"}
+    K -->|"sim"| S["Incidente e em que ponto a pessoa está"]
+    K -->|"não"| U["O bloco não aparece"]
+
+    C --> L(["Aula"])
+    D --> M(["Página do curso"])
+    F --> N(["Conversa"])
+    S --> O(["Incidente"])
+
+    classDef tela fill:#f3f1eb,stroke:#0f1114,color:#0f1114
+    classDef fim fill:#c2a060,stroke:#0f1114,color:#0f1114
+    class C,D,F,S,U,Y tela
+    class L,M,N,O fim
+```
+
+No M2, a tela tem dois blocos: continuar e incidente. As conversas entram no M3.
+
+As conversas são escolhidas nesta ordem, até completar três:
+
+1. alguém respondeu à pergunta da pessoa;
+2. é da aula que ela está fazendo;
+3. é de um assunto em que ela disse que pode ajudar;
+4. é de um assunto que ela quer aprender;
+5. ninguém respondeu ainda;
+6. as mais recentes do espaço geral.
+
+Para quem disse ter menos de 1 hora por semana, o incidente é a ação principal. Os cursos sugeridos começam pelos assuntos que a pessoa quer aprender. Sem essas respostas, vale a ordem padrão.
+
+O incidente mostrado é o desta semana, mesmo que a pessoa já tenha concluído. Se a semana não tiver um, é o mais recente que ela ainda não concluiu.
+
+## 3. Escolher e começar um curso (M1)
+
+```mermaid
+flowchart TD
+    A(["Catálogo"]) --> B{"Há cursos publicados?"}
+    B -->|"não"| C["Aviso: nenhum curso ainda"]
+    B -->|"sim"| D["Página do curso: módulos e aulas"]
+    D --> E{"Está logado?"}
+    E -->|"não"| F["Login ou cadastro"] --> D
+    E -->|"sim"| G{"Já é matriculado?"}
+    G -->|"não"| N{"É instrutor do curso ou admin?"}
+    N -->|"sim"| O["Botão Ver aulas, sem matrícula"] --> J
+    N -->|"não"| H["Botão Começar curso"]
+    H --> I["Cria a matrícula"] --> J(["Primeira aula"])
+    G -->|"sim, em andamento"| K["Botão Continuar"] --> L(["Aula onde parou"])
+    G -->|"sim, concluído"| M["Botão Rever"] --> J
+
+    classDef tela fill:#f3f1eb,stroke:#0f1114,color:#0f1114
+    classDef sistema fill:#2747d6,stroke:#2747d6,color:#f3f1eb
+    classDef fim fill:#c2a060,stroke:#0f1114,color:#0f1114
+    class C,D,F,H,K,M,O tela
+    class I sistema
+    class J,L fim
+```
+
+## 4. Fazer uma aula (M1)
+
+```mermaid
+flowchart TD
+    A(["Abre a aula"]) --> P{"Tem acesso ao curso?"}
+    P -->|"não"| Q(["Página do curso"])
+    P -->|"sim"| B{"Tipo da aula"}
+
+    B -->|"texto"| C["Lê o conteúdo"]
+    B -->|"vídeo"| D{"O vídeo carrega?"}
+    D -->|"não"| E["Link para ver no YouTube"]
+    D -->|"sim"| F{"Já tinha começado?"}
+    F -->|"sim"| G["Retoma do minuto salvo"]
+    F -->|"não"| H["Começa do início"]
+    G --> I["Assistindo"]
+    H --> I
+    I -->|"a cada 10 s ou ao pausar"| J["Salva a posição"] --> I
+    I -->|"sai da página"| K(["Pode retomar depois"])
+    I -->|"vídeo termina"| L
+
+    C -->|"clica em concluir"| L
+    E -->|"clica em concluir"| L
+    I -->|"clica em concluir"| L
+
+    L["Marca a aula como concluída"] --> M["Atualiza o progresso"]
+    M --> N{"Era a última pendente?"}
+    N -->|"não"| O(["Oferece a próxima aula"])
+    N -->|"sim"| R(["Curso concluído"])
+
+    classDef tela fill:#f3f1eb,stroke:#0f1114,color:#0f1114
+    classDef sistema fill:#2747d6,stroke:#2747d6,color:#f3f1eb
+    classDef fim fill:#c2a060,stroke:#0f1114,color:#0f1114
+    classDef erro fill:#b80f14,stroke:#b80f14,color:#f3f1eb
+    class C,G,H,I tela
+    class J,L,M sistema
+    class K,O,Q,R fim
+    class E erro
+```
+
+Têm acesso os matriculados, os instrutores do curso e o admin, papel que nasce no M4. Para quem não é matriculado, posição e conclusão não são salvas.
+
+Se a aula tiver decisões, o vídeo pausa nelas, como mostra a [seção 8](#8-decida-antes-de-ver-m5).
+
+## 5. Perguntar e receber ajuda (M3)
+
+```mermaid
+flowchart TD
+    A(["Está na aula"]) --> B["Discussão da aula"]
+    B --> C{"A dúvida já foi feita?"}
+    C -->|"sim"| D["Abre a pergunta existente"]
+    C -->|"não"| E["Escreve a pergunta"]
+    E --> F{"Marcar o minuto?"}
+    F -->|"sim"| G["Anexa a etiqueta 12:34"]
+    F -->|"não"| H["Vale para a aula toda"]
+    G --> I{"Texto preenchido?"}
+    H --> I
+    I -->|"não"| J["Mostra o erro"] --> E
+    I -->|"sim"| K["Publica na aula e no fórum do curso"]
+    K --> L["Respostas chegam em tempo real"]
+    D --> L
+    L --> M{"É o autor da pergunta?"}
+    M -->|"não"| N(["Lê ou responde"])
+    M -->|"sim"| O{"Alguma resolveu?"}
+    O -->|"ainda não"| P(["Continua aberta para outras respostas"])
+    O -->|"sim"| R["Marca como aceita"]
+    R --> S(["Resposta em destaque"])
+
+    classDef tela fill:#f3f1eb,stroke:#0f1114,color:#0f1114
+    classDef sistema fill:#2747d6,stroke:#2747d6,color:#f3f1eb
+    classDef fim fill:#c2a060,stroke:#0f1114,color:#0f1114
+    classDef erro fill:#b80f14,stroke:#b80f14,color:#f3f1eb
+    class B,D,E,G,H,R tela
+    class K,L sistema
+    class N,P,S fim
+    class J erro
+```
+
+## 6. Ajudar outras pessoas (M3)
+
+```mermaid
+flowchart TD
+    A(["Página do curso"]) --> V{"Tem acesso ao curso?"}
+    V -->|"não"| W(["O fórum não aparece"])
+    V -->|"sim"| X["Duas conversas do fórum"]
+    X -->|"abrir o fórum"| Z["Fórum do curso"]
+    X -->|"escolhe uma"| C
+    Y(["Catálogo: pessoas esperando ajuda"]) --> Z
+    Z --> B["Filtro: sem resposta"]
+    B --> C["Abre uma pergunta"]
+    C --> D{"Tem minuto marcado?"}
+    D -->|"sim"| E["Clica em 12:34 e vê o trecho"]
+    D -->|"não"| F["Lê a pergunta"]
+    E --> G["Escreve a resposta"]
+    F --> G
+    G --> H["Aparece para quem está na página"]
+    H --> I{"Foi aceita?"}
+    I -->|"não"| J(["Fica visível para todos"])
+    I -->|"sim"| K(["Fica em destaque na pergunta"])
+
+    classDef tela fill:#f3f1eb,stroke:#0f1114,color:#0f1114
+    classDef sistema fill:#2747d6,stroke:#2747d6,color:#f3f1eb
+    classDef fim fill:#c2a060,stroke:#0f1114,color:#0f1114
+    class B,C,E,F,G,X,Z tela
+    class H sistema
+    class J,K,W fim
+```
+
+"Sem resposta" é a pergunta que ainda não recebeu nenhuma resposta, no filtro e nas contagens. Com a primeira resposta ela sai dali, mesmo que nenhuma tenha sido aceita.
+
+- **Conversas na página do curso:** são duas. Primeiro as perguntas sem resposta e depois as outras, sempre da mais recente para a mais antiga. Se o fórum estiver vazio, aparece só o link para abri-lo.
+- **Aviso no catálogo:** "2 pessoas esperando ajuda no fórum" conta pessoas, não perguntas: quem tem duas perguntas sem resposta conta uma vez, e a própria pessoa não entra. Se não houver ninguém, o aviso não aparece.
+- **Quem vê os dois:** só quem tem acesso ao curso. Para os outros, e para visitantes, o curso aparece sem nada do fórum.
+
+Quem abre o endereço do fórum sem ter acesso volta para a página do curso. A verificação é feita no servidor.
+
+## 7. Incidente da semana (M2)
+
+Um caso de produção para investigar em 5 a 10 minutos: "o checkout ficou lento às 14h, sem deploy". A graça é montar o raciocínio, então não há pontos, tempo nem ranking.
+
+```mermaid
+flowchart TD
+    A(["Abre o incidente"]) --> B{"Está logado?"}
+    B -->|"não"| C["Login ou cadastro"] --> A
+    B -->|"sim"| D{"Já foi publicado?"}
+    D -->|"não"| E(["Página não encontrada"])
+    D -->|"sim"| F{"Já deu o diagnóstico?"}
+    F -->|"sim"| R
+    F -->|"não"| G["Situação, pistas e causas possíveis"]
+
+    G --> H["Abre uma pista"]
+    H --> I["Registra a pista e mostra o conteúdo"] --> G
+    G -->|"sai da página"| J(["Retoma depois, com as pistas já abertas"])
+    G --> K["Escolhe uma causa"]
+    K --> L{"Confirma? Não dá para trocar"}
+    L -->|"não"| G
+    L -->|"sim"| M["Grava o diagnóstico"]
+    M --> R["Causa real, explicação e todas as pistas"]
+    R --> S["O que os outros escolheram e abriram"]
+    S --> T(["Curso relacionado, se houver"])
+
+    classDef tela fill:#f3f1eb,stroke:#0f1114,color:#0f1114
+    classDef sistema fill:#2747d6,stroke:#2747d6,color:#f3f1eb
+    classDef fim fill:#c2a060,stroke:#0f1114,color:#0f1114
+    classDef erro fill:#b80f14,stroke:#b80f14,color:#f3f1eb
+    class C,G,H,K,R,S tela
+    class I,M sistema
+    class J,T fim
+    class E erro
+```
+
+- **Quem participa:** todo membro com conta, sem matrícula em curso nenhum.
+- **Quando sai:** um por semana, na segunda-feira, no fuso `America/Sao_Paulo`. Os anteriores continuam disponíveis para investigar.
+- **Pistas:** cada uma mostra só o tipo e o título até ser aberta, como `LOG · worker de pagamentos`. Dá para diagnosticar sem abrir nenhuma.
+- **Causas possíveis:** de 4 a 6, visíveis desde o início, e só uma é a real.
+- **Resultado:** mostra quantas pessoas escolheram cada causa e quantas abriram cada pista antes de diagnosticar. A pessoa vê também a ordem em que abriu as suas.
+- **Errar:** a tela explica o que apontava para a causa real, sem tom de reprovação.
+- **Privacidade:** o resultado traz só contagens, nunca nomes.
+- **Primeira pessoa a concluir:** vê a explicação e o aviso de que ainda não há com quem comparar.
+
+## 8. Decida antes de ver (M5)
+
+O vídeo pausa antes de uma decisão técnica: "que índice você criaria aqui?". A pessoa se compromete com um palpite e o vídeo responde.
+
+```mermaid
+flowchart TD
+    A(["Assistindo à aula"]) --> B{"O vídeo chegou a uma decisão?"}
+    B -->|"não"| A
+    B -->|"sim"| C{"A pessoa já respondeu?"}
+    C -->|"sim"| A
+    C -->|"não"| M{"É matriculada?"}
+    M -->|"não, é instrutor ou admin"| A
+    M -->|"sim"| D["Pausa e mostra a pergunta com as opções"]
+    D -->|"pula"| E(["O vídeo continua"])
+    D -->|"escolhe"| F["Grava a escolha"]
+    F --> G{"Gravou?"}
+    G -->|"não"| H["Avisa e oferece tentar de novo ou pular"] --> D
+    G -->|"sim"| I["Mostra como os outros se dividiram"]
+    I -->|"continuar"| E
+
+    classDef tela fill:#f3f1eb,stroke:#0f1114,color:#0f1114
+    classDef sistema fill:#2747d6,stroke:#2747d6,color:#f3f1eb
+    classDef fim fill:#c2a060,stroke:#0f1114,color:#0f1114
+    classDef erro fill:#b80f14,stroke:#b80f14,color:#f3f1eb
+    class D,I tela
+    class F sistema
+    class A,E fim
+    class H erro
+```
+
+- **Não há certo ou errado na tela:** quem responde é o vídeo, logo depois da pausa.
+- **Pular:** tem o mesmo destaque que responder e não é registrado. A decisão volta a pausar só se a pessoa passar de novo por aquele minuto.
+- **Avançar o vídeo:** pular para um trecho depois da decisão não pausa.
+- **Escolha única:** depois de ver a divisão, não dá para trocar.
+- **Lista abaixo do vídeo:** mostra as decisões da aula. Dá para responder por ali, inclusive quando o vídeo não carrega.
+- **Concluir a aula:** não depende de responder.
+- **Instrutor e admin sem matrícula:** veem a divisão direto na lista, sem responder e sem pausa.
+
+## 9. Conversar no espaço geral (M3)
+
+A página Comunidade reúne conversas entre todos os membros, sobre qualquer assunto do trabalho. Dúvida de aula continua no curso, onde estão o vídeo e os instrutores.
+
+```mermaid
+flowchart TD
+    A(["Abre Comunidade"]) --> B{"Está logado?"}
+    B -->|"não"| C["Login ou cadastro"] --> A
+    B -->|"sim"| D["Conversas, das mais recentes para as mais antigas"]
+    D --> E["Filtra por assunto ou sem resposta"]
+    E --> F{"Há conversas?"}
+    F -->|"não"| G["Aviso, com convite para começar uma"]
+    F -->|"sim"| H["Abre uma conversa"]
+    D --> H
+    H --> I(["Lê ou responde"])
+    D --> J["Começa uma conversa"]
+    G --> J
+    J --> K{"Tem texto e assunto?"}
+    K -->|"não"| L["Mostra o erro no campo"] --> J
+    K -->|"sim"| M["Publica para todos os membros"]
+    M --> N["Respostas chegam em tempo real"]
+    N --> O(["Quem começou pode marcar uma como aceita"])
+
+    classDef tela fill:#f3f1eb,stroke:#0f1114,color:#0f1114
+    classDef sistema fill:#2747d6,stroke:#2747d6,color:#f3f1eb
+    classDef fim fill:#c2a060,stroke:#0f1114,color:#0f1114
+    classDef erro fill:#b80f14,stroke:#b80f14,color:#f3f1eb
+    class C,D,E,G,H,J tela
+    class M,N sistema
+    class I,O fim
+    class L erro
+```
+
+- **Quem participa:** todo membro com conta, sem matrícula em curso nenhum. Visitante não vê as conversas.
+- **Assunto:** um só, obrigatório, da mesma lista do primeiro acesso.
+- **Separado dos cursos:** pergunta de aula não aparece aqui, nem na lista nem na contagem, porque só quem tem acesso ao curso pode vê-la.
+- **Sem selo Instrutor:** o selo vale dentro do curso. Aqui a pessoa aparece com o que contou no primeiro acesso.
+- **Sem rolagem infinita:** a lista é dividida em páginas.

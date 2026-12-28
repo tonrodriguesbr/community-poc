@@ -1,0 +1,425 @@
+# Bastidores do sistema
+
+[Voltar ao mapa geral](README.md)
+
+## 1. Módulos e dependências
+
+Cada linha é uma chamada à API pública.
+
+```mermaid
+flowchart TD
+    APP["Aplicação<br/>layout, Sua semana"]
+    L["Learning<br/>cursos, gestão, progresso, decisões no vídeo"]
+    C["Community<br/>perguntas, respostas, espaço geral, fórum do curso"]
+    R["Practice<br/>incidente da semana"]
+    I["Identity<br/>conta, sessão, papel, apresentação e interesses"]
+    P["Platform<br/>classes base, componentes visuais"]
+
+    APP --> L
+    APP --> C
+    APP --> R
+    APP --> I
+    C --> L
+    C --> I
+    R --> L
+    R --> I
+    L --> I
+    I --> P
+
+    classDef app fill:#f3f1eb,stroke:#0f1114,color:#0f1114
+    classDef mod fill:#2747d6,stroke:#2747d6,color:#f3f1eb
+    classDef base fill:#c2a060,stroke:#0f1114,color:#0f1114
+    class APP app
+    class L,C,R mod
+    class I,P base
+```
+
+Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. As pastas de cada módulo estão no [ROADMAP.md](../../ROADMAP.md#estrutura-de-pastas).
+
+## 2. API pública e eventos
+
+É o que um módulo pode usar do outro. Os nomes podem mudar na implementação; a divisão de responsabilidades, não.
+
+| Módulo | Chamada | Para quê |
+|---|---|---|
+| `Identity` | `Identity::Authentication` | Exigir login nos controllers dos outros módulos |
+| `Identity` | `profiles(ids)` | Nome, o que faz e em que trabalha agora, em lote. Nunca traz o tempo por semana |
+| `Identity` | `topics` | Lista fixa de assuntos, para interesses, cursos e conversas |
+| `Identity` | `preferences(user_id)` | O que a pessoa quer aprender, em que pode ajudar, tempo por semana e se falta completar o primeiro acesso. Usada só para montar a tela da própria pessoa |
+| `Identity` | `admin?(user_id)` | Liberar a criação de cursos e o acesso a todos eles |
+| `Identity` | `search_profiles(term)` | Admin busca quem será instrutor |
+| `Learning` | `lessons(ids)`, `courses(ids)` | Títulos e curso de cada aula, em lote. `courses` traz também se o curso está publicado, para o link nos incidentes |
+| `Learning` | `course_accessible?(user_id:, course_id:)` | Regra única de acesso a aulas, decisões no vídeo, discussões e fórum: matriculados, instrutores do curso e admin. Não vale para o espaço geral, que só exige login |
+| `Learning` | `instructor_ids(course_id)` | Selo Instrutor nas respostas |
+| `Learning` | `enrolled_course_ids(user_id)`, `taught_course_ids(user_id)` | De quais cursos vêm as conversas de Sua semana |
+| `Learning` | `continue_watching(user_id)`, `suggested_courses(user_id)` | Sua semana. A sugestão começa pelos assuntos que a pessoa quer aprender |
+| `Community` | `relevant_questions(user_id:, limit: 3)` | Sua semana: conversas dos cursos da pessoa e do espaço geral; cada item traz o motivo |
+| `Practice` | `weekly_incident(user_id)` | Sua semana: incidente a mostrar e em que ponto a pessoa está. Nulo se não houver |
+
+**Eventos:** nenhum por enquanto, porque nenhum módulo precisa reagir a outro que não o conhece. Se um fluxo passar a precisar, siga a regra 4 do [ROADMAP](../../ROADMAP.md#regras) e liste o evento aqui.
+
+`Learning` e `Community` não sabem que `Practice` existe.
+
+## 3. Dados
+
+As referências entre módulos guardam só o ID, sem associação do Active Record. No diagrama, elas aparecem como linhas tracejadas.
+
+```mermaid
+erDiagram
+    identity_users {
+        bigint id PK
+        string name
+        string email
+        string password_digest "hash da senha, nunca a senha"
+        string role "member ou admin, a partir do M4"
+        string headline "o que faz; opcional"
+        string current_work "opcional, até 140 caracteres"
+        string weekly_time "opcional; só a própria pessoa vê"
+        datetime onboarding_dismissed_at "dispensou o aviso"
+        datetime created_at "quando criou a conta"
+        datetime updated_at
+    }
+    identity_sessions {
+        bigint id PK
+        bigint user_id FK
+        datetime created_at
+        datetime updated_at
+    }
+    identity_interests {
+        bigint id PK
+        bigint user_id FK
+        string topic
+        string kind "learn ou help"
+    }
+    learning_courses {
+        bigint id PK
+        string title
+        string topic "opcional, para a sugestão"
+        text description
+        string status "draft, published, archived"
+    }
+    learning_course_instructors {
+        bigint id PK
+        bigint course_id FK
+        bigint user_id
+    }
+    learning_sections {
+        bigint id PK
+        bigint course_id FK
+        string title
+        int position
+    }
+    learning_lessons {
+        bigint id PK
+        bigint section_id FK
+        string title
+        string kind "video ou text"
+        string external_video_id "só em vídeo; ID no provedor"
+        text body "só em texto"
+        int position
+        datetime archived_at
+    }
+    learning_enrollments {
+        bigint id PK
+        bigint user_id
+        bigint course_id FK
+        datetime completed_at
+    }
+    learning_lesson_progresses {
+        bigint id PK
+        bigint user_id
+        bigint lesson_id FK
+        int position_seconds
+        datetime completed_at
+    }
+    community_questions {
+        bigint id PK
+        bigint user_id
+        bigint lesson_id "vazio no espaço geral"
+        bigint course_id "copiado da aula; vazio no espaço geral"
+        string topic "só no espaço geral"
+        int video_second "opcional, só com aula"
+        text body
+        bigint accepted_answer_id FK "vazio até aceitar"
+    }
+    community_answers {
+        bigint id PK
+        bigint question_id FK
+        bigint user_id
+        text body
+    }
+    learning_decision_points {
+        bigint id PK
+        bigint lesson_id FK
+        int video_second
+        text question
+        datetime archived_at
+    }
+    learning_decision_options {
+        bigint id PK
+        bigint decision_point_id FK
+        string body
+        int position
+    }
+    learning_decision_answers {
+        bigint id PK
+        bigint decision_point_id FK
+        bigint decision_option_id FK
+        bigint user_id
+    }
+    practice_incidents {
+        bigint id PK
+        string title
+        text situation
+        text explanation "só depois do diagnóstico"
+        date published_on "segunda-feira"
+        bigint course_id "opcional"
+    }
+    practice_clues {
+        bigint id PK
+        bigint incident_id FK
+        string kind "log, metric, explain, code"
+        string title
+        text body
+        int position
+    }
+    practice_causes {
+        bigint id PK
+        bigint incident_id FK
+        string description
+        boolean actual "a causa real"
+        int position
+    }
+    practice_investigations {
+        bigint id PK
+        bigint incident_id FK
+        bigint user_id
+        bigint cause_id FK "vazio até o diagnóstico"
+        datetime diagnosed_at
+    }
+    practice_clue_openings {
+        bigint id PK
+        bigint investigation_id FK
+        bigint clue_id FK
+        datetime created_at "dá a ordem"
+    }
+
+    identity_users ||--o{ identity_sessions : abre
+    identity_users ||--o{ identity_interests : declara
+    learning_courses ||--|{ learning_course_instructors : tem
+    learning_courses ||--o{ learning_sections : tem
+    learning_sections ||--o{ learning_lessons : tem
+    learning_courses ||--o{ learning_enrollments : recebe
+    learning_lessons ||--o{ learning_lesson_progresses : registra
+    community_questions ||--o{ community_answers : recebe
+    community_answers |o--o| community_questions : aceita
+    learning_lessons ||--o{ learning_decision_points : pausa
+    learning_decision_points ||--|{ learning_decision_options : oferece
+    learning_decision_points ||--o{ learning_decision_answers : recebe
+    learning_decision_options ||--o{ learning_decision_answers : escolhida
+    practice_incidents ||--|{ practice_clues : tem
+    practice_incidents ||--|{ practice_causes : tem
+    practice_incidents ||--o{ practice_investigations : recebe
+    practice_causes ||--o{ practice_investigations : escolhida
+    practice_investigations ||--o{ practice_clue_openings : registra
+    practice_clues ||--o{ practice_clue_openings : aberta
+
+    identity_users ||..o{ learning_course_instructors : ensina
+    identity_users ||..o{ learning_enrollments : faz
+    identity_users ||..o{ learning_lesson_progresses : avanca
+    learning_lessons |o..o{ community_questions : gera
+    learning_courses |o..o{ community_questions : agrupa
+    identity_users ||..o{ community_questions : pergunta
+    identity_users ||..o{ community_answers : responde
+    identity_users ||..o{ learning_decision_answers : decide
+    identity_users ||..o{ practice_investigations : investiga
+    learning_courses |o..o{ practice_incidents : relaciona
+```
+
+Toda tabela tem `created_at` e `updated_at`, preenchidos pelo Rails. O diagrama só os mostra em `Identity` e onde uma regra depende deles.
+
+`password_digest` é o nome que o `has_secure_password` do Rails espera. Guarda o hash da senha, que não permite recuperar a original.
+
+`learning_lessons.external_video_id` guarda o ID do vídeo no provedor, hoje sempre o YouTube. O nome é genérico para a coluna continuar valendo se o provedor mudar. Se dois provedores conviverem, entra uma coluna que diga qual é o de cada aula.
+
+`community_questions.accepted_answer_id` tem chave estrangeira, porque as duas tabelas são de `Community`. Se a resposta for apagada, o campo volta a ser nulo.
+
+`community_questions.course_id` repete um dado de `Learning` para dizer a qual fórum a pergunta pertence sem consultar cada aula. É seguro porque uma aula nunca muda de curso, só de módulo dentro dele.
+
+Uma linha de `community_questions` é uma pergunta de aula ou uma conversa do espaço geral. Uma restrição `CHECK` no banco garante que seja só uma das duas: ou tem `lesson_id` e `course_id`, sem `topic`; ou tem só `topic`, sem aula, curso nem minuto. A mesma tabela serve às duas porque respostas, resposta aceita e tempo real são iguais.
+
+`topic` guarda um valor da lista de `Identity.topics`, conferido no model de cada módulo. A lista fica no código; vira tabela só se alguém precisar editá-la pela tela. O assunto do curso vem do seed até o M4 e depois é escolhido no formulário do curso.
+
+Ser instrutor é um vínculo em `learning_course_instructors`, não um papel em `identity_users`. A exigência de pelo menos um instrutor por curso é conferida em `Learning`, porque o banco não garante isso sozinho.
+
+Índices únicos que evitam duplicação:
+
+| Tabela | Colunas |
+|---|---|
+| `identity_users` | `email` |
+| `identity_interests` | `user_id`, `topic`, `kind` |
+| `learning_course_instructors` | `course_id`, `user_id` |
+| `learning_enrollments` | `user_id`, `course_id` |
+| `learning_lesson_progresses` | `user_id`, `lesson_id` |
+| `learning_decision_points` | `lesson_id`, `video_second`, só onde `archived_at` é nulo |
+| `learning_decision_answers` | `decision_point_id`, `user_id` |
+| `practice_incidents` | `published_on` |
+| `practice_causes` | `incident_id`, só onde `actual` é verdadeiro |
+| `practice_investigations` | `incident_id`, `user_id` |
+| `practice_clue_openings` | `investigation_id`, `clue_id` |
+
+Os dois índices com "só onde" são parciais: valem apenas para as linhas que atendem à condição. Assim, uma decisão arquivada não ocupa o minuto, e um incidente nunca tem duas causas reais. Ter pelo menos uma causa real é conferido no model.
+
+## 4. Salvar o progresso do vídeo (M1)
+
+```mermaid
+sequenceDiagram
+    actor A as Aluno
+    participant S as Stimulus (player)
+    participant Y as Player do YouTube
+    participant L as Learning
+    participant DB as PostgreSQL
+
+    A->>L: Abre a aula
+    L->>DB: Busca a posição salva
+    L-->>S: HTML com ID do vídeo e posição
+    S->>Y: Carrega no minuto salvo
+
+    loop A cada 10 s, ou ao pausar
+        S->>Y: Pergunta o tempo atual
+        S->>L: Envia a posição
+        L->>DB: Atualiza o progresso
+    end
+
+    Y-->>S: Vídeo terminou
+    S->>L: Conclui a aula
+    L->>DB: Grava completed_at, se estiver vazio
+    L-->>A: Turbo Stream: progresso
+```
+
+Se o envio falhar, o vídeo continua e a próxima tentativa corrige. Concluir de novo não muda a data original.
+
+## 5. Discussão em tempo real (M3)
+
+```mermaid
+sequenceDiagram
+    actor A as Aluno na aula
+    participant L as Learning
+    participant C as Community
+    participant I as Identity
+    actor B as Quem responde
+
+    A->>L: Abre a aula
+    L-->>A: Página com vídeo e Turbo Frame vazio
+    A->>C: O frame pede a discussão
+    alt Community responde
+        C->>L: A pessoa tem acesso ao curso desta aula?
+        L-->>C: Sim
+        C->>I: Busca nomes em lote
+        I-->>C: Nomes
+        C->>L: Quem são os instrutores do curso?
+        L-->>C: IDs, para o selo Instrutor
+        C-->>A: Perguntas e respostas
+        A->>C: Assina o canal da aula
+        B->>C: Envia uma resposta
+        C-->>B: Resposta publicada
+        C-->>A: Turbo Stream com a resposta
+    else Community falha
+        C-->>A: Aviso: discussão indisponível
+        Note over A,L: O vídeo e o progresso continuam
+    end
+```
+
+O Turbo Frame vem de `app/views/slots/_lesson_discussion.html.erb`, na aplicação principal. A página da aula só abre o espaço e não conhece a rota de `Community`. O fórum chega às outras telas de `Learning` do mesmo jeito:
+
+| Arquivo em `slots/` | Onde aparece | O que mostra |
+|---|---|---|
+| `_course_forum` | Página do curso | Duas conversas e o link para o fórum |
+| `_forum_waiting` | Catálogo, em cada curso a que a pessoa tem acesso | Quantas pessoas esperam ajuda |
+| `_forum_unanswered_count` | Gestão de cursos, a partir do M4 | Quantas perguntas estão sem resposta |
+
+Se `Community` falhar, o bloco não aparece, e o catálogo, a página do curso e a Gestão de cursos continuam funcionando.
+
+`Community` confere o acesso em toda requisição, também ao publicar uma resposta. Sem acesso, não mostra nada da discussão: nem conversas, nem avisos, nem contagem.
+
+No espaço geral, a página é de `Community`, sem Turbo Frame nem chamada a `course_accessible?`: basta estar logado. As consultas dele filtram as perguntas sem curso, para nenhuma pergunta de aula aparecer a quem não tem acesso. As respostas em tempo real usam o canal da conversa aberta.
+
+Ao clicar em `12:34`, a discussão dispara o evento `video:seek` no navegador e o player de `Learning` escuta. No fórum do curso não há player, então a etiqueta é um link para a aula naquele minuto. `Community` pode apontar para uma rota de `Learning`, porque já depende dele.
+
+## 6. Incidente da semana (M2)
+
+```mermaid
+sequenceDiagram
+    actor A as Pessoa
+    participant P as Practice
+    participant DB as PostgreSQL
+    participant L as Learning
+
+    A->>P: Abre o incidente
+    P->>DB: Busca o incidente já publicado e a investigação
+    P-->>A: Situação, títulos das pistas e causas possíveis
+
+    loop Cada pista
+        A->>P: Abre a pista
+        P->>DB: Cria a investigação, se for a primeira ação
+        P->>DB: Registra a abertura, sem duplicar
+        P-->>A: Turbo Stream com o conteúdo
+    end
+
+    A->>P: Envia o diagnóstico
+    P->>DB: Grava causa e diagnosed_at, se estiver vazio
+    alt Já havia diagnóstico
+        P-->>A: Resultado do primeiro
+    else Primeiro diagnóstico
+        P-->>A: Resultado
+    end
+    P->>DB: Conta causas escolhidas e pistas abertas
+    opt Tem curso relacionado
+        P->>L: courses, para o título e se está publicado
+    end
+```
+
+- **Publicação sem job:** um incidente está publicado quando `published_on` já chegou, em `America/Sao_Paulo`. Basta a consulta.
+- **Nada vaza antes da hora:** o conteúdo da pista fechada, a causa real e a explicação só saem do servidor quando a pessoa tem direito a eles. Esconder com CSS não basta.
+- **Contagens:** só entram investigações com diagnóstico, e só as pistas abertas antes dele. Depois do diagnóstico, todas aparecem e nada mais é registrado.
+- **Pista ou causa de outro incidente:** é recusada pelo model.
+
+## 7. Decida antes de ver (M5)
+
+```mermaid
+sequenceDiagram
+    actor A as Aluno
+    participant S as Stimulus (player)
+    participant Y as Player do YouTube
+    participant L as Learning
+    participant DB as PostgreSQL
+
+    A->>L: Abre a aula
+    L->>DB: Busca as decisões ativas e as respostas da pessoa
+    L-->>S: HTML com minutos e perguntas pendentes
+
+    loop Enquanto o vídeo toca
+        S->>Y: Pergunta o tempo atual
+        opt Passou por uma decisão pendente
+            S->>Y: Pausa
+            S-->>A: Mostra a pergunta
+        end
+    end
+
+    alt Pula
+        A->>S: Clica em pular
+    else Escolhe
+        A->>L: Envia a opção
+        L->>L: Confere a matrícula e se a decisão está ativa
+        L->>DB: Grava, com índice único contra duplicação
+        L->>DB: Conta as escolhas por opção
+        L-->>A: Turbo Stream com a divisão
+        A->>S: Clica em continuar
+    end
+    S->>Y: Continua o vídeo
+```
+
+- **Passar por uma decisão:** é o tempo anterior ficar antes do minuto e o atual ficar nele ou logo depois, com o vídeo tocando. Um salto maior é a pessoa avançando, e não pausa.
+- **Precisão:** o player é consultado algumas vezes por segundo só para isso. Salvar a posição continua a cada 10 s.
+- **A divisão não vai no HTML inicial** para quem ainda não respondeu.
+- **Falha:** se o envio falhar, a pessoa pode pular e seguir a aula.

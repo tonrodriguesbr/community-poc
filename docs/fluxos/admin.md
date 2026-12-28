@@ -1,0 +1,266 @@
+# Fluxos do admin e do instrutor
+
+[Voltar ao mapa geral](README.md)
+
+O **admin** cria cursos, escolhe os instrutores e acessa todos os cursos. O **instrutor** monta, publica e responde dúvidas nos cursos em que foi colocado. Os dois também são membros: tudo em [aluno.md](aluno.md) vale para eles. Aqui está só o que têm a mais.
+
+Os fluxos 3 a 7 valem para os dois.
+
+Até o M4, os cursos e os vínculos de instrutor vêm do seed. Os incidentes vêm sempre do seed, sem tela de criação.
+
+## 1. Entrar na gestão de cursos (M4)
+
+```mermaid
+flowchart TD
+    A(["Abre a Gestão de cursos"]) --> B{"Está logado?"}
+    B -->|"não"| C["Login"] --> A
+    B -->|"sim"| D{"Quem é?"}
+    D -->|"nem admin, nem instrutor"| E(["Página não encontrada"])
+    D -->|"admin"| G["Todos os cursos: rascunhos, publicados, arquivados"]
+    D -->|"instrutor de algum curso"| H["Só os cursos em que é instrutor"]
+    G --> I(["Criar curso"])
+    G --> K(["Editor do curso"])
+    H --> J{"É instrutor do curso que abriu?"}
+    J -->|"sim"| K
+    J -->|"não, abriu pelo endereço"| E
+
+    classDef tela fill:#f3f1eb,stroke:#0f1114,color:#0f1114
+    classDef fim fill:#c2a060,stroke:#0f1114,color:#0f1114
+    classDef erro fill:#b80f14,stroke:#b80f14,color:#f3f1eb
+    class C,G,H tela
+    class I,K fim
+    class E erro
+```
+
+A verificação é feita no servidor a cada ação. Esconder o botão não basta.
+
+## 2. Criar e montar o curso (M4)
+
+Só o admin cria o curso e escolhe os instrutores. A partir do editor, instrutores e admin fazem o mesmo. As exceções são trocar a equipe e apagar um rascunho, que são só do admin.
+
+```mermaid
+flowchart TD
+    A(["Criar curso"]) --> B["Título, descrição e assunto, que é opcional"]
+    B --> R["Busca e escolhe um ou mais instrutores"]
+    R --> C{"Tem título e pelo menos um instrutor?"}
+    C -->|"não"| D["Mostra o erro"] --> B
+    C -->|"sim"| E["Salva como rascunho"]
+    E --> S["Instrutores passam a ver o curso"]
+    S --> F["Editor do curso"]
+
+    F --> G["Adiciona módulo"] --> F
+    F --> H["Adiciona aula a um módulo"] --> I(["Ver fluxo 3"])
+    F --> J["Arrasta para reordenar"]
+    J --> K["Salva a nova ordem"]
+    K --> L{"Salvou?"}
+    L -->|"sim"| F
+    L -->|"não"| M["Volta à ordem anterior e avisa"] --> F
+    F --> N["Remove módulo ou aula"] --> O(["Ver fluxo 5"])
+    F --> P["Publica"] --> Q(["Ver fluxo 4"])
+
+    classDef tela fill:#f3f1eb,stroke:#0f1114,color:#0f1114
+    classDef sistema fill:#2747d6,stroke:#2747d6,color:#f3f1eb
+    classDef fim fill:#c2a060,stroke:#0f1114,color:#0f1114
+    classDef erro fill:#b80f14,stroke:#b80f14,color:#f3f1eb
+    class B,F,G,H,J,N,P,R tela
+    class E,K,S sistema
+    class I,O,Q fim
+    class D,M erro
+```
+
+A busca só encontra quem já tem conta. O admin pode se escolher como instrutor.
+
+### Trocar os instrutores
+
+```mermaid
+flowchart TD
+    A(["Admin abre a equipe do curso"]) --> B{"O que quer fazer?"}
+    B -->|"adicionar"| C["Busca a pessoa"] --> D["Cria o vínculo"]
+    D --> E(["Acesso imediato ao curso e ao fórum"])
+    B -->|"retirar"| F{"É o último instrutor?"}
+    F -->|"sim"| G["Avisa: o curso precisa de um instrutor"] --> A
+    F -->|"não"| H["Remove o vínculo"]
+    H --> I{"Está matriculado no curso?"}
+    I -->|"sim"| J(["Continua como aluno"])
+    I -->|"não"| K(["Perde o acesso; as respostas ficam"])
+
+    classDef tela fill:#f3f1eb,stroke:#0f1114,color:#0f1114
+    classDef sistema fill:#2747d6,stroke:#2747d6,color:#f3f1eb
+    classDef fim fill:#c2a060,stroke:#0f1114,color:#0f1114
+    classDef erro fill:#b80f14,stroke:#b80f14,color:#f3f1eb
+    class C tela
+    class D,H sistema
+    class E,J,K fim
+    class G erro
+```
+
+## 3. Criar uma aula (M4)
+
+```mermaid
+flowchart TD
+    A(["Adicionar aula"]) --> B["Título e tipo"]
+    B --> C{"Tipo"}
+    C -->|"texto"| D["Escreve o conteúdo"]
+    C -->|"vídeo"| E["Cola o link do YouTube"]
+    E --> F{"O link é válido?"}
+    F -->|"não"| G["Link não reconhecido"] --> E
+    F -->|"sim"| H["Guarda só o ID do vídeo"]
+    H --> I["Mostra a prévia"]
+    I --> J{"O vídeo toca na prévia?"}
+    J -->|"não"| K["Avisa: bloqueado, privado ou removido"] --> E
+    J -->|"sim"| L
+    D --> L{"Campos obrigatórios preenchidos?"}
+    L -->|"não"| M["Mostra o erro"] --> B
+    L -->|"sim"| N["Salva no fim do módulo"]
+    N --> O(["Volta ao editor, sem recarregar"])
+
+    classDef tela fill:#f3f1eb,stroke:#0f1114,color:#0f1114
+    classDef sistema fill:#2747d6,stroke:#2747d6,color:#f3f1eb
+    classDef fim fill:#c2a060,stroke:#0f1114,color:#0f1114
+    classDef erro fill:#b80f14,stroke:#b80f14,color:#f3f1eb
+    class B,D,E,I tela
+    class H,N sistema
+    class O fim
+    class G,K,M erro
+```
+
+## 4. Publicar (M4)
+
+```mermaid
+flowchart TD
+    A(["Clica em Publicar"]) --> B{"Tem pelo menos uma aula?"}
+    B -->|"não"| C["Avisa o que falta"] --> D(["Editor do curso"])
+    B -->|"sim"| E{"Há módulo vazio?"}
+    E -->|"sim"| F["Avisa: não aparecerá para alunos"]
+    F --> G{"Publicar mesmo assim?"}
+    G -->|"não"| D
+    G -->|"sim"| H
+    E -->|"não"| H["Muda para publicado"]
+    H --> I(["Aparece no catálogo"])
+
+    classDef tela fill:#f3f1eb,stroke:#0f1114,color:#0f1114
+    classDef sistema fill:#2747d6,stroke:#2747d6,color:#f3f1eb
+    classDef fim fill:#c2a060,stroke:#0f1114,color:#0f1114
+    classDef erro fill:#b80f14,stroke:#b80f14,color:#f3f1eb
+    class F tela
+    class H sistema
+    class D,I fim
+    class C erro
+```
+
+### Estados do curso
+
+```mermaid
+stateDiagram-v2
+    [*] --> Rascunho: admin cria
+    Rascunho --> Publicado: publica com pelo menos 1 aula
+    Publicado --> Rascunho: despublica, sem alunos
+    Publicado --> Arquivado: arquiva
+    Arquivado --> Publicado: publica de novo
+    Rascunho --> [*]: admin apaga
+
+    note right of Rascunho
+        Só instrutores do curso
+        e admin veem
+    end note
+    note right of Publicado
+        No catálogo, aceita matrícula
+    end note
+    note right of Arquivado
+        Fora do catálogo,
+        matriculados continuam
+    end note
+```
+
+Um curso que já teve alunos não volta para rascunho, então nunca chega ao estado em que pode ser apagado.
+
+## 5. Mudar um curso que já tem alunos (M4)
+
+```mermaid
+flowchart TD
+    A(["Edita curso publicado"]) --> B{"O que muda?"}
+    B -->|"título, texto ou ordem"| C["Salva"] --> D(["Alunos veem na hora"])
+
+    B -->|"adiciona aula"| E["Entra como pendente"]
+    E --> F(["Quem já concluiu o curso continua concluído"])
+
+    B -->|"troca o vídeo"| G["Zera a posição salva e arquiva as decisões"]
+    G --> H(["Quem já concluiu a aula continua concluído"])
+
+    B -->|"remove aula"| I{"Algum aluno tem progresso nela?"}
+    I -->|"não"| J["Pede confirmação"] --> K(["Apaga"])
+    I -->|"sim"| L["Explica e oferece arquivar"]
+    L --> M["Arquiva: sai do curso, histórico fica"]
+    M --> N(["Progresso recalculado sem ela"])
+
+    B -->|"remove módulo"| O{"Todas as aulas podem ser apagadas?"}
+    O -->|"sim"| J
+    O -->|"não"| L
+
+    classDef tela fill:#f3f1eb,stroke:#0f1114,color:#0f1114
+    classDef sistema fill:#2747d6,stroke:#2747d6,color:#f3f1eb
+    classDef fim fill:#c2a060,stroke:#0f1114,color:#0f1114
+    class J,L tela
+    class C,E,G,M sistema
+    class D,F,H,K,N fim
+```
+
+Trocar o vídeo arquiva as decisões da aula (M5), porque os minutos deixam de fazer sentido. A tela avisa antes de salvar.
+
+## 6. Responder dúvidas dos alunos (M3)
+
+No M3, o instrutor chega ao fórum pela página do curso. A entrada pela Gestão de cursos, com a contagem, vem no M4.
+
+```mermaid
+flowchart TD
+    A(["Gestão de cursos"]) --> L["Cada curso mostra quantas perguntas estão sem resposta"]
+    L --> M["Fórum do curso"]
+    M --> B["Filtro: sem resposta"]
+    B --> C{"Há perguntas?"}
+    C -->|"não"| D(["Tudo respondido"])
+    C -->|"sim"| E["Abre a pergunta"]
+    E --> F["Vê o trecho do vídeo, se houver minuto"]
+    F --> G["Responde com o selo Instrutor"]
+    G --> H["Aparece para o aluno em tempo real"]
+    H --> I{"O aluno aceitou?"}
+    I -->|"sim"| J(["Pergunta resolvida"])
+    I -->|"não"| K(["Continua aberta para outras respostas"])
+
+    classDef tela fill:#f3f1eb,stroke:#0f1114,color:#0f1114
+    classDef sistema fill:#2747d6,stroke:#2747d6,color:#f3f1eb
+    classDef fim fill:#c2a060,stroke:#0f1114,color:#0f1114
+    class B,E,F,G,L,M tela
+    class H sistema
+    class D,J,K fim
+```
+
+## 7. Colocar uma decisão no vídeo (M5)
+
+```mermaid
+flowchart TD
+    A(["Edita uma aula de vídeo"]) --> B["Decisões da aula"]
+    B -->|"nova"| C["Toca a prévia até o ponto certo"]
+    C --> D["Usa o minuto atual"]
+    D --> E["Escreve a pergunta e de 2 a 4 opções"]
+    E --> F{"Está completa e o minuto está livre?"}
+    F -->|"não"| G["Mostra o erro"] --> E
+    F -->|"sim"| H["Salva"]
+    H --> I(["O vídeo passa a pausar ali"])
+
+    B -->|"edita ou remove"| J{"Alguém já respondeu?"}
+    J -->|"não"| K(["Muda ou apaga"])
+    J -->|"sim, quer editar"| L["Só o minuto pode mudar"] --> M(["As respostas continuam valendo"])
+    J -->|"sim, quer remover"| N["Arquiva: sai da aula, respostas ficam"]
+    N --> O(["O vídeo não pausa mais ali"])
+
+    classDef tela fill:#f3f1eb,stroke:#0f1114,color:#0f1114
+    classDef sistema fill:#2747d6,stroke:#2747d6,color:#f3f1eb
+    classDef fim fill:#c2a060,stroke:#0f1114,color:#0f1114
+    classDef erro fill:#b80f14,stroke:#b80f14,color:#f3f1eb
+    class B,C,D,E,L tela
+    class H,N sistema
+    class I,K,M,O fim
+    class G erro
+```
+
+A pausa deve ficar logo antes de o vídeo explicar a escolha. Duas decisões ativas não podem ocupar o mesmo segundo. O minuto também pode ser digitado, para quando a prévia não carrega.

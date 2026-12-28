@@ -1,0 +1,387 @@
+# Roadmap: POC de plataforma de comunidade
+
+Documento vivo. A ordem dos marcos é a ordem de prioridade: a partir do M2, dá para parar no fim de qualquer um deles, ir direto para o M6 e mostrar a hipótese funcionando.
+
+## Objetivo
+
+1. Aprender Rails, Hotwire (Turbo e Stimulus) e PostgreSQL construindo algo real.
+2. Mostrar raciocínio de produto, não só código.
+
+**Hipótese de produto:** um dev sênior tem pouco tempo e muita coisa disputando a atenção dele. Ele volta toda semana se a plataforma o chamar por algo que valha a pena e caiba no tempo que tem. Por isso, ela responde "o que vale a minha atenção agora?" em vez de mostrar um feed infinito.
+
+**Stack:** Ruby 4.0, Rails 8.1, Hotwire, PostgreSQL. Versões controladas pelo [Mise](https://mise.jdx.dev). Vídeos públicos do YouTube, incorporados com crédito ao canal.
+
+**Visual:** seguir o [DESIGN.md](DESIGN.md) (cores, fontes e formas).
+
+**Fluxos:** diagramas do aluno, do admin e do instrutor, e do sistema em [docs/fluxos](docs/fluxos/README.md).
+
+## Arquitetura: monólito modular
+
+Uma aplicação, um deploy e um banco, com o código dividido em módulos de fronteira clara. A referência é o whitepaper [Arquiteturas Modulares](https://github.com/tech-leads-club/modular-architectures-principles).
+
+**Escolha consciente:** o próprio whitepaper (seção 7.3) sugere um monólito simples para times de 1 a 3 pessoas e protótipos. Aqui o padrão é adotado para aprender e para mostrar como a base cresceria. Por isso, só entra o que cabe em uma POC.
+
+### Módulos
+
+Cada módulo só depende dos que estão acima dele na tabela.
+
+| Módulo | Responsabilidade | Pode depender de | Nasce em |
+|---|---|---|---|
+| `Platform` | Classes base do Rails e componentes visuais, sem regra de negócio | - | M0 |
+| `Identity` | Conta, sessão, papel (membro ou admin), apresentação e interesses da pessoa | `Platform` | M0 |
+| `Learning` | Cursos, instrutores de cada curso, aulas, decisões no vídeo, criação de conteúdo, matrícula, progresso | `Platform`, `Identity` | M1 |
+| `Community` | Perguntas, respostas, espaço geral, fórum de cada curso | `Platform`, `Identity`, `Learning` | M3 |
+| `Practice` | Incidente da semana | `Platform`, `Identity`, `Learning` | M2 |
+
+**Por que existe o `Platform`:** a aplicação principal depende dos módulos, e o Packwerk não aceita dependência em ciclo. Se `ApplicationRecord` e `ApplicationController` ficassem em `app/`, todo módulo dependeria da aplicação e o ciclo se fecharia.
+
+A gestão de cursos fica dentro de `Learning`, porque usa os mesmos dados da aula. A home "Sua semana" fica na aplicação principal, porque junta dados de vários módulos. Ela não tem regra de negócio: escolher as discussões relevantes, por exemplo, é papel de `Community`.
+
+A API pública de cada módulo está em [docs/fluxos/sistema.md](docs/fluxos/sistema.md#2-api-pública-e-eventos).
+
+### Estrutura de pastas
+
+```
+community-poc/
+├── mise.toml                        # versão do Ruby
+├── package.yml                      # raiz: depende de todos os packs
+├── packwerk.yml
+├── app/                             # composição, sem regra de negócio
+│   ├── controllers/
+│   │   └── weeks_controller.rb      # Sua semana
+│   ├── channels/application_cable/
+│   └── views/
+│       ├── layouts/
+│       ├── weeks/
+│       └── slots/                   # espaços que Community preenche nas
+│                                    # telas de Learning: _lesson_discussion,
+│                                    # _course_forum, _forum_waiting,
+│                                    # _forum_unanswered_count
+├── config/routes.rb                 # draw(:identity), draw(:learning)...
+├── db/migrate/                      # um banco, tabelas com prefixo
+└── packs/
+    ├── platform/
+    │   ├── package.yml
+    │   └── app/
+    │       ├── controllers/application_controller.rb
+    │       ├── models/application_record.rb
+    │       ├── jobs/application_job.rb
+    │       └── views/ui/            # botão, etiqueta, barra de progresso
+    ├── identity/
+    │   ├── package.yml
+    │   ├── app/
+    │   │   ├── public/
+    │   │   │   ├── identity.rb      # API pública
+    │   │   │   └── identity/        # authentication.rb, profile.rb
+    │   │   ├── models/identity/     # user, session, interest
+    │   │   ├── controllers/identity/
+    │   │   └── views/identity/
+    │   ├── config/routes/identity.rb
+    │   └── test/
+    ├── learning/
+    │   ├── package.yml
+    │   ├── app/
+    │   │   ├── public/
+    │   │   │   ├── learning.rb      # API pública
+    │   │   │   └── learning/        # objetos só de leitura
+    │   │   ├── models/learning/     # course, course_instructor, section,
+    │   │   │                        # lesson, enrollment, lesson_progress,
+    │   │   │                        # decision_point, decision_option,
+    │   │   │                        # decision_answer
+    │   │   ├── controllers/learning/
+    │   │   │   └── manage/          # área do admin e dos instrutores
+    │   │   ├── views/learning/
+    │   │   └── javascript/          # player, reordenação
+    │   ├── config/routes/learning.rb
+    │   └── test/
+    ├── community/                   # mesma forma: question, answer
+    └── practice/                    # mesma forma: incident, clue, cause,
+                                     # investigation, clue_opening
+```
+
+O nome do módulo se repete dentro das pastas (`models/learning/lesson.rb`) porque é assim que o Rails encontra `Learning::Lesson`.
+
+Exemplo de `packs/learning/package.yml`:
+
+```yaml
+enforce_dependencies: true
+enforce_privacy: true      # a partir do M1, com packwerk-extensions
+dependencies:
+  - packs/platform
+  - packs/identity
+```
+
+### Regras
+
+1. **Fronteira:** um módulo só usa o que está no `app/public` de outro. Nunca um model alheio. O `Platform` é a exceção: tudo nele é público, e por isso nada de negócio entra ali.
+2. **Dados:** cada módulo tem suas tabelas, com prefixo (`learning_lessons`). Entre módulos, guarda-se só o ID, sem associação do Active Record.
+3. **Leitura:** chamada direta à API pública, em lote quando for lista (`Identity.profiles(ids)`), para evitar N+1. A API recebe IDs e devolve objetos simples (`Data.define`), nunca um model.
+4. **Reação:** quando um módulo precisar reagir a outro que não o conhece, use eventos com `ActiveSupport::Notifications`. São publicados depois do commit, levam só IDs e, quando a data importa, o momento da ação, e quem ouve apenas enfileira um job. Hoje nenhum fluxo precisa disso.
+5. **Tela:** a discussão da aula, as conversas do fórum na página do curso, o aviso de quem espera ajuda no catálogo e a contagem na Gestão de cursos entram nas telas de `Learning` por Turbo Frames servidos por `Community`. Os frames ficam em `app/views/slots/`, na aplicação, para `Learning` não apontar para uma rota de `Community`. Se `Community` ou `Practice` falhar, o vídeo e a gestão de cursos continuam funcionando.
+6. **Navegador:** módulos conversam por eventos do DOM. Ao clicar em `12:34` na aula, `Community` dispara `video:seek` e o player de `Learning` escuta.
+
+### Ferramentas
+
+- **`packs-rails`:** faz o Rails carregar o código em `packs/`.
+- **`packwerk`:** `check` acusa dependência não declarada e `validate` acusa ciclos. Os dois rodam no CI desde o M0.
+- **`packwerk-extensions`:** acusa uso de código privado de outro módulo. Entra no M1, quando `Learning` passa a usar `Identity`.
+
+Limite conhecido: o Packwerk só analisa referências a constantes. Ele não vê rotas, partials nem uma consulta SQL na tabela de outro módulo. Isso depende de revisão.
+
+Dois cuidados de configuração:
+
+- `bin/rails test` sozinho só roda a pasta `test/`. Os testes ficam em `packs/*/test`, e o CI precisa incluí-los.
+- O JavaScript que fica dentro de um pack precisa ser registrado no importmap.
+
+### O que fica de fora, por enquanto
+
+- Deploy e escala independentes por módulo: há um só app.
+- Outbox: só faria falta com eventos entre módulos, e hoje não há nenhum.
+
+## LMS: o que "completo" significa aqui
+
+Um LMS não tem fim natural, então o limite é este: **um admin cria o curso e escolhe os instrutores, um instrutor monta e publica, e um membro faz esse curso até o fim.** O que não é necessário para esse ciclo fica para depois.
+
+| Parte | Agora (M1 e M4) | Se sobrar tempo | Fora |
+|---|---|---|---|
+| Estrutura | Curso, módulo, aula e ordem | Trilhas com vários cursos | Pré-requisitos entre aulas |
+| Conteúdo | Vídeo do YouTube e texto | Arquivos para baixar | Upload de vídeo, SCORM |
+| Publicação | Rascunho, publicado, arquivado | Prévia como aluno | Agendamento, versões |
+| Aluno | Matrícula, progresso, conclusão | Certificado | Turmas, notas |
+| Avaliação | - | Quiz simples por módulo | Provas, correção manual |
+| Gestão | Admin cria cursos e escolhe os instrutores; instrutor edita os seus | Relatório do instrutor | Permissões diferentes entre instrutores do mesmo curso |
+
+**Nomes no código:** `Course` > `Section` > `Lesson`. Na tela, `Section` aparece como "Módulo". Não dá para usar `Module` com segurança, porque já é uma classe do Ruby, e "módulo" neste documento também é a divisão da arquitetura.
+
+## Visão geral
+
+| Marco | Entrega | Prioridade | Esforço | O que ensina da stack |
+|---|---|---|---|---|
+| M0 | Base no ar, na máquina local | Essencial | M | Projeto Rails, módulos, autenticação, testes |
+| M1 | Aula com progresso | Essencial | M | Models, migrations, controllers, views, Stimulus |
+| M2 | Incidente, "Sua semana" e primeiro acesso | Essencial | G | Consultas e agregações no PostgreSQL, índices parciais, conteúdo sob demanda com Turbo, composição de telas |
+| M3 | Comunidade: espaço geral e discussão na aula | Essencial | G | Turbo Frames, Turbo Streams em tempo real, API entre módulos |
+| M4 | Gestão de cursos | Essencial | G | Formulários, validações, autorização, reordenação com Stimulus |
+| M5 | Decisão no vídeo | Essencial | M | Stimulus controlando o player, regras de quem pode ver o quê |
+| M6 | Deploy e apresentação | Essencial | M | Deploy e configuração de produção |
+
+Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo apertar, o corte vem do fim: primeiro o M5, depois o M4.
+
+## Marcos
+
+### M0. Base no ar
+
+- [ ] Ruby 4.0 fixado no `mise.toml`, Rails instalado, PostgreSQL no Docker
+- [ ] Projeto Rails criado, com Git
+- [ ] `packs-rails` e `packwerk` funcionando com Ruby 4.0 e Rails 8.1
+- [ ] Pack `platform` com as classes base e os componentes visuais
+- [ ] Módulo `Identity` com cadastro, login e logout
+- [ ] Testes unitários, `packwerk check` e `packwerk validate` rodando no CI
+- [ ] Tokens e fontes do `DESIGN.md` aplicados no layout base
+
+**Pronto quando:** uma pessoa consegue criar conta e entrar no app rodando na máquina local, e o CI falha se um módulo usar outro sem declarar.
+
+### M1. Aula com progresso
+
+- [ ] Módulo `Learning`: `Course` > `Section` > `Lesson` (com `external_video_id`)
+- [ ] Verificação de código privado ligada no CI
+- [ ] Curso com um ou mais instrutores, mostrados na página do curso
+- [ ] Matrícula criada ao começar um curso
+- [ ] Seed com 2 cursos e 6 a 8 vídeos que permitam incorporação
+- [ ] Páginas de catálogo, curso e aula
+- [ ] Player que salva a posição e retoma de onde parou
+- [ ] Aula concluída atualiza a barra de progresso sem recarregar a página
+
+**Pronto quando:** entro, assisto um pouco, saio, volto e o vídeo continua do mesmo ponto.
+
+### M2. Incidente, "Sua semana" e primeiro acesso
+
+**Incidente da semana**
+
+- [ ] Módulo `Practice`
+- [ ] Um caso de produção novo toda segunda-feira, aberto a todos os membros
+- [ ] Pistas (log, métrica, `EXPLAIN`, código) que a pessoa abre na ordem que quiser
+- [ ] Um diagnóstico por pessoa, escolhido entre 4 a 6 causas possíveis, sem poder trocar
+- [ ] Depois do diagnóstico: a causa real, a explicação, o que os outros escolheram e que pistas abriram
+- [ ] Sair no meio e retomar com as pistas já abertas
+- [ ] Incidentes anteriores continuam disponíveis
+- [ ] Seed com 3 incidentes e investigações de exemplo. As datas são relativas ao dia em que o seed roda: o mais novo sai na segunda-feira daquela semana, e os outros nas duas anteriores
+
+**Sua semana**
+
+- [ ] Continuar de onde parei
+- [ ] Incidente da semana, com o estado da pessoa: não começou, investigando ou concluído
+
+**Primeiro acesso**
+
+- [ ] Depois do cadastro, três etapas opcionais: o que a pessoa faz e em que trabalha agora, o que quer aprender e em que pode ajudar, e quanto tempo tem por semana
+- [ ] "Preencher depois" em qualquer etapa, sem perder o que já foi escrito. Sua semana lembra quem não terminou, até a pessoa completar ou dispensar o aviso
+- [ ] A pessoa edita as respostas quando quiser, pelo próprio nome no menu
+- [ ] As respostas mudam Sua semana: curso sugerido pelo assunto, e o incidente em primeiro lugar para quem tem menos de 1 hora
+
+**Pronto quando:** em uma tela, sem rolar, sei o que fazer esta semana. Investigo o incidente em até 10 minutos, dou o diagnóstico e vejo como os outros chegaram ao deles. Antes do diagnóstico, a causa real não aparece nem no HTML da página. Um incidente com data futura não abre. Quem adia todas as etapas do primeiro acesso usa a plataforma sem bloqueio. Remover o módulo `Practice` não exige mudar `Learning`.
+
+### M3. Comunidade: espaço geral e discussão na aula
+
+**Na aula e no curso**
+
+- [ ] Módulo `Community`, com a discussão carregada na aula por Turbo Frame
+- [ ] Perguntas e respostas
+- [ ] Pergunta ancorada no minuto do vídeo: clicar em `12:34` leva o player até lá
+- [ ] Respostas aparecem em tempo real para quem está na página
+- [ ] Quem perguntou marca a resposta aceita
+- [ ] Fórum do curso, que reúne as perguntas das suas aulas, com filtro "sem resposta"
+- [ ] Só matriculados e instrutores do curso acessam a discussão e o fórum; o admin também, quando o papel existir (M4)
+- [ ] A página do curso mostra duas conversas do fórum, com o link para abri-lo
+- [ ] O catálogo mostra, em cada curso da pessoa, quantas pessoas esperam ajuda no fórum
+
+**Espaço geral**
+
+- [ ] Página Comunidade, no menu, aberta a todos os membros, sem matrícula
+- [ ] Conversa sem aula nem minuto, com um assunto obrigatório de uma lista fixa
+- [ ] Filtros por assunto e "sem resposta". As mais recentes vêm primeiro, em páginas, sem rolagem infinita
+- [ ] Respostas em tempo real e resposta aceita funcionam como na aula
+- [ ] Quem escreve aparece com o que faz, se tiver contado no primeiro acesso
+- [ ] Seed com conversas em vários assuntos, para o espaço não nascer vazio
+
+**Sua semana**
+
+- [ ] Até três conversas dos cursos da pessoa e do espaço geral, com o motivo de cada uma ("é da aula que você está fazendo", "você disse que pode ajudar com isso")
+
+**Pronto quando:** duas pessoas em navegadores diferentes conversam sobre um trecho da aula sem recarregar a página. Uma conta nova, sem curso nenhum, começa uma conversa no espaço geral e recebe resposta. Se a discussão falhar, a aula continua funcionando.
+
+### M4. Gestão de cursos
+
+- [ ] Papel de admin em `Identity`: cria cursos, escolhe os instrutores e acessa todos os cursos
+- [ ] Criar curso exige pelo menos um instrutor; o admin pode trocar a equipe depois
+- [ ] Cada instrutor acessa e edita só os cursos em que foi colocado
+- [ ] Editar (título, descrição e assunto) e arquivar curso
+- [ ] Criar, editar, reordenar e remover módulos e aulas na mesma tela
+- [ ] Aula de vídeo: colar o link do YouTube e ver a prévia
+- [ ] Aula de texto
+- [ ] Rascunho e publicação; não dá para publicar um curso sem aulas
+- [ ] Aula que já tem progresso de alunos é arquivada, não apagada
+- [ ] A Gestão de cursos mostra quantas perguntas de cada curso estão sem resposta
+
+**Pronto quando:** crio um curso com 2 módulos e 4 aulas pela tela, publico, e outra conta consegue fazer esse curso até o fim.
+
+### M5. Decisão no vídeo
+
+- [ ] O instrutor marca um minuto da aula de vídeo e escreve uma pergunta com 2 a 4 opções
+- [ ] O vídeo pausa nesse minuto; a pessoa escolhe ou pula
+- [ ] Depois de escolher, ela vê como os outros se dividiram e o vídeo continua
+- [ ] As decisões da aula ficam listadas abaixo do vídeo
+- [ ] Decisão que já tem respostas é arquivada, não apagada
+
+**Pronto quando:** crio uma decisão pela tela, e o vídeo pausa no minuto certo para outra conta, que pode pular e seguir assistindo.
+
+### M6. Deploy e apresentação
+
+- [ ] Hospedagem escolhida e app publicado; só sai da `main` com o CI verde
+- [ ] Dados de demonstração e uma conta pronta para visitantes, com o incidente da semana ainda por investigar
+- [ ] README de uma página: problema, hipótese, escolhas, diagrama dos módulos e o que ficou de fora
+- [ ] Vídeo de até 3 minutos
+
+**Pronto quando:** alguém que nunca viu o projeto entende a proposta em 3 minutos.
+
+## Ideias para avaliar
+
+Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou se os marcos essenciais estiverem prontos.
+
+| Ideia | Valor | Esforço | Opinião inicial |
+|---|---|---|---|
+| E-mail de segunda-feira com o incidente da semana | Alto | M | Chama quem não abre a plataforma, e ensina jobs recorrentes e e-mail. Só alcança alguém depois do deploy e com o endereço confirmado no cadastro. [Fluxo já desenhado](docs/fluxos/ideias.md#1-e-mail-de-segunda-feira) |
+| Desafio com restrição ("implemente uma fila sem Redis") | Médio | M | Repete a mecânica do incidente, pede bem mais tempo e fica vazio com pouca gente. [Fluxo já desenhado](docs/fluxos/ideias.md#2-desafio) |
+| Relatório do instrutor: onde param de assistir e onde há mais dúvidas | Alto | M | Junta dados do M1 e do M3; ajuda quem ensina a melhorar a aula |
+| Busca em aulas e discussões | Alto | P | O PostgreSQL já faz busca textual |
+| Próxima live em Sua semana | Baixo | P | Os dados viriam só do seed, sem tela para criar lives |
+| Anotações pessoais com o minuto do vídeo | Médio | P | Reaproveita a âncora de tempo do M3 |
+| Perguntar à aula, com IA sobre a transcrição | Alto | G | Chama atenção, mas só depois do M4 |
+| Compartilhar links com a comunidade | Médio | M | Pode virar mais um feed; precisa de curadoria |
+| Certificado de conclusão | Médio | P | Fecha o ciclo do LMS; bom primeiro extra |
+| Arquivos para baixar na aula | Médio | P | Exige configurar armazenamento no deploy |
+| Quiz simples por módulo | Médio | M | Só se ajudar a aprender, não para dar nota |
+| Trilhas com vários cursos | Médio | M | Pouco útil com só 2 cursos no seed |
+| Tela para criar incidentes | Médio | M | Na POC eles vêm do seed. Só vale se alguém além do autor for escrever casos |
+| Mude minha opinião: votar em um dilema, ler os argumentos e poder mudar o voto | Médio | M | Bom para discutir trade-offs, mas fica vazio com pouca gente |
+| Clube do livro | Baixo | M | Esperar uma hipótese mais clara |
+
+## Fora do escopo
+
+| Item | Motivo |
+|---|---|
+| Pagamento e assinatura | Problema já resolvido por serviços prontos |
+| Migração de dados de outra plataforma | Não ajuda a testar a hipótese |
+| Chat e mensagens diretas | Compete com a discussão ligada à aula |
+| Hospedagem própria de vídeo | O YouTube basta; em produção, usar um serviço com URLs assinadas |
+| App mobile | O site responsivo atende a POC |
+| Painel administrativo geral | A gestão de cursos cobre o conteúdo; usuários, moderação e o papel de admin ficam no console |
+| Ranking, ligas, pontos, níveis e conquistas | Premiam volume e tempo livre, e desanimam quem acabou de entrar |
+| Sequência semanal, missão da turma e contagem de pessoas ajudadas | Infantis e clichês para devs sêniores: premiam a presença, não o interesse pelo problema |
+
+## Decisões
+
+| Data | Decisão |
+|---|---|
+| 2026-12-23 | Vídeos públicos do YouTube no lugar de hospedagem própria |
+| 2026-12-23 | Sem migração de dados de outra plataforma |
+| 2026-12-23 | Gamificação entra em versão pequena: sequência semanal no M4, reconhecimento no M5 |
+| 2026-12-23 | Monólito modular, mesmo sendo mais do que uma POC exige: o objetivo é aprender o padrão |
+| 2026-12-23 | Módulos em `packs/` com `packs-rails` e `packwerk`, no lugar de Rails Engines, por exigir menos configuração |
+| 2026-12-23 | Cursos são criados pela tela (M2), não só pelo seed; o seed continua para a demonstração |
+| 2026-12-24 | Pack técnico `platform` para as classes base, porque o Packwerk não aceita ciclo entre os módulos e a aplicação |
+| 2026-12-24 | Perfil e encaixe da discussão ficam na aplicação principal, junto com a home |
+| 2026-12-24 | Um fórum por curso, no lugar de um fórum geral: só matriculados, instrutores do curso e admin veem as aulas e o fórum. A regra fica mais simples; em troca, há menos gente para responder |
+| 2026-12-24 | Papel de admin: só ele cria cursos e escolhe os instrutores |
+| 2026-12-24 | Instrutor é um vínculo com o curso, não um papel da conta. Um curso pode ter vários, todos com as mesmas permissões e sempre com acesso |
+| 2026-12-24 | Lives ficam em `Learning`, na tabela `learning_live_sessions` |
+| 2026-12-24 | Versões mais recentes, controladas pelo Mise: Ruby 4.0 e Rails 8.1 |
+| 2026-12-24 | Sequência semanal, e não diária como no Duolingo: as aulas são mais longas e o público tem pouco tempo, então uma sequência diária quebraria rápido |
+| 2026-12-24 | Responder à pergunta de outra pessoa também garante a semana: quem já terminou os cursos continua tendo como manter a sequência, e ela passa a incentivar a ajuda |
+| 2026-12-24 | A sequência fica em `Recognition`, que passa a nascer no M4: `Learning` não pode conhecer as respostas de `Community` |
+| 2026-12-24 | A gamificação passa a ser um diferencial da POC, com três mecânicas: sequência semanal, missão da turma e impacto. Substitui a versão pequena de 2026-12-23, e o M5 vira essencial |
+| 2026-12-24 | Sem pontos e conquistas: a missão e o impacto entram no lugar, porque mostram um resultado concreto |
+| 2026-12-24 | `Recognition` pode consultar `Community`, para saber quais perguntas estão em aberto e quem foi ajudado. Não cria ciclo, porque `Community` não conhece `Recognition` |
+| 2026-12-24 | A missão da turma é automática, sem configuração de admin ou instrutor: ninguém precisa lembrar de criar a meta toda semana |
+| 2026-12-24 | Regras de trabalho com o Claude ficam no [CLAUDE.md](CLAUDE.md): ele escreve o código e explica os conceitos novos, e faz commits locais em uma branch por funcionalidade |
+| 2026-12-24 | Regras de negócio nos models, no estilo padrão do Rails, no lugar de uma classe por caso de uso |
+| 2026-12-24 | Testes automatizados só unitários, para regras de negócio. Sem testes e2e: as telas são verificadas pelo MCP do Playwright. Em troca, nenhum teste acusa um controller que esqueça de conferir a permissão |
+| 2026-12-24 | Verificação de código privado antecipada do M3 para o M1, porque `Learning` já usa `Identity` desde lá |
+| 2026-12-24 | Recuperação de senha por e-mail adiada, para não depender de um serviço de envio e de um domínio agora. Em troca, quem esquece a senha depende de uma redefinição pelo terminal |
+| 2026-12-24 | Hospedagem decidida depois: o M0 é construído e verificado na máquina local, e o deploy fica pendente |
+| 2026-12-24 | Repositório público no GitHub, `community-poc`, com a `main` protegida pelo CI |
+| 2026-12-24 | Cadastro aberto, senha de no mínimo 8 caracteres e sessão que acaba após 7 dias sem uso |
+| 2026-12-26 | A sequência semanal serve para trazer a pessoa de volta. Para não ser só cobrança, o aviso leva uma ação concreta: a sequência define quando chamar, e a hipótese define para quê. A hipótese foi reescrita com isso |
+| 2026-12-26 | E-mail de sexta-feira entra no M4 no lugar da "Próxima live", porque o aviso na tela só alcança quem já voltou sozinho. A tabela `learning_live_sessions` deixa de existir no plano, o que substitui a decisão de 2026-12-24 sobre lives |
+| 2026-12-26 | O e-mail fica em `Recognition`, que já conhece a sequência e pode consultar os outros módulos. Quem já perdeu a sequência não recebe nada |
+| 2026-12-28 | A gamificação passa a ser o próprio problema, e não uma recompensa: incidente da semana, "decida antes de ver" e desafio com restrição. Saem a sequência semanal, a missão da turma e o impacto, por serem infantis e clichês para devs sêniores. Substitui as decisões de gamificação de 2026-12-23, 2026-12-24 e 2026-12-26 |
+| 2026-12-28 | Sem pontuação, tempo ou nomes no resultado do incidente e da decisão: a pessoa compara o raciocínio, não o desempenho |
+| 2026-12-28 | `Practice` entra no lugar de `Recognition`, que não chegou a ser construído, e não depende de `Community` |
+| 2026-12-28 | A decisão no vídeo fica em `Learning`: é conteúdo da aula, escrito pelo instrutor, e pausa o player |
+| 2026-12-28 | Incidentes e desafios são abertos a todos os membros, sem matrícula, para juntar mais gente em cada um. Podem indicar um curso relacionado |
+| 2026-12-28 | Incidentes e desafios vêm do seed; só a decisão no vídeo tem tela de criação, porque depende do curso de cada instrutor |
+| 2026-12-28 | O e-mail de sexta-feira, que dependia da sequência, dá lugar a um e-mail de segunda-feira com o incidente da semana. Sem ele, nada chamaria quem não abre a plataforma, e a hipótese depende disso |
+| 2026-12-28 | O e-mail fica em `Practice`, vai para todos os membros que não concluíram o incidente e leva só essa ação. Os eventos entre módulos saem do plano, porque nada mais os usa |
+| 2026-12-28 | O perfil sai do plano: só mostrava o impacto e a sequência. "Me ajudou também" sai junto; a resposta aceita continua no M3 |
+| 2026-12-28 | Nova ordem dos marcos: o incidente e "Sua semana" sobem para o M2, e a gestão de cursos desce para o M4. A hipótese aparece cedo, mesmo que o projeto pare antes do fim. Em troca, os cursos vêm só do seed até o M4. Os números de marco nas decisões anteriores são os da ordem antiga |
+| 2026-12-28 | O e-mail de segunda-feira vai para "Ideias para avaliar", porque o envio real depende do deploy e da confirmação de endereço. Em troca, nada chama quem não abre a plataforma: a POC mostra o motivo para voltar, não o convite. Substitui as duas decisões do mesmo dia sobre esse e-mail; os eventos entre módulos continuam fora do plano |
+| 2026-12-28 | O desafio vai para "Ideias para avaliar": repete a mecânica do incidente e pede mais tempo do que a hipótese supõe. `Practice` fica só com o incidente |
+| 2026-12-28 | O deploy sai do M0 e entra no M6, junto com a escolha da hospedagem |
+| 2026-12-28 | As datas dos incidentes no seed são relativas ao dia em que ele roda, para a demonstração não cair em uma semana sem incidente |
+| 2026-12-28 | O ID do vídeo fica em `external_video_id`, e não em `youtube_id`, para a coluna continuar valendo se o provedor mudar, para o Panda Video, por exemplo. A coluna que diz qual é o provedor só entra quando houver um segundo |
+| 2026-12-28 | `accepted_answer_id` tem chave estrangeira e volta a ser nulo se a resposta for apagada |
+| 2026-12-28 | "Sem resposta", no filtro do fórum e nas contagens, é a pergunta sem nenhuma resposta, e não a que ainda não tem resposta aceita. Em troca, uma pergunta com respostas que não resolveram deixa de aparecer no filtro |
+| 2026-12-28 | A comunidade ganha um espaço geral, aberto a todos os membros, e mantém o fórum de cada curso. Substitui a decisão de 2026-12-24 sobre um fórum por curso, só na parte que descartava o geral. Sem ele, quem acabou de criar a conta não vê nenhuma conversa. Em troca, há dois lugares para perguntar: dúvida de aula vai para o curso, o resto vai para o espaço geral |
+| 2026-12-28 | Primeiro acesso com três etapas opcionais, que dá para preencher depois. A apresentação da pessoa volta para o plano, sem página de perfil: aparece junto do que ela escreve. O que quer aprender, em que pode ajudar e o tempo servem para montar Sua semana. O tempo só a própria pessoa vê |
+| 2026-12-28 | A lista de assuntos é fixa e fica em `Identity`, porque interesses, cursos e conversas usam a mesma, e os outros módulos já dependem dele. Começa com PostgreSQL, Filas e jobs, Arquitetura, Observabilidade, Testes e Rails |
+| 2026-12-28 | O primeiro acesso entra no M2 e o espaço geral no M3, e os dois passam a esforço grande. O corte por falta de tempo continua vindo do fim |
+| 2026-12-28 | A página do curso mostra duas conversas do fórum, no lugar da contagem de perguntas sem resposta, e o catálogo mostra quantas pessoas esperam ajuda: gente conversando convida mais do que um número. A contagem de perguntas fica só na Gestão de cursos, onde serve de lista de trabalho. Em troca, o catálogo faz um pedido a mais por curso da pessoa |
+
+## Em aberto
+
+- [ ] Qual é a data limite para apresentar?
+- [ ] Quantas horas por semana cabem até lá?
+- [ ] Quais vídeos, cursos e incidentes entram no seed? Os incidentes precisam ser convincentes para um sênior
+- [ ] Onde publicar o app? Decidir até o M6
+- [ ] Se o e-mail de segunda-feira entrar: qual serviço de e-mail usar, e como confirmar o endereço no cadastro? Hoje dá para criar conta com o e-mail de outra pessoa
+- [ ] Qual é o nome do projeto?
