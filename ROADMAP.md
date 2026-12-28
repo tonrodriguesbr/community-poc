@@ -105,8 +105,9 @@ community-poc/
     │   │   ├── controllers/learning/
     │   │   │   └── manage/          # área do admin e dos instrutores
     │   │   ├── views/learning/
-    │   │   └── javascript/          # player, escolha de instrutores, telas em
-    │   │                            # que se escreve, reordenação
+    │   │   └── javascript/          # player, prévia do vídeo, escolha de
+    │   │                            # instrutores, telas em que se escreve,
+    │   │                            # reordenação
     │   ├── config/
     │   │   ├── routes/learning.rb
     │   │   └── locales/
@@ -282,7 +283,7 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 - [ ] Cada instrutor acessa e edita só os cursos em que foi colocado
 - [ ] Editar (título, descrição e assunto) e arquivar curso
 - [ ] Criar, editar, reordenar e remover módulos e aulas na mesma tela
-- [ ] Aula de vídeo: colar o link do YouTube e ver a prévia
+- [x] Aula de vídeo: colar o link do YouTube e ver a prévia
 - [x] Aula de texto
 - [ ] Rascunho e publicação; não dá para publicar um curso sem aulas
 - [ ] Aula que já tem progresso de alunos é arquivada, não apagada
@@ -457,6 +458,8 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | A aula de texto é escrita em Markdown, com as mesmas marcações das conversas: uma aula de programação precisa de bloco de código. O renderizador passa de `Community` para `Platform`, como `Markdown`, o único lugar que usa a gem `commonmarker`. Substitui a decisão sobre parágrafos simples |
 | 2026-12-28 | O texto de uma aula tem até 20.000 letras, e o título de módulo ou de aula, até 120 |
 | 2026-12-28 | No editor do curso, cada ação troca só os blocos que mudaram, com Turbo Frames e Turbo Streams. Trocar a página apagaria uma aula sendo escrita em outro lugar dela |
+| 2026-12-28 | Uma aula de vídeo pode ser salva mesmo que a prévia não toque; a tela avisa. Só o navegador sabe se o vídeo tocou, e um bloqueador de anúncios impediria salvar um vídeo bom |
+| 2026-12-28 | Quem cria a aula digita o nome do canal, para não fazer mais um pedido ao YouTube |
 
 ## Em aberto
 

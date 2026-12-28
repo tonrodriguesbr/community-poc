@@ -18,7 +18,7 @@ module Learning
           @section = manageable_sections.find(params[:section_id])
         end
 
-        def content = %i[ title body ].index_with { text_param(it) }
+        def content = %i[ title link external_video_author body ].index_with { text_param(it) }
     end
   end
 end

@@ -147,7 +147,39 @@
   gap: 8px 16px;
 }
 
+.editor-form:not(:has([name="kind"][value="video"]:checked)) .editor-form__video,
 .editor-form:not(:has([name="kind"][value="text"]:checked)) .editor-form__text {
+  display: none;
+}
+
+.editor-form__video {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+/* A prévia do vídeo. O YouTube exige no mínimo 200px de lado. */
+.preview {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  min-height: 200px;
+  max-width: 560px;
+  background: var(--ink);
+}
+
+.preview iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.preview__messages {
+  color: var(--paper);
+  font-size: 14px;
+}
+
+.preview__messages:not(:has(p:not([hidden]))) {
   display: none;
 }
 

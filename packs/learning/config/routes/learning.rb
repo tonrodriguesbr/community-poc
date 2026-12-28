@@ -16,6 +16,7 @@ scope module: :learning, format: false, constraints: { id: /\d+/ } do
     resources :sections, path: "modulos", only: [] do
       resources :lessons, path: "aulas", path_names: { new: "nova" }, only: %i[ new create ]
     end
+    resource :video, only: :show
     resources :instructors, path: "instrutores", only: :index
   end
 end

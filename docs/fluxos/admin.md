@@ -115,7 +115,7 @@ flowchart TD
     F -->|"sim"| H["Guarda só o ID do vídeo"]
     H --> I["Mostra a prévia"]
     I --> J{"O vídeo toca na prévia?"}
-    J -->|"não"| K["Avisa: bloqueado, privado ou removido"] --> E
+    J -->|"não"| K["Avisa: bloqueado, privado ou removido"] --> L
     J -->|"sim"| L
     D --> L{"Campos obrigatórios preenchidos?"}
     L -->|"não"| M["Mostra o erro"] --> B
@@ -133,6 +133,9 @@ flowchart TD
 ```
 
 - **Texto:** em Markdown, com as mesmas marcações das conversas, até 20.000 letras. O título tem até 120. O que passa do limite é recusado, sem cortar.
+- **Link do vídeo:** valem o endereço da página do vídeo e o de "Compartilhar", de vídeos comuns, shorts e transmissões, com ou sem o `https`. Link de playlist, de canal ou de outro site não é reconhecido. Ao editar, o link volta em um formato só, porque o banco guarda apenas o ID.
+- **Prévia que não toca:** é só um aviso, e dá para salvar. O aluno vê o link para o YouTube no lugar do vídeo. Se a prévia nem carregar, por falta de rede ou por um bloqueador, a tela diz isso. A prévia não salva posição nem conclui aula.
+- **Nome do canal:** a pessoa digita, com até 120 letras. Ele aparece no crédito abaixo do vídeo.
 - **Curso publicado:** a tela avisa, antes de salvar, que os alunos verão a aula na hora.
 
 ## 4. Publicar (M4)

@@ -18,6 +18,25 @@
 <% end %>
 
 <%# O CSS mostra só os campos do tipo escolhido. %>
+<%= tag.div class: "editor-form__video", data: { controller: "learning--preview", learning__preview_url_value: manage_video_path } do %>
+  <div data-learning--preview-target="field" data-action="input->learning--preview#wait change->learning--preview#show">
+    <%= render "ui/field", name: "link", id: "#{prefix}_link", label: "Link do vídeo no YouTube", type: "url", value: lesson.link,
+          autocomplete: "off", hint: "Cole o endereço da página do vídeo ou o de “Compartilhar”.",
+          error: lesson.errors[:external_video_id].first %>
+  </div>
+
+  <div class="preview" hidden data-learning--preview-target="player"></div>
+  <%# O texto de cada aviso fica aqui, e o JavaScript só escolhe qual aparece. %>
+  <div class="preview__messages" role="status">
+    <p hidden data-learning--preview-target="unrecognized">Link não reconhecido</p>
+    <p hidden data-learning--preview-target="unplayable">Este vídeo não toca aqui: pode ser privado, removido ou bloqueado pelo dono. Dá para salvar mesmo assim, e o aluno verá um link para o YouTube.</p>
+    <p hidden data-learning--preview-target="unavailable">A prévia não carregou, e não deu para conferir se o vídeo toca. Dá para salvar mesmo assim.</p>
+  </div>
+
+  <%= render "ui/field", name: "external_video_author", id: "#{prefix}_author", label: "Nome do canal", value: lesson.external_video_author,
+        autocomplete: "off", hint: "Aparece no crédito abaixo do vídeo: “Vídeo de … no YouTube”.",
+        error: lesson.errors.full_messages_for(:external_video_author).first %>
+<% end %>
 <div class="editor-form__text">
   <%= render "ui/text_area", name: "body", id: "#{prefix}_body", label: "Texto", value: lesson.body, rows: 12,
         hint: "Até 20.000 letras, em Markdown. Para um bloco de código, escreva ``` em uma linha antes e em outra depois dele.",

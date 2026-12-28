@@ -82,6 +82,41 @@ class Learning::BuildingTest < ActiveSupport::TestCase
     assert_equal "<p>aqui</p>", add_text(@course.sections.first, body: "[aqui](javascript:alert(1))").html
   end
 
+  test "a video lesson keeps only the id, and gives the link back" do
+    lesson = add_video(@course.sections.first, link: " https://youtu.be/_G9wgHlFSQA?t=30 ", external_video_author: " Canal ")
+
+    assert_equal [ "video", "_G9wgHlFSQA", "Canal", nil ],
+      lesson.reload.then { [ it.kind, it.external_video_id, it.external_video_author, it.body ] }
+    assert_equal "https://www.youtube.com/watch?v=_G9wgHlFSQA", Learning::Lesson.find(lesson.id).link
+  end
+
+  test "a video lesson needs a link to a video and the name of the channel, and keeps what was written" do
+    { { link: " " } => "Cole o link do vídeo", { link: nil } => "Cole o link do vídeo",
+      { link: "https://vimeo.com/1" } => "Link não reconhecido" }.each do |attributes, message|
+      lesson = add_video(@course.sections.first, **attributes)
+      assert_not_predicate lesson, :persisted?
+      assert_equal({ external_video_id: [ message ] }, lesson.errors.to_hash)
+      assert_equal attributes[:link].to_s, lesson.link
+    end
+
+    { " " => "O nome do canal não pode ficar em branco", nil => "O nome do canal não pode ficar em branco",
+      "a" * 121 => "O nome do canal precisa ter no máximo 120 caracteres" }.each do |external_video_author, message|
+      lesson = add_video(@course.sections.first, external_video_author:)
+      assert_not_predicate lesson, :persisted?
+      assert_equal [ message ], lesson.errors.full_messages
+      assert_equal "https://youtu.be/_G9wgHlFSQA", lesson.link
+    end
+    assert_predicate add_video(@course.sections.first, external_video_author: "a" * 120), :persisted?
+  end
+
+  test "keeps only the content of the chosen kind" do
+    text = add_text(@course.sections.first, link: "https://vimeo.com/1", external_video_author: "a" * 121)
+    video = add_video(@course.sections.first, body: "a" * 20_001)
+
+    assert_equal [ nil, nil, "Texto" ], text.reload.then { [ it.external_video_id, it.external_video_author, it.body ] }
+    assert_nil video.reload.body
+  end
+
   test "a lesson added to a published course is pending for who is doing it, and does not undo a completion" do
     @course.published!
     doing, finished = enroll(ANA, @course), enroll(BETO, @course)
@@ -131,7 +166,11 @@ class Learning::BuildingTest < ActiveSupport::TestCase
   end
 
   private
-    def add_text(section, title: "Leitura", body: "Texto", kind: "text", token: nil)
-      section.add_lesson(token:, kind:, title:, body:)
+    def add_text(section, title: "Leitura", body: "Texto", kind: "text", token: nil, **)
+      section.add_lesson(token:, kind:, title:, body:, **)
+    end
+
+    def add_video(section, link: "https://youtu.be/_G9wgHlFSQA", external_video_author: "Canal", **)
+      section.add_lesson(kind: "video", title: "Vídeo", link:, external_video_author:, **)
     end
 end
