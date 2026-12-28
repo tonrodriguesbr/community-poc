@@ -38,15 +38,6 @@ O Packwerk só vê constantes. As regras abaixo valem também onde ele não acus
 - `bin/rails test` sozinho não roda os testes dos packs; inclua `packs/*/test`.
 - Se um teste falhar, corrija o código. Só mude o teste quando a regra mudou, e diga qual.
 
-## Pronto
-
-Uma entrega está pronta quando:
-
-1. os testes, `packwerk check` e `packwerk validate` passam;
-2. as telas alteradas foram verificadas pelo MCP do Playwright;
-3. está em commit na branch da funcionalidade;
-4. você explicou os conceitos de Rails, Hotwire ou PostgreSQL que apareceram pela primeira vez, apontando para o código, e por que escolheu esse caminho em vez da alternativa mais comum.
-
 ## Limites
 
 **Peça aprovação antes de:**
@@ -63,6 +54,7 @@ Commits locais em uma branch por funcionalidade são livres. A `main` só recebe
 ## Convenções
 
 - **Idioma:** código, banco, eventos e commits em inglês; telas, documentos e explicações em português do Brasil.
+- **Pastas:** siga a [estrutura de pastas do ROADMAP](ROADMAP.md#estrutura-de-pastas). Não crie nenhuma pasta fora dela sem a minha permissão.
 - **Nomes:** "Módulo" de um curso é `Section` no código, nunca `Module`.
 - **Visual:** cores, fontes e medidas vêm dos tokens do DESIGN.md. Se faltar um valor, proponha um token.
 - **Datas:** a semana vai de segunda a domingo, em `America/Sao_Paulo`.
