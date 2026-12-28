@@ -50,6 +50,7 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 | `Identity` | `admin?(user_id)` | Liberar a criação de cursos e o acesso a todos eles |
 | `Identity` | `search_profiles(term)` | Admin busca quem será instrutor |
 | `Learning` | `lessons(ids)`, `courses(ids)` | Títulos e curso de cada aula, em lote. `courses` traz também se o curso está publicado, para o link nos incidentes |
+| `Learning` | `course_by_title(title)` | O curso com esse título, ou nulo. Usada só pelo seed, porque o ID de um curso muda de um banco para outro |
 | `Learning` | `course_accessible?(user_id:, course_id:)` | Regra única de acesso a aulas, decisões no vídeo, discussões e fórum: matriculados, instrutores do curso e admin. Não vale para o espaço geral, que só exige login |
 | `Learning` | `instructor_ids(course_id)` | Selo Instrutor nas respostas |
 | `Learning` | `enrolled_course_ids(user_id)`, `taught_course_ids(user_id)` | De quais cursos vêm as conversas de Sua semana |
@@ -381,7 +382,9 @@ sequenceDiagram
         P-->>A: Turbo Stream com o conteúdo
     end
 
-    A->>P: Envia o diagnóstico
+    A->>P: Escolhe uma causa
+    P-->>A: Página de confirmação, sem gravar nada
+    A->>P: Confirma o diagnóstico
     P->>DB: Grava causa e diagnosed_at, se estiver vazio
     alt Já havia diagnóstico
         P-->>A: Resultado do primeiro

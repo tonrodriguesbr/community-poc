@@ -291,6 +291,7 @@ flowchart TD
 - **Quando sai:** um por semana, na segunda-feira, no fuso `America/Sao_Paulo`. Os anteriores continuam disponíveis para investigar.
 - **Pistas:** cada uma mostra só o tipo e o título até ser aberta, como `LOG · worker de pagamentos`. Dá para diagnosticar sem abrir nenhuma.
 - **Causas possíveis:** de 4 a 6, visíveis desde o início, e só uma é a real.
+- **Confirmação:** uma página à parte mostra a causa escolhida e avisa que não dá para trocar. "Voltar" leva ao caso, com a causa ainda marcada. Só confirmar grava.
 - **Resultado:** mostra quantas pessoas escolheram cada causa e quantas abriram cada pista antes de diagnosticar. A pessoa vê também a ordem em que abriu as suas.
 - **Errar:** a tela explica o que apontava para a causa real, sem tom de reprovação.
 - **Privacidade:** o resultado traz só contagens, nunca nomes.

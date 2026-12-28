@@ -1,0 +1,7 @@
+pt-BR:
+  practice:
+    clue_kinds:
+      log: LOG
+      metric: MÉTRICA
+      explain: EXPLAIN
+      code: CÓDIGO

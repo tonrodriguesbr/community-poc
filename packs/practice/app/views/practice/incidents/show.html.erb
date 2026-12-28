@@ -1,0 +1,8 @@
+<% content_for :title, @investigation.title %>
+<% turbo_exempts_page_from_cache %>
+
+<% if @investigation.diagnosed? %>
+  <%= render "practice/incidents/result", investigation: @investigation %>
+<% else %>
+  <%= render "practice/incidents/case", investigation: @investigation, cause_id: @cause_id %>
+<% end %>

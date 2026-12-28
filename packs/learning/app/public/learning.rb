@@ -9,4 +9,7 @@ module Learning
 
     Enrollment.exists?(user_id:, course_id:) || CourseInstructor.exists?(user_id:, course_id:)
   end
+
+  # O curso com esse título, ou nil. Só para o seed: o ID de um curso muda de um banco para outro.
+  def self.course_by_title(title) = Course.find_by(title:)&.summary
 end

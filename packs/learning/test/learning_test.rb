@@ -27,4 +27,13 @@ class LearningTest < ActiveSupport::TestCase
 
     assert Learning.course_accessible?(user_id: ANA, course_id: @course.id)
   end
+
+  test "finds a course by its title, and says whether it is published" do
+    assert_equal Learning::CourseSummary.new(id: @course.id, title: "PostgreSQL", published: true),
+      Learning.course_by_title("PostgreSQL")
+
+    @course.archived!
+    assert_equal false, Learning.course_by_title("PostgreSQL").published
+    assert_nil Learning.course_by_title("Rails")
+  end
 end

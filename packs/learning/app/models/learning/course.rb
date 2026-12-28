@@ -33,6 +33,8 @@ module Learning
 
     def first_lesson = lessons.first
 
+    def summary = CourseSummary.new(id:, title:, published: published?)
+
     def instructor_ids = course_instructors.map(&:user_id)
 
     def taught_by?(user_id) = CourseInstructor.exists?(course_id: id, user_id:)

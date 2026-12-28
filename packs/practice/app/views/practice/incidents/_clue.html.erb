@@ -1,0 +1,17 @@
+<%# locals: (clue:, focus: false, **) -%>
+<%# Fechada, a pista não traz o conteúdo nem escondido: ele só existe depois de aberta. -%>
+<%= tag.li id: "clue_#{clue.id}", class: "clue" do %>
+  <% heading = capture do %><span class="label"><%= t("practice.clue_kinds.#{clue.kind}") %></span> · <%= clue.title %><% end %>
+  <% if clue.open? %>
+    <h3 id="clue_<%= clue.id %>_title" class="clue__title"><%= heading %></h3>
+    <%= tag.pre clue.body, class: "clue__body", tabindex: 0, role: "region", autofocus: focus,
+          aria: { labelledby: "clue_#{clue.id}_title" } %>
+  <% else %>
+    <%= form_with url: clue_opening_path(clue.id) do %>
+      <button type="submit" class="clue__title clue__open">
+        <span><%= heading %></span>
+        <span class="clue__sign" aria-hidden="true">+</span>
+      </button>
+    <% end %>
+  <% end %>
+<% end %>

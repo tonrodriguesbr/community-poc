@@ -1,0 +1,29 @@
+<%# locals: (investigation:) -%>
+<% result = investigation.result %>
+<div class="incident">
+  <div class="incident__content">
+    <%= render "practice/incidents/intro", investigation: %>
+
+    <section class="actual-cause">
+      <h2 class="label">Causa real</h2>
+      <p class="actual-cause__description"><%= result.actual_cause.description %></p>
+      <div class="incident__text"><%= simple_format h(result.explanation), {}, sanitize: false %></div>
+    </section>
+
+    <%= render "practice/incidents/clues", clues: investigation.clues %>
+  </div>
+
+  <section>
+    <h2 class="incident__heading">Causas possíveis</h2>
+    <ul class="causes">
+      <% investigation.options.each do |option| %>
+        <li class="causes__option causes__option--result">
+          <span><%= option.description %></span>
+          <% if option == result.chosen_cause %>
+            <span class="label causes__choice">Sua escolha</span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+</div>

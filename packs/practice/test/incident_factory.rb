@@ -1,0 +1,25 @@
+# Cria incidentes para os testes. As pessoas são só IDs: Practice não guarda nada das contas.
+module IncidentFactory
+  ANA = 1
+  BETO = 2
+
+  MONDAY = Date.new(2026, 12, 28)
+
+  private
+    # causes: quantas são. actual: a posição de cada causa real.
+    def build_incident(published_on: MONDAY, clues: 3, causes: 4, actual: [ 2 ], **)
+      Practice::Incident.new(title: "Checkout lento", situation: "Desde as 14h.", explanation: "Faltou o ANALYZE.",
+        published_on:, **).tap do |incident|
+        1.upto(clues) { |n| incident.clues.build(kind: "log", title: "Pista #{n}", body: "conteúdo #{n}", position: n) }
+        1.upto(causes) { |n| incident.causes.build(description: "Causa #{n}", position: n, actual: n.in?(actual)) }
+      end
+    end
+
+    def create_incident(**) = build_incident(**).tap(&:save!)
+
+    def investigation_of(user_id, incident) = Practice::Investigation.of(user_id:, incident_id: incident.id)
+
+    def open_clue(user_id, clue) = Practice::Investigation.open_clue(clue.id, user_id:)
+
+    def diagnose(user_id, incident, cause) = Practice::Investigation.diagnose(incident.id, user_id:, cause_id: cause&.id)
+end
