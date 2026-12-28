@@ -1,0 +1,7 @@
+<%= turbo_stream.replace "lesson_#{@lesson.id}" do %>
+  <% if @lesson.errors.any? %>
+    <%= render "learning/manage/lessons/edit_form", lesson: @lesson %>
+  <% else %>
+    <%= render "learning/manage/lessons/details", lesson: @lesson, focus: true %>
+  <% end %>
+<% end %>

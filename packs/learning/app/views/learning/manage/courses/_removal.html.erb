@@ -1,0 +1,29 @@
+<%# locals: (course:, question:, url:, obstacle:, explanation:, label:, lessons: nil) -%>
+<%# Remover um módulo ou uma aula: a pergunta ou, se não dá, o motivo. Com lessons, o formulário envia as aulas
+    que mostrou, e o servidor pergunta de novo se elas mudaram. -%>
+<%= form_with url:, method: :delete, class: "confirmation" do %>
+  <% if obstacle.in?([ :started, :last_lesson ]) %>
+    <%= tag.p explanation, class: "confirmation__question", tabindex: -1, autofocus: true %>
+    <% if obstacle == :started %>
+      <p>Algum aluno já tem progresso <%= lessons ? "em uma das aulas dele" : "nela" %>, e perderia o que fez. Dá para corrigir o título e o texto.</p>
+    <% else %>
+      <p>Um curso publicado precisa de pelo menos uma aula. Adicione outra antes de remover.</p>
+    <% end %>
+  <% else %>
+    <%= tag.p "As aulas deste módulo mudaram depois que você abriu esta pergunta. Nada foi removido.", class: "field__error", role: "alert" if obstacle == :changed %>
+    <%= tag.p question, class: "confirmation__question", tabindex: -1, autofocus: true %>
+    <% if lessons.present? %>
+      <p>Estas aulas saem junto:</p>
+      <ul class="confirmation__items">
+        <% lessons.each do |lesson| %>
+          <li><%= lesson.title %><%= hidden_field_tag "lesson_ids[]", lesson.id, id: nil %></li>
+        <% end %>
+      </ul>
+    <% end %>
+    <p>Não dá para desfazer.</p>
+  <% end %>
+  <div class="editor-form__actions">
+    <%= render "ui/button", label:, variant: :secondary unless obstacle.in?([ :started, :last_lesson ]) %>
+    <%= render "ui/link_button", label: "Voltar", href: manage_course_path(course), variant: :text %>
+  </div>
+<% end %>

@@ -85,8 +85,21 @@
   border: var(--border-dark);
 }
 
-.editor-section > turbo-frame {
+.editor-section > turbo-frame:not([class]) {
   display: block;
+}
+
+.editor-section__heading,
+.editor-lesson__details {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+}
+
+.item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
 }
 
 .editor-section__title {
@@ -117,10 +130,9 @@
   font: 400 12px/1.4 var(--font-mono);
 }
 
-.editor-lesson__details {
-  display: grid;
+/* Um formulário ou uma confirmação usa a largura toda, com o número acima. */
+.editor-lesson:has(.editor-form, .confirmation) {
   grid-template-columns: minmax(0, 1fr);
-  gap: 4px;
 }
 
 .editor-lesson__title {
@@ -169,8 +181,8 @@
   gap: 8px 16px;
 }
 
-.editor-form:not(:has([name="kind"][value="video"]:checked)) .editor-form__video,
-.editor-form:not(:has([name="kind"][value="text"]:checked)) .editor-form__text {
+.editor-form:has(.kinds):not(:has([value="video"]:checked)) .editor-form__video,
+.editor-form:has(.kinds):not(:has([value="text"]:checked)) .editor-form__text {
   display: none;
 }
 

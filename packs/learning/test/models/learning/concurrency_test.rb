@@ -58,6 +58,73 @@ class Learning::ConcurrencyTest < ActiveSupport::TestCase
       while_uncommitted(-> { @course.publish }) { Learning::Course.find(@course.id).publish }
   end
 
+  test "two people removing the last two lessons of a published course leave one" do
+    first, second = @course.lessons.to_a
+
+    results = while_uncommitted(-> { @course.remove_lesson(first) }) do
+      Learning::Course.find(@course.id).remove_lesson(Learning::Lesson.find(second.id))
+    end
+
+    assert_equal [ :removed, :last_lesson ], results
+    assert_equal [ second ], @course.lessons.to_a
+  end
+
+  test "a lesson stays when someone starts it while it is removed" do
+    enroll(ANA, @course)
+    lesson = @course.first_lesson
+    save = -> { Learning::LessonProgress.record_position(user_id: ANA, lesson:, seconds: 10, from: 0) }
+
+    results = while_uncommitted(save) { Learning::Course.find(@course.id).remove_lesson(Learning::Lesson.find(lesson.id)) }
+
+    assert_equal [ :saved, :started ], results
+    assert_equal 10, Learning::LessonProgress.position_of(user_id: ANA, lesson:)
+  end
+
+  test "a lesson removed while someone saves the position or completes it records nothing" do
+    enroll(ANA, @course)
+    3.times { create_lesson(@course.sections.first, position: it + 3) }
+
+    [ ->(lesson) { Learning::LessonProgress.record_position(user_id: ANA, lesson:, seconds: 10, from: 0) },
+      ->(lesson) { Learning::LessonProgress.complete(user_id: ANA, lesson:) } ].each do |study|
+      lesson = @course.first_lesson
+      stale = Learning::Lesson.find(lesson.id)
+
+      results = while_uncommitted(-> { @course.remove_lesson(lesson) }) do
+        study.(stale)
+      rescue ActiveRecord::RecordNotFound
+        :not_found
+      end
+
+      assert_equal [ :removed, :not_found ], results
+      assert_empty Learning::LessonProgress.all
+    end
+  end
+
+  test "the video stays when someone starts the lesson while it is changed" do
+    enroll(ANA, @course)
+    lesson = @course.first_lesson
+    save = -> { Learning::LessonProgress.record_position(user_id: ANA, lesson:, seconds: 10, from: 0) }
+
+    _, revised = while_uncommitted(save) do
+      Learning::Lesson.find(lesson.id).revise(title: "Outro", link: "https://youtu.be/_G9wgHlFSQA", external_video_author: "Canal")
+    end
+
+    assert_not revised
+    assert_equal "dQw4w9WgXcQ", lesson.reload.external_video_id
+  end
+
+  test "completing the other lesson while the last pending one is removed completes the course" do
+    enrollment = enroll(ANA, @course)
+    first, second = @course.lessons.to_a
+
+    results = while_uncommitted(-> { Learning::LessonProgress.complete(user_id: ANA, lesson: first) }) do
+      Learning::Course.find(@course.id).remove_lesson(Learning::Lesson.find(second.id))
+    end
+
+    assert_equal [ true, :removed ], results
+    assert_predicate enrollment.reload, :completed?
+  end
+
   test "two people adding at once keep both sections and both lessons, in an order that does not change" do
     add_section = ->(title) { Learning::Course.find(@course.id).add_section(title:) }
     while_uncommitted(-> { add_section.("Um") }) { add_section.("Dois") }

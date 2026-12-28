@@ -30,6 +30,19 @@ module Learning
         end
       end
 
+      def edit
+        @course = manageable_courses.find(params[:id])
+        require_frame @course
+      end
+
+      def update
+        @course = manageable_courses.find(params[:id])
+        @course.describe(**details)
+        @course.save
+        @instructors = instructors_of(@course)
+        render_blocks invalid: @course.errors.any?
+      end
+
       private
         def details = %i[ title description topic ].index_with { text_param(it) }
 

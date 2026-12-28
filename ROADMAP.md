@@ -279,10 +279,10 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 ### M4. Gestão de cursos
 
 - [x] Papel de admin em `Identity`: cria cursos, escolhe os instrutores e acessa todos os cursos
-- [ ] Criar curso exige pelo menos um instrutor; o admin pode trocar a equipe depois
-- [ ] Cada instrutor acessa e edita só os cursos em que foi colocado
-- [ ] Editar (título, descrição e assunto) e arquivar curso
-- [ ] Criar, editar, reordenar e remover módulos e aulas na mesma tela
+- [ ] Criar curso exige pelo menos um instrutor (feito); o admin pode trocar a equipe depois (parte 2)
+- [x] Cada instrutor acessa e edita só os cursos em que foi colocado
+- [ ] Editar (título, descrição e assunto) curso (feito) e arquivar (parte 2)
+- [ ] Criar, editar e remover (feito) e reordenar (parte 2) módulos e aulas na mesma tela
 - [x] Aula de vídeo: colar o link do YouTube e ver a prévia
 - [x] Aula de texto
 - [x] Rascunho e publicação; não dá para publicar um curso sem aulas
@@ -462,6 +462,10 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | Quem cria a aula digita o nome do canal, para não fazer mais um pedido ao YouTube |
 | 2026-12-28 | Uma confirmação da Gestão envia o que mostrou, e o servidor compara com o que existe agora. Se mudou, nada acontece, e ela volta com a lista atual |
 | 2026-12-28 | Matricular alguém e mudar o estado do curso travam o curso: sem isso, uma pessoa poderia se matricular em um curso que voltava para rascunho naquele instante |
+| 2026-12-28 | Uma aula com progresso de algum aluno não é apagada, nem troca de vídeo ou de tipo. O título, o texto e o nome do canal continuam editáveis. Sem progresso, ela pode sair ou trocar de vídeo em qualquer estado do curso |
+| 2026-12-28 | Remover a única aula que faltava a um aluno conclui o curso dele: sem isso, ele ficaria preso em um curso que já terminou |
+| 2026-12-28 | Duas pessoas editando a mesma aula: vale o último envio. A equipe é pequena, e avisar pediria controle de versão |
+| 2026-12-28 | O seed só cria os cursos em um banco sem nenhum curso. Completar o que falta desfaria o que alguém editou ou removeu pela tela |
 
 ## Em aberto
 

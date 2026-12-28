@@ -1,0 +1,11 @@
+<%# locals: (section:) -%>
+<%= turbo_frame_tag "section_#{section.id}", class: "editor-section__heading" do %>
+  <%= form_with url: manage_section_path(section), method: :patch, class: "editor-form", html: { novalidate: true } do %>
+    <%= render "ui/field", name: "title", id: "section_#{section.id}_edit_title", label: "Título do módulo", value: section.title,
+          autocomplete: "off", autofocus: true, error: section.errors.full_messages_for(:title).first %>
+    <div class="editor-form__actions">
+      <%= render "ui/button", label: "Salvar módulo", variant: :secondary %>
+      <%= render "ui/link_button", label: "Voltar", href: manage_course_path(section.course), variant: :text %>
+    </div>
+  <% end %>
+<% end %>

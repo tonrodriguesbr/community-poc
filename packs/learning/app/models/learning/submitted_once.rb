@@ -14,7 +14,7 @@ module Learning
         attempts ||= 0
         # O que não é um código vira nil, e a linha nasce sem ele.
         token = type_for_attribute(:submission_token).cast(token)
-        record = (find_by(submission_token: token) if token) || new(submission_token: token)
+        record = (lock.find_by(submission_token: token) if token) || new(submission_token: token)
         yield record
         transaction(requires_new: true) { record.save }
         record

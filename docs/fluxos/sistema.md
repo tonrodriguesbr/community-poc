@@ -68,6 +68,8 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 
 `Learning` e `Community` não sabem que `Practice` existe. Se `weekly_incident` falhar, Sua semana aparece sem o bloco do incidente, e o erro vai para o log.
 
+**Travas em `Learning`:** quem muda o que um aluno pode estar fazendo trava as linhas nesta ordem: curso, matrículas em andamento, aulas. Concluir uma aula trava a matrícula e depois o progresso, na mesma ordem, para um não esperar pelo outro.
+
 ## 3. Dados
 
 As referências entre módulos guardam só o ID, sem associação do Active Record. No diagrama, elas aparecem como linhas tracejadas.

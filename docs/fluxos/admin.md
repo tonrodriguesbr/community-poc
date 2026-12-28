@@ -223,6 +223,14 @@ flowchart TD
     class D,F,H,K,N fim
 ```
 
+Na parte 1 do M4 ainda não dá para arquivar. Uma aula com progresso de algum aluno não sai nem troca de vídeo, e a tela explica por quê. O título, o texto e o nome do canal podem mudar. Sem progresso, a aula pode sair ou trocar de vídeo, também em um curso com alunos.
+
+- **Confirmação:** diz o título e, em um módulo, as aulas que saem junto. Se alguém pôs ou tirou uma aula dele depois, nada é apagado, e a pergunta volta com a lista atual.
+- **Última aula de um curso publicado:** não pode sair.
+- **Aluno a quem só faltava a aula removida:** o curso dele passa a concluído. Quem já tinha concluído mantém a data.
+- **Duas pessoas na mesma aula:** vale o último envio. Se uma remove o que a outra edita, a outra vê o aviso e não perde o texto.
+- **Tipo da aula:** não muda depois de criada.
+
 Trocar o vídeo arquiva as decisões da aula (M5), porque os minutos deixam de fazer sentido. A tela avisa antes de salvar.
 
 ## 6. Responder dúvidas dos alunos (M3)

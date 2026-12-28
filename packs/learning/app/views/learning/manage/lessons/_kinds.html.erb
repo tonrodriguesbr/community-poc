@@ -1,0 +1,14 @@
+<%# locals: (lesson:, prefix:, kinds:) -%>
+<% error = lesson.errors[:kind].first %>
+<%= tag.fieldset class: "kinds", aria: { describedby: ("#{prefix}_kind_error" if error) } do %>
+  <legend class="field__label">Tipo</legend>
+  <div class="kinds__options">
+    <% kinds.each do |kind| %>
+      <label class="kinds__option">
+        <%= radio_button_tag :kind, kind, lesson.kind == kind, id: "#{prefix}_kind_#{kind}", autofocus: error && kind == kinds.first %>
+        <%= t("learning.kinds.#{kind}") %>
+      </label>
+    <% end %>
+  </div>
+  <%= tag.p error, id: "#{prefix}_kind_error", class: "field__error" if error %>
+<% end %>

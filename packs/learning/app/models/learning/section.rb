@@ -14,6 +14,9 @@ module Learning
     # Os módulos dos cursos que a pessoa gere.
     scope :manageable_by, ->(user_id) { where(course_id: Course.manageable_by(user_id).select(:id)) }
 
+    # Com a trava, um módulo que outra pessoa acabou de remover não parece salvo.
+    def rename(title) = with_lock { update(title:) }
+
     # Põe uma aula no fim do módulo, ou atualiza a que este formulário já criou. Com erro, devolve a aula sem
     # gravar. A trava no curso dá uma posição a cada aula, mesmo com duas pessoas ao mesmo tempo.
     def add_lesson(kind:, token: nil, **content)

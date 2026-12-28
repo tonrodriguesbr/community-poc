@@ -1,6 +1,7 @@
-# Os cursos de demonstração, com vídeos públicos do YouTube que permitem incorporação. Rodar de
-# novo só cria o que falta e dá assunto a quem não tem: matrículas e progresso ficam como estão. Só as
-# contas fictícias em members são matriculadas, para as perguntas que elas fazem nas aulas.
+# Os cursos de demonstração, com vídeos públicos do YouTube que permitem incorporação. Só
+# entram em um banco sem nenhum curso: com a Gestão, completar o que falta desfaria o que alguém editou ou
+# removeu pela tela. Só as contas fictícias em members são matriculadas, para as perguntas que elas fazem nas
+# aulas.
 courses = [
   {
     title: "PostgreSQL: índices e planos de execução",
@@ -40,24 +41,18 @@ courses = [
 
 Learning::Course.transaction do
   courses.each do |data|
-    course = Learning::Course.find_or_create_by!(title: data[:title]) do |new_course|
-      new_course.assign_attributes(description: data[:description], status: "published")
-      data[:instructors].each do |email|
-        new_course.course_instructors.build(user_id: Identity.profile_by_email(email).id)
-      end
-    end
-
-    course.update!(topic: data[:topic]) if course.topic.nil?
+    course = Learning::Course.new(data.slice(:title, :topic, :description).merge(status: "published"))
+    data[:instructors].each { course.course_instructors.build(user_id: Identity.profile_by_email(it).id) }
+    course.save!
 
     data[:sections].each.with_index(1) do |(title, lessons), section_position|
-      section = course.sections.create_with(position: section_position).find_or_create_by!(title:)
+      section = course.sections.create!(title:, position: section_position)
 
       lessons.each.with_index(1) do |(lesson_title, external_video_id, external_video_author), position|
-        section.lessons.create_with(title: lesson_title, kind: "video", external_video_author:, position:)
-          .find_or_create_by!(external_video_id:)
+        section.lessons.create!(title: lesson_title, kind: "video", external_video_id:, external_video_author:, position:)
       end
     end
 
-    data[:members].each { course.enrollments.find_or_create_by!(user_id: Identity.profile_by_email(it).id) }
+    data[:members].each { course.enrollments.create!(user_id: Identity.profile_by_email(it).id) }
   end
-end
+end if Learning::Course.none?

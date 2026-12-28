@@ -16,7 +16,7 @@ docker compose up -d  # PostgreSQL, na porta 5434
 bin/setup             # gems, banco e servidor
 ```
 
-Um banco novo já nasce com dois cursos, três incidentes e doze conversas de demonstração. Para colocá-los em um banco que já existia: `bin/rails db:seed`.
+Um banco novo já nasce com dois cursos, três incidentes e doze conversas de demonstração. Para colocá-los em um banco que já existia: `bin/rails db:seed`. Os dois cursos só entram se não houver nenhum: o que foi editado pela Gestão fica como está.
 
 O incidente mais novo sai na segunda-feira da semana em que o seed roda, e as conversas, nas duas semanas anteriores. Rodar de novo não move as datas. Para uma demonstração com o incidente desta semana, recrie o banco com `bin/setup --reset`, que **apaga os dados locais**.
 

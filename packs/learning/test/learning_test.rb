@@ -145,8 +145,8 @@ class LearningTest < ActiveSupport::TestCase
     assert_nil Learning.continue_watching(ANA).position_seconds
 
     lesson = @course.first_lesson
-    watch(lesson, 90)
     lesson.update!(kind: "text", body: "Texto")
+    watch(lesson, 90)
     assert_equal lesson.id, Learning.continue_watching(ANA).lesson_id
     assert_nil Learning.continue_watching(ANA).position_seconds
   end

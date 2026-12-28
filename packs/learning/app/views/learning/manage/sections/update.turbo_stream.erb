@@ -1,0 +1,7 @@
+<%= turbo_stream.replace "section_#{@section.id}" do %>
+  <% if @section.errors.any? %>
+    <%= render "learning/manage/sections/edit_form", section: @section %>
+  <% else %>
+    <%= render "learning/manage/sections/heading", section: @section, focus: true %>
+  <% end %>
+<% end %>

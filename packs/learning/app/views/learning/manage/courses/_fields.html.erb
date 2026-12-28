@@ -1,7 +1,8 @@
-<%# locals: (course:) -%>
+<%# locals: (course:, autofocus: false) -%>
 <%# O que se escreve sobre um curso, ao criar e ao editar. -%>
 <% error = course.errors.full_messages_for(:topic).first %>
-<%= render "ui/field", name: "title", label: "Título", value: course.title, autocomplete: "off", error: course.errors.full_messages_for(:title).first %>
+<%= render "ui/field", name: "title", label: "Título", value: course.title, autocomplete: "off",
+      autofocus: course.errors.any? ? course.errors.include?(:title) : autofocus, error: course.errors.full_messages_for(:title).first %>
 <%= render "ui/text_area", name: "description", label: "Descrição", value: course.description, rows: 4,
       hint: "Opcional, até 1.000 letras. Aparece no catálogo e na página do curso.",
       error: course.errors.full_messages_for(:description).first %>

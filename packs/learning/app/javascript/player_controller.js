@@ -156,6 +156,10 @@ export default class extends Controller {
       this.known = 0
       Turbo.renderStreamMessage(await response.text())
       this.hideMessages()
+    } else if (response.status === 404) {
+      // A aula foi removida, e a resposta diz isso no lugar do botão.
+      this.finished = false
+      Turbo.renderStreamMessage(await response.text())
     } else if (this.isSignedOut(response)) {
       // A aula fica por concluir. Ir para a tela de entrar apagaria o que a pessoa está escrevendo na página.
       this.finished = false

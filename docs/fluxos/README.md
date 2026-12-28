@@ -134,6 +134,9 @@ O roadmap não cobria estes casos. Usei a opção mais simples em cada um; mude 
 | Aula de vídeo | Concluída quando o vídeo termina ou por botão |
 | Vídeo que deixou de permitir incorporação | Mostra link para o YouTube e mantém o botão de concluir |
 | Aula nova em curso já concluído | A conclusão do curso continua valendo |
+| Aula removida que era a única pendente de um aluno | O curso dele passa a concluído |
+| Aula removida com a página dela aberta | A página fica, com o que a pessoa escreve; concluir ou perguntar diz que a aula não existe mais |
+| Pergunta de uma aula removida | Continua no fórum do curso, com "Aula removida" no lugar do título |
 | Trocar o vídeo de uma aula com decisões | As decisões são arquivadas, porque os minutos mudam |
 | Decisão com respostas | Só o minuto pode mudar; pergunta e opções ficam travadas |
 | Semana sem incidente novo | Sua semana mostra o mais recente que a pessoa não concluiu |

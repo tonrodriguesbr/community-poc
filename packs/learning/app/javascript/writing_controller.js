@@ -51,6 +51,19 @@ export default class extends Controller {
     if (!replaces && document.activeElement === document.body) this.focused?.focus()
   }
 
+  // Ao remover um item, quem usa o teclado continua no vizinho dele ou, sem vizinho, no que o continha.
+  keepPlace({ target: stream, detail }) {
+    const item = stream.action === "remove" && stream.targetElements[0]
+    if (!item || !this.element.contains(item)) return
+
+    const place = item.nextElementSibling ?? item.previousElementSibling ?? item.parentElement.closest("li, section")
+    const { render } = detail
+    detail.render = async element => {
+      await render(element)
+      if (document.activeElement === document.body) place.querySelector("[tabindex='-1'], a, input")?.focus()
+    }
+  }
+
   // Só um envio que grava deixa a dúvida se foi salvo.
   noticeFor(target) {
     return target.matches("form:not([method=get])") ? this.failedTarget : this.unavailableTarget

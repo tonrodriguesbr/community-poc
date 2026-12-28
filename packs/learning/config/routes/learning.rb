@@ -10,14 +10,18 @@ scope module: :learning, format: false, constraints: { id: /\d+/ } do
   end
 
   scope "gestao", module: :manage, as: :manage do
-    resources :courses, path: "cursos", path_names: { new: "novo" }, only: %i[ index new create show ] do
+    resources :courses, path: "cursos", path_names: { new: "novo", edit: "editar" }, except: :destroy do
       resource :publication, path: "publicacao", only: %i[ create destroy ] do
         get :remove, path: "remover"
       end
       resources :sections, path: "modulos", only: :create
     end
-    resources :sections, path: "modulos", only: [] do
+    resources :sections, path: "modulos", path_names: { edit: "editar" }, only: %i[ edit update destroy ] do
+      get :remove, path: "remover", on: :member
       resources :lessons, path: "aulas", path_names: { new: "nova" }, only: %i[ new create ]
+    end
+    resources :lessons, path: "aulas", path_names: { edit: "editar" }, only: %i[ edit update destroy ] do
+      get :remove, path: "remover", on: :member
     end
     resource :video, only: :show
     resources :instructors, path: "instrutores", only: :index

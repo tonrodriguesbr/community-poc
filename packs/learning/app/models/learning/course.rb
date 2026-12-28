@@ -103,6 +103,33 @@ module Learning
       end
     end
 
+    # O que impede apagar estas aulas, ou nulo: :started, se algum aluno já tem progresso em uma delas, e
+    # :last_lesson, se um curso publicado ficaria sem nenhuma.
+    def removal_obstacle(removed)
+      if LessonProgress.exists?(lesson_id: removed.map(&:id))
+        :started
+      elsif published? && removed.any? && lessons.where.not(id: removed.map(&:id)).none?
+        :last_lesson
+      end
+    end
+
+    # Apaga a aula. Devolve :removed ou o que a impediu.
+    def remove_lesson(lesson)
+      with_lock { remove([ lesson.lock! ]) { lesson.destroy! } }
+    end
+
+    # Apaga o módulo e as aulas dele. confirmed são as aulas que a confirmação mostrou.
+    #
+    # Devolve :removed, :changed, se as aulas não são mais aquelas, ou o que a impediu.
+    def remove_section(section, confirmed:)
+      with_lock do
+        section.lock!
+        next :changed if section.lessons.map { it.id.to_s }.sort != confirmed.map(&:to_s).uniq.sort
+
+        remove(section.lessons) { section.destroy! }
+      end
+    end
+
     # Mostra o curso no catálogo e abre as matrículas. confirmed são os módulos sem aulas que a pessoa já
     # aceitou publicar assim: se outro ficou vazio depois, ela precisa ver.
     #
@@ -183,5 +210,20 @@ module Learning
 
     # A aula onde a pessoa parou, ou a primeira para quem não tem matrícula ou já concluiu.
     def entry_lesson_for(user_id) = enrollment_of(user_id)&.resume_lesson || first_lesson
+
+    private
+      # Trava as matrículas antes das aulas, na mesma ordem de quem conclui uma aula, para um não esperar pelo
+      # outro. Com a aula travada, ninguém começa a ter progresso nela. Quem só tinha estas aulas pendentes
+      # terminou o curso.
+      def remove(removed)
+        in_progress = enrollments.where(completed_at: nil).order(:id).lock.to_a
+        Lesson.where(id: removed.map(&:id)).order(:id).lock.load
+        obstacle = removal_obstacle(removed)
+        return obstacle if obstacle
+
+        yield
+        in_progress.each(&:complete_if_finished!) if lessons.any?
+        :removed
+      end
   end
 end

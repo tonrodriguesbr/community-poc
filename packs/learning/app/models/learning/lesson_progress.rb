@@ -6,6 +6,8 @@ module Learning
     # Uma página que partiu de mais longe do que isto, em segundos, está desatualizada.
     STALE_DISTANCE = 30
 
+    LESSON_GONE = "A aula foi removida enquanto o aluno estava nela"
+
     belongs_to :lesson
 
     validates :user_id, presence: true
@@ -18,7 +20,7 @@ module Learning
     #
     # Devolve :saved, :forbidden (não é matriculada), :invalid (não é uma posição) ou :stale.
     def self.record_position(user_id:, lesson:, seconds:, from:)
-      return :forbidden unless lesson.course.enrollment_of(user_id)
+      return :forbidden unless lesson.enrollment_of(user_id)
 
       seconds, from = parse_position(seconds), parse_position(from)
       return :invalid unless seconds && from
@@ -31,19 +33,23 @@ module Learning
       end
 
       saved ? :saved : :stale
+    rescue ActiveRecord::InvalidForeignKey
+      raise ActiveRecord::RecordNotFound, LESSON_GONE
     end
 
     # Conclui a aula e, se era a última pendente, o curso. Devolve false para quem não é matriculado.
     # A trava na matrícula põe em fila as duas últimas aulas concluídas ao mesmo tempo: sem ela,
     # cada uma veria a outra ainda pendente.
     def self.complete(user_id:, lesson:, ended: false)
-      enrollment = lesson.course.enrollment_of(user_id) or return false
+      enrollment = lesson.enrollment_of(user_id) or return false
 
       enrollment.with_lock do
         find_or_create_by!(user_id:, lesson:).lock!.complete!(ended:)
         enrollment.complete_if_finished!
       end
       true
+    rescue ActiveRecord::InvalidForeignKey
+      raise ActiveRecord::RecordNotFound, LESSON_GONE
     end
 
     # Em que segundo o vídeo abre. Sem registro, do início.

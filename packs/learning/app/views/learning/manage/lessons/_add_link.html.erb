@@ -1,4 +1,7 @@
 <%# locals: (section:) -%>
+<%# O nome do módulo vem do título na página, que pode mudar sem este link mudar. -%>
 <%= turbo_frame_tag "section_#{section.id}_new_lesson" do %>
-  <%= link_to new_manage_section_lesson_path(section), class: "button button--link button--secondary" do %>Adicionar aula<span class="visually-hidden"> em <%= section.title %></span><% end %>
+  <%= link_to "Adicionar aula", new_manage_section_lesson_path(section), id: "section_#{section.id}_add_lesson",
+        class: "button button--link button--secondary",
+        aria: { labelledby: "section_#{section.id}_add_lesson section_#{section.id}_title" } %>
 <% end %>

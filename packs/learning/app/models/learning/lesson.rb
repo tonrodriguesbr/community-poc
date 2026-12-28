@@ -20,16 +20,38 @@ module Learning
     validates :external_video_author, presence: true, length: { maximum: 120 }, if: :video?
     validates :body, presence: true, length: { maximum: 20_000 }, if: :text?
 
+    validate :keep_what_was_started, on: :update
+
     # Quem troca o tipo no meio do formulário envia também o que escreveu antes.
     before_save do
       self.body = nil unless text?
       self.external_video_id = self.external_video_author = nil unless video?
     end
 
+    # As aulas dos cursos que a pessoa gere.
+    scope :manageable_by, ->(user_id) { where(section_id: Section.manageable_by(user_id).select(:id)) }
+
     # position não é única: trocar duas aulas de lugar repetiria o número por um instante.
     scope :in_course_order, -> {
       joins(:section).merge(Section.order(:position, :id)).order(:position, :id)
     }
+
+    # Corrige a aula. O tipo não muda, e só vale o conteúdo dele. A trava espera quem está gravando progresso
+    # nela neste instante.
+    def revise(title:, body: nil, link: nil, external_video_author: nil)
+      with_lock do
+        self.title = title
+        text? ? self.body = body : assign_attributes(link:, external_video_author:)
+        save
+      end
+    end
+
+    # Se algum aluno já tem progresso nela.
+    def started? = LessonProgress.exists?(lesson_id: id)
+
+    # A matrícula da pessoa no curso desta aula. Quem ensina pode ter removido a aula, e até o módulo, depois
+    # de a página dela abrir.
+    def enrollment_of(user_id) = (course || raise(ActiveRecord::RecordNotFound)).enrollment_of(user_id)
 
     # O texto da aula, em Markdown, como a tela o mostra.
     def html = Markdown.new(body).to_html
@@ -45,5 +67,14 @@ module Learning
     end
 
     def video_url = "https://www.youtube.com/watch?v=#{external_video_id}"
+
+    private
+      # O progresso é do conteúdo que o aluno viu: a posição de um vídeo não serve para outro.
+      def keep_what_was_started
+        return unless (kind_changed? || external_video_id_changed?) && started?
+
+        field, name = kind_changed? ? [ :kind, "tipo" ] : [ :external_video_id, "vídeo" ]
+        errors.add(field, "Algum aluno já tem progresso nesta aula, e o #{name} não pode mais mudar")
+      end
   end
 end

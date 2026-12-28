@@ -4,7 +4,8 @@
 <%# Cada formulário e cada confirmação abre no próprio bloco, e um envio troca só os blocos que mudaram: um texto
     sendo escrito em outro lugar da página fica como está. %>
 <%= render layout: "learning/manage/courses/writing_page", locals: {
-      class_name: "editor", actions: "turbo:frame-load->learning--writing#arrive learning--preview:signed-out->identity--session#show" } do %>
+      class_name: "editor", actions: "turbo:frame-load->learning--writing#arrive turbo:before-stream-render@document->learning--writing#keepPlace " \
+        "learning--preview:signed-out->identity--session#show" } do %>
   <header class="editor__header">
     <%= link_to "Gestão de cursos", manage_courses_path, class: "lesson__course" %>
     <%= render "learning/manage/courses/details", course: @course, instructors: @instructors %>
@@ -13,7 +14,7 @@
   <%= render "learning/manage/publications/publication", course: @course %>
 
   <section class="editor__content" aria-labelledby="sections_title">
-    <h2 id="sections_title" class="editor__title">Módulos e aulas</h2>
+    <h2 id="sections_title" class="editor__title" tabindex="-1">Módulos e aulas</h2>
     <ol id="course_sections" class="editor__sections">
       <%= render partial: "learning/manage/sections/section", collection: @course.sections.includes(:lessons), as: :section %>
     </ol>
