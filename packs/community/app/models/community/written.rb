@@ -20,8 +20,16 @@ module Community
       validates :body, presence: true, length: { maximum: MAX_LENGTH }
     end
 
+    # Só quem escreveu muda o próprio texto e, na conversa, a resposta aceita.
+    def written_by?(user_id) = self.user_id == user_id
+
     def html = Markdown.new(body).to_html
 
     def excerpt = Markdown.new(body).excerpt
+
+    private
+      def require_author(user_id)
+        raise NotAuthor unless written_by?(user_id)
+      end
   end
 end

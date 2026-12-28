@@ -5,6 +5,9 @@ module Community
 
     # Da mais antiga para a mais nova.
     has_many :answers, -> { order(:created_at, :id) }
+    belongs_to :accepted_answer, class_name: "Community::Answer", optional: true
+
+    after_commit :signal_change, on: %i[ update destroy ], if: -> { destroyed? || saved_changes? }
 
     # Só vêm preenchidos na lista.
     attribute :answers_count, :integer
@@ -30,6 +33,22 @@ module Community
     # Grava a conversa ou, se a pessoa já publicou este texto neste assunto, devolve a que existe. O
     # índice único resolve dois envios ao mesmo tempo. Com erro, devolve a conversa sem gravar.
     def self.publish(user_id:, topic:, body:) = create_or_find_by(user_id:, topic:, body:)
+
+    # Marca a resposta que resolveu, no lugar da que estava marcada. Pode ser da própria pessoa. A trava
+    # faz quem apaga a conversa ou a resposta vir antes ou depois, e aí ela não existe mais.
+    def accept(answer_id, user_id:)
+      require_author(user_id)
+      with_lock { update!(accepted_answer: answers.find(answer_id)) }
+    rescue ActiveRecord::InvalidForeignKey
+      raise ActiveRecord::RecordNotFound
+    end
+
+    def undo_acceptance(user_id:)
+      require_author(user_id)
+      with_lock { update!(accepted_answer: nil) }
+    end
+
+    def solved? = accepted_answer_id.present?
 
     def topic_name = Identity.topics.find { it.key == topic }.name
 

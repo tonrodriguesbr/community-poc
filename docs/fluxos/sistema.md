@@ -372,7 +372,7 @@ No espaço geral, a página é de `Community`, sem Turbo Frame nem chamada a `co
 **Tempo real:**
 
 - **Conexão:** `ApplicationCable::Connection`, na aplicação, só aceita quem tem sessão. O canal é o `Turbo::StreamsChannel`, do `turbo-rails`, com nome assinado pelo servidor.
-- **Aviso:** sai depois do commit e leva só o ID do bloco a atualizar. Se o envio falhar, a resposta continua gravada, e o erro vai para o log.
+- **Aviso:** sai depois do commit de uma resposta ou de uma mudança na conversa, como a resposta aceita, e leva só o ID do bloco a atualizar. Se o envio falhar, a resposta continua gravada, e o erro vai para o log.
 - **Busca:** a página pede o bloco quando recebe o aviso, quando a conexão abre, cai ou é recusada e quando a aba volta a ficar visível, porque o canal não guarda o que saiu enquanto ela estava fora. O formulário fica fora do bloco, para o texto e o foco não mudarem.
 - **Sessão:** nem a busca nem a conexão renovam os 7 dias. Sem sessão, a página mantém as respostas e o texto e mostra um aviso.
 - **Um só processo:** o adaptador é o `async`, em memória.

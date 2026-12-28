@@ -34,9 +34,5 @@ module Community
       def keep_session_cookie
         request.session_options[:skip] = true
       end
-
-      def set_question
-        @question = Question.find(params[:question_id])
-      end
   end
 end

@@ -8,7 +8,13 @@ module Community
     # Sem os cookies, o envio é recusado antes de chegar ao login. Para a pessoa, é o mesmo caso.
     rescue_from(ActionController::InvalidAuthenticityToken) { redirect_to login_path }
 
+    rescue_from(NotAuthor) { head :forbidden }
+
     private
+      def set_question
+        @question = Question.find(params[:question_id])
+      end
+
       # Um campo de texto do formulário. Em outro formato, como uma lista ou um arquivo, não vale.
       def text_param(name) = params[name].then { it if it.is_a?(String) }
 

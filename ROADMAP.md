@@ -254,7 +254,7 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 - [x] Página Comunidade, no menu, aberta a todos os membros, sem matrícula
 - [x] Conversa sem aula nem minuto, com um assunto obrigatório de uma lista fixa
 - [ ] Filtros por assunto e "sem resposta". As de atividade mais recente vêm primeiro, em páginas, sem rolagem infinita
-- [ ] Respostas em tempo real e resposta aceita funcionam como na aula
+- [x] Respostas em tempo real e resposta aceita funcionam como na aula
 - [x] Quem escreve aparece com o que faz, se tiver contado no primeiro acesso
 - [ ] Seed com conversas em vários assuntos, para o espaço não nascer vazio
 

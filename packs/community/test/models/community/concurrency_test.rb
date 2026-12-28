@@ -25,6 +25,28 @@ class Community::ConcurrencyTest < ActiveSupport::TestCase
     assert_equal 1, Community::Answer.count
   end
 
+  test "accepting an answer while it is being removed leaves the conversation without an accepted one" do
+    question = publish
+    removed = reply(question)
+
+    _, error = while_uncommitted(-> { removed.destroy }) do
+      assert_raises(ActiveRecord::RecordNotFound) { question.accept(removed.id, user_id: ANA) }
+    end
+
+    assert_kind_of ActiveRecord::RecordNotFound, error
+    assert_nil question.reload.accepted_answer_id
+  end
+
+  test "removing an answer while it is being accepted leaves the conversation without an accepted one" do
+    question = publish
+    removed = reply(question)
+
+    while_uncommitted(-> { question.accept(removed.id, user_id: ANA) }) { Community::Answer.find(removed.id).destroy }
+
+    assert_nil question.reload.accepted_answer_id
+    assert_equal 0, Community::Answer.count
+  end
+
   private
     # Roda o bloco enquanto first já gravou, mas ainda não confirmou. É o pior momento para ele.
     def while_uncommitted(first, &block)

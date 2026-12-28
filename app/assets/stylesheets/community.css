@@ -164,6 +164,20 @@
   display: none;
 }
 
+.answers__acceptance {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.answers__accepted {
+  padding: 6px 10px;
+  background: var(--blue);
+  color: var(--paper);
+}
+
 .answers__item {
   padding-bottom: 24px;
   border-bottom: var(--border-dark);
