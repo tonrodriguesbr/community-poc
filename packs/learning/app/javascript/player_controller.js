@@ -21,6 +21,20 @@ const PLAY_LIMIT = 3_000 // ms
 // A menos disto do ponto pedido, o salto já aconteceu.
 const ARRIVED = 5 // s
 
+// Guardado no navegador: quem espia o fim, sai e continua a aula depois também não a assistiu.
+const watchedStore = {
+  read: key => {
+    try { return localStorage.getItem(key) } catch { return null }
+  },
+  write: (key, seconds) => {
+    try {
+      seconds < WATCH_BEFORE_ENDING ? localStorage.setItem(key, seconds) : localStorage.removeItem(key)
+    } catch {
+      // Sem armazenamento, a regra vale só enquanto a página está aberta.
+    }
+  }
+}
+
 // Como no servidor: 12:34, ou 1:02:30 a partir de uma hora.
 function clock(seconds) {
   const two = number => String(number).padStart(2, "0")
@@ -61,8 +75,8 @@ export default class extends Controller {
   async connect() {
     // A última posição que o servidor confirmou.
     this.known = this.savedValue
-    // Quanto a pessoa assistiu desde o último salto. Sem salto, não importa.
-    this.watched = Infinity
+    // Quanto a pessoa assistiu desde o último salto, talvez em outra visita. Sem salto, não importa.
+    this.watched = Number(watchedStore.read(this.watchedKey) ?? Infinity)
     this.loading = setTimeout(() => this.showUnavailable(), LOAD_LIMIT)
 
     try {
@@ -126,6 +140,8 @@ export default class extends Controller {
 
   // Um envio por vez, da posição ou do fim do vídeo: dois juntos poderiam chegar fora de ordem.
   async save() {
+    this.rememberWatched()
+
     if (this.saving) {
       this.saveAgain = true
       return
@@ -172,6 +188,8 @@ export default class extends Controller {
 
   // Não dá para esperar a resposta: a página vai embora, e keepalive faz o envio terminar sem ela.
   leave() {
+    this.rememberWatched()
+
     if (this.finished) {
       this.finished = false
       this.sendEnd().catch(() => {})
@@ -251,6 +269,8 @@ export default class extends Controller {
   }
 
   playFrom(seconds) {
+    // O trecho de um salto anterior que ainda esperava o toque já não vale.
+    this.touchAt = undefined
     this.watched = 0
     if (this.playingSince !== undefined) this.playingSince = Date.now()
 
@@ -286,6 +306,18 @@ export default class extends Controller {
 
     this.playingSince = playing ? Date.now() : undefined
     this.rate = this.player.getPlaybackRate()
+  }
+
+  // Vai junto com a posição: só depois que o vídeo toca, um salto muda o ponto salvo.
+  rememberWatched() {
+    if (!this.started) return
+
+    this.countWatched(this.playingSince !== undefined)
+    watchedStore.write(this.watchedKey, this.watched)
+  }
+
+  get watchedKey() {
+    return `watched:${this.saveUrlValue}`
   }
 
   // No último segundo e além dele, o player não toca ou recomeça do zero.

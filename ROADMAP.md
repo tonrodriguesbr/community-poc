@@ -440,6 +440,7 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | O seed matricula contas fictícias nos dois cursos e cria 8 perguntas nas aulas. O minuto só aparece onde os capítulos publicados pelo autor do vídeo mostram o assunto naquele trecho |
 | 2026-12-28 | "Responderam à sua pergunta" fica em Sua semana até a pessoa aceitar, responder de volta ou passarem 14 dias. Sem um fim, a mesma conversa ocuparia o primeiro lugar para sempre |
 | 2026-12-28 | Em tela estreita, as conversas de Sua semana ficam abaixo do que já existia, ao rolar: em 375x667 não sobra espaço |
+| 2026-12-28 | O minuto assistido depois de um salto fica guardado no navegador, para quem espia o fim do vídeo não concluir a aula na visita seguinte. Em outro aparelho a conta não existe: guardá-la no servidor pediria uma coluna nova |
 
 ## Em aberto
 
