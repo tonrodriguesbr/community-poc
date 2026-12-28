@@ -1,0 +1,33 @@
+/* Cópia dos tokens do DESIGN.md. Mude lá primeiro. */
+:root {
+  --ink: #0f1114;
+  --ink-2: #14171b;
+  --ink-3: #171a1f;
+  --line-dark: #2a2e35;
+  --line-dark-soft: #22262c;
+  --paper: #f3f1eb;
+  --line-light: #d9d5ca;
+  --mist: #a3a8b1;
+  --mist-2: #7d828b;
+  --slate: #5a5f68;
+  --gold: #c2a060;
+  --gold-dark: #8a6a2e;
+  --blue: #2747d6;
+  --blue-light: #5a72e3;
+  --blue-mist: #e6e9fb;
+  --red: #e5181e;
+  --error: #ff3b40;
+
+  --font-sans: "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, monospace;
+
+  --radius: 0;
+  --border-dark: 1px solid var(--line-dark);
+  --border-light: 1px solid var(--line-light);
+
+  --page-max: 1280px;
+  --page-gutter: clamp(20px, 4vw, 48px);
+
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --duration: .35s;
+}
