@@ -88,7 +88,7 @@ O padrão a guardar: quanto maior o título, mais apertadas as letras; quanto me
 ### Proposta
 
 - Título de página em 32 a 40px. Os 68px do site são para vender, não para usar todo dia.
-- Rótulos mono em 12px no mínimo, e só para metadados curtos: `AULA 03`, `12:34`, `7 PISTAS`.
+- Rótulos mono em 12px no mínimo, e só para metadados curtos: `AULA 03`, `12:34`, `7 PISTAS`, `2 DE 8 AULAS`.
 - Perguntas e respostas em 16px, com no máximo 72 caracteres por linha.
 
 ## Formas
