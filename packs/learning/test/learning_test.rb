@@ -124,7 +124,40 @@ class LearningTest < ActiveSupport::TestCase
     watch(lesson, 754)
 
     assert_equal Learning::ContinueWatching.new(course_title: "PostgreSQL", lesson_id: lesson.id,
-      lesson_title: "Aula", position_seconds: 754), Learning.continue_watching(ANA)
+      lesson_title: "Aula", position_seconds: 754, lesson_number: 2, completed: [ false, false ]), Learning.continue_watching(ANA)
+  end
+
+  test "tells the place of the lesson in the course, and which lessons are completed" do
+    course = create_course(sections: [ 1, 3 ])
+    enroll(ANA, course)
+    enroll(BETO, course)
+    first, second, third, fourth = course.lessons.to_a
+    complete(first)
+    complete(fourth, user_id: BETO)
+    assert_equal [ second.id, 2, 4, [ true, false, false, false ] ], place_of(ANA)
+
+    complete(third)
+    watch(second, 30)
+    assert_equal [ second.id, 2, 4, [ true, false, true, false ] ], place_of(ANA)
+  end
+
+  test "an archived lesson does not count in the place nor in the total" do
+    course = create_course(sections: [ 4 ])
+    enroll(ANA, course)
+    first, second, third, = course.lessons.to_a
+    complete(first)
+    watch(second, 30)
+    course.archive_lesson(first)
+    assert_equal [ second.id, 1, 3, [ false, false, false ] ], place_of(ANA)
+
+    course.archive_lesson(second)
+    assert_equal [ third.id, 1, 2, [ false, false ] ], place_of(ANA)
+  end
+
+  test "shows a segment for each lesson up to twelve, and then how much is completed" do
+    assert progress_of(12).segmented?
+    assert_not progress_of(13).segmented?
+    assert_equal [ 0, 33, 66 ], [ 0, 1, 2 ].map { progress_of(3, completed: it).percent }
   end
 
   test "finds a lesson by its title, with its course" do
@@ -253,9 +286,19 @@ class LearningTest < ActiveSupport::TestCase
   private
     def suggested_to(user_id) = Learning.suggested_courses(user_id).map(&:title)
 
-    def minute_of(position_seconds)
-      Learning::ContinueWatching.new(course_title: "", lesson_id: 1, lesson_title: "", position_seconds:).minute
+    def place_of(user_id) = Learning.continue_watching(user_id).then { [ it.lesson_id, it.lesson_number, it.lessons_count, it.completed ] }
+
+    def progress_of(lessons, completed: 0)
+      Learning::ContinueWatching.new(course_title: "", lesson_id: 1, lesson_title: "", position_seconds: nil,
+        lesson_number: 1, completed: Array.new(lessons) { it < completed })
     end
+
+    def minute_of(position_seconds)
+      Learning::ContinueWatching.new(course_title: "", lesson_id: 1, lesson_title: "", position_seconds:,
+        lesson_number: 1, completed: [ false ]).minute
+    end
+
+    def complete(lesson, user_id: ANA) = assert(Learning::LessonProgress.complete(user_id:, lesson:))
 
     def watch(lesson, seconds, user_id: ANA)
       assert_equal :saved, Learning::LessonProgress.record_position(user_id:, lesson:, seconds:, from: 0, video_id: lesson.external_video_id)

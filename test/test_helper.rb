@@ -76,7 +76,10 @@ module CoursesTestHelper
         }.select { it.id.to_s.in?(ids.map(&:to_s)) }
       end
       Learning.define_singleton_method(:continue_watching) do |user_id|
-        watching[user_id]&.then { Learning::ContinueWatching.new(course_title: "", lesson_id: it, lesson_title: "", position_seconds: nil) }
+        watching[user_id]&.then do
+          Learning::ContinueWatching.new(course_title: "", lesson_id: it, lesson_title: "", position_seconds: nil,
+            lesson_number: 1, completed: [ false ])
+        end
       end
     end
 

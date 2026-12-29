@@ -8,7 +8,7 @@ Cada linha é uma chamada à API pública.
 
 ```mermaid
 flowchart TD
-    APP["Aplicação<br/>layout, Sua semana"]
+    APP["Aplicação<br/>layout, Início"]
     L["Learning<br/>cursos, gestão, progresso, decisões no vídeo"]
     C["Community<br/>perguntas, respostas, espaço geral, fórum do curso"]
     R["Practice<br/>incidente da semana"]
@@ -44,7 +44,7 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 |---|---|---|
 | `Identity` | `Identity::Authentication` | Exigir login nos controllers dos outros módulos. Todas as ações exigem login; `allow_unauthenticated_access only:` abre exceções. Dá ao controller `authenticated?`, `current_user_id` e `current_profile` (um `Identity::Profile`). `without_session_renewal only:` marca as ações que a página pede sozinha, que não contam como uso da sessão. No navegador, o controller `identity--session` mantém a página, com um aviso, quando a sessão acaba; `refuse_token` completa o contrato no servidor |
 | `Identity` | `user_id_for_session(session_id)` | De quem é a sessão, ou nulo se ela acabou. Não a renova. Usada só pela conexão do tempo real, na aplicação |
-| `Identity` | `profiles(ids)` | Nome, o que faz e em que trabalha agora, em lote. Nunca traz o e-mail nem o tempo por semana. Cada `Identity::Profile` também dá as iniciais. Não garante a ordem e não traz contas que não existem |
+| `Identity` | `profiles(ids)` | Nome, o que faz e em que trabalha agora, em lote. Nunca traz o e-mail nem o tempo por semana. Cada `Identity::Profile` também dá as iniciais e o primeiro nome. Não garante a ordem e não traz contas que não existem |
 | `Identity` | `profile_by_email(email)` | O perfil da conta com esse e-mail, ou nulo. Usada só pelo seed, para achar os instrutores e os membros fictícios |
 | `Identity` | `topics` | Lista fixa de assuntos, para interesses, cursos e conversas. Cada `Identity::Topic` tem a `key`, que as tabelas guardam, e o `name`, que as telas mostram |
 | `Identity` | `preferences(user_id)` | Um `Identity::Preferences` com os assuntos que a pessoa quer aprender, os em que pode ajudar e o tempo por semana, com `short_on_time?` para menos de 1 hora, e a etapa do primeiro acesso para lembrar (`pending_step`), nula se não falta nenhuma ou se o aviso foi encerrado. Sem conta com esse ID, vem tudo vazio. Usada só para montar a tela da própria pessoa |
@@ -57,22 +57,30 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 | `Learning` | `instructor_ids(course_id)` | Selo Instrutor nas respostas |
 | `Learning` | `lesson_by_title(title)` | A aula com esse título, ou nada. Também não acha uma arquivada. Só para o seed |
 | `Learning` | `minute(seconds)` | O segundo do vídeo como texto: `12:34` ou `1:02:30` |
-| `Learning` | `course_ids_of(user_id)` | Os cursos em que a pessoa é matriculada ou instrutora. O admin tem acesso a todos, mas aqui só vêm os dele: é o que monta as conversas de Sua semana |
+| `Learning` | `course_ids_of(user_id)` | Os cursos em que a pessoa é matriculada ou instrutora. O admin tem acesso a todos, mas aqui só vêm os dele: é o que monta as conversas do Início |
 | `Learning` | `manages_courses?(user_id)` | Se a pessoa é admin ou ensina em algum curso, para o menu mostrar "Gestão" |
-| `Learning` | `continue_watching(user_id)` | Sua semana: a aula onde a pessoa parou e o segundo salvo, no curso em andamento com a atividade mais recente. Nulo se não houver |
-| `Learning` | `suggested_courses(user_id)` | Sua semana: até 2 cursos publicados, primeiro os dos assuntos que a pessoa quer aprender e, em cada grupo, na ordem do catálogo. Sem os que ela já fez, faz ou ensina |
-| `Community` | `relevant_questions(user_id:, limit: 3)` | Sua semana: conversas dos cursos da pessoa e do espaço geral. Cada `Community::RelevantQuestion` traz o ID, o começo do texto, o curso ou assunto e o motivo (`:answered_you`, `:current_lesson`, `:can_help`, `:wants_to_learn`, `:unanswered` ou `:recent`); a frase é da tela |
-| `Practice` | `weekly_incident(user_id)` | Sua semana: incidente a mostrar, se é o desta semana em que ponto a pessoa está e se ele vem antes dos cursos (`comes_first`), para quem tem menos de 1 hora e não o concluiu. Nunca a causa real nem a explicação. Nulo se não houver |
+| `Learning` | `continue_watching(user_id)` | Início: a aula onde a pessoa parou, o segundo salvo, o lugar da aula no curso e quais estão concluídas, no curso em andamento com a atividade mais recente. As arquivadas não contam. Nulo se não houver |
+| `Learning` | `suggested_courses(user_id)` | Início: até 2 cursos publicados, primeiro os dos assuntos que a pessoa quer aprender e, em cada grupo, na ordem do catálogo. Sem os que ela já fez, faz ou ensina |
+| `Learning` | `activity_counts(user_id:, days:)` | Mapa do Início: `{ Date => Integer }` com as aulas concluídas e as decisões respondidas em cada dia de um intervalo de datas, no fuso do app. Só traz os dias em que há algo |
+| `Learning` | `activities(user_id:, day:)` | O que a contagem de um dia soma, um `Learning::Activity` por item: o tipo (`:completed_lesson` ou `:answered_decision`), o ID e o título da aula, se ela foi arquivada e o segundo da decisão, nulo se ela não vale mais. A frase é da tela |
+| `Community` | `relevant_questions(user_id:, limit: 3)` | Início: conversas dos cursos da pessoa e do espaço geral. Cada `Community::RelevantQuestion` traz o ID, o começo do texto, o curso ou assunto, quantas respostas tem e o motivo (`:answered_you`, `:current_lesson`, `:can_help`, `:wants_to_learn`, `:unanswered` ou `:recent`); a frase é da tela |
+| `Community` | `activity_counts(user_id:, days:)` | Mapa do Início, na mesma forma de `Learning`: conversas e perguntas de aula abertas, e as de outras pessoas respondidas, uma vez por dia. Só as que passam por `Learning.course_accessible?` |
+| `Community` | `activities(user_id:, day:)` | Um `Community::Activity` por item daquele dia: o tipo (`:answered_question` ou `:asked_question`), o ID e o começo do texto da conversa |
+| `Practice` | `weekly_incident(user_id)` | Início: incidente a mostrar, se é o desta semana, em que ponto a pessoa está, quantas pistas ela abriu, quantas existem e se ele vem antes dos cursos (`comes_first`), para quem tem menos de 1 hora e não o concluiu. Nunca a causa real nem a explicação. Nulo se não houver |
+| `Practice` | `activity_counts(user_id:, days:)` | Mapa do Início, na mesma forma de `Learning`: incidentes em que a pessoa abriu uma pista ou deu o diagnóstico, uma vez por dia |
+| `Practice` | `activities(user_id:, day:)` | Um `Practice::Activity` por item daquele dia: o tipo (`:investigated_incident` ou `:diagnosed_incident`), o ID e o título. Nunca a causa real nem a escolhida |
 
 **Eventos:** nenhum por enquanto, porque nenhum módulo precisa reagir a outro que não o conhece. Se um fluxo passar a precisar, siga a regra 4 do [ROADMAP](../../ROADMAP.md#regras) e liste o evento aqui.
 
-`Learning` e `Community` não sabem que `Practice` existe. Se `weekly_incident` falhar, Sua semana aparece sem o bloco do incidente, e o erro vai para o log.
+`Learning` e `Community` não sabem que `Practice` existe. Se `weekly_incident` falhar, o Início aparece sem o bloco do incidente, e o erro vai para o log.
 
 **Travas em `Learning`:** quem muda o que um aluno pode estar fazendo trava as linhas nesta ordem: curso, matrículas em andamento, aulas. Concluir uma aula trava a matrícula, a aula e depois o progresso, na mesma ordem, para um não esperar pelo outro. A trava da aula, ao concluir ou salvar a posição, é compartilhada (`FOR SHARE`): os alunos não esperam uns pelos outros, só por quem arquiva a aula naquele instante. Remover, arquivar e restaurar uma aula seguem a ordem inteira. Matricular, publicar, arquivar o curso e apagar um rascunho travam o curso.
 
 **Rascunho apagado:** as perguntas feitas nele ficam em `community_questions`, sem aparecer em nenhuma tela: `Learning` não conhece `Community`, e o acesso a elas depende de um curso que não existe mais.
 
 **Ordem do curso:** quem muda a ordem envia o item e o que fica depois dele, e não a lista inteira. Com o curso travado, o servidor põe um antes do outro e numera a lista de novo, contando também as arquivadas, para nenhuma posição se repetir. Assim, duas mudanças ao mesmo tempo valem as duas. Se a referência não está mais naquele módulo, nada muda, e a resposta (422) traz a ordem atual.
+
+**Mapa do Início:** não há tabela de histórico. Cada módulo conta pelas datas que já grava, e a contagem e a lista de um dia saem das mesmas consultas, para nunca divergirem. A aplicação chama cada módulo em separado, com `isolated`: uma falha tira só a parte dele e vai para o log. `HeatMap`, em `Platform`, soma as contagens e divide em semanas, meses e tons, sem saber o que elas contam.
 
 ## 3. Dados
 

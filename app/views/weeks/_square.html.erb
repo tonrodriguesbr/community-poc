@@ -1,0 +1,7 @@
+<%# locals: (day:) -%>
+<%# Um dia do mapa. O nome diz a data e quantas contribuições: quem não vê o tom também sabe. O Tab para só no de hoje, e as setas
+    levam aos outros. -%>
+<% count = day.count.zero? ? "nenhuma contribuição" : pluralize(day.count, "contribuição", plural: "contribuições") %>
+<% name = "#{LongDate.new(day.date)}: #{count}" %>
+<%= tag.button type: "button", class: "map__square", title: name, tabindex: day.date.today? ? 0 : -1, aria: { label: name, expanded: false },
+      data: { date: day.date.iso8601, count: day.count, level: day.level } %>

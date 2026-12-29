@@ -11,7 +11,7 @@ class PracticeTest < ActiveSupport::TestCase
     incident = create_incident
     create_incident(published_on: MONDAY - 7)
     assert_equal Practice::WeeklyIncident.new(id: incident.id, title: "Checkout lento", this_week: true,
-      state: :not_started, comes_first: false), Practice.weekly_incident(ANA)
+      state: :not_started, opened_clues: 0, clues_count: 3, comes_first: false), Practice.weekly_incident(ANA)
 
     open_clue(ANA, incident.clues.first)
     assert_equal :investigating, Practice.weekly_incident(ANA).state
@@ -19,6 +19,17 @@ class PracticeTest < ActiveSupport::TestCase
     diagnose(ANA, incident, incident.causes.first)
     assert_equal [ incident.id, :diagnosed ], Practice.weekly_incident(ANA).then { [ it.id, it.state ] }
     assert_equal :not_started, Practice.weekly_incident(BETO).state
+  end
+
+  test "tells how many clues the person opened, and how many there are" do
+    incident = create_incident(clues: 5)
+    create_incident(published_on: MONDAY - 7, clues: 2).then { open_clue(ANA, it.clues.first) }
+    assert_equal [ 0, 5 ], clues_of(ANA)
+
+    incident.clues.first(2).each { open_clue(ANA, it) }
+    open_clue(ANA, incident.clues.first)
+    assert_equal [ 2, 5 ], clues_of(ANA)
+    assert_equal [ 0, 5 ], clues_of(BETO)
   end
 
   test "the week goes until sunday night" do
@@ -82,5 +93,7 @@ class PracticeTest < ActiveSupport::TestCase
   end
 
   private
+    def clues_of(user_id) = Practice.weekly_incident(user_id).then { [ it.opened_clues, it.clues_count ] }
+
     def shown_to(user_id) = Practice.weekly_incident(user_id).then { [ it.id, it.this_week ] }
 end

@@ -2,7 +2,7 @@
 <% content_for :title, "Assuntos" %>
 <header class="onboarding__intro">
   <h1>Assuntos</h1>
-  <p>Marque quantos quiser. Sua semana sugere primeiro os cursos do que você quer aprender.</p>
+  <p>Marque quantos quiser. O Início sugere primeiro os cursos do que você quer aprender.</p>
 </header>
 
 <%= render "ui/notice", message: user.errors.full_messages_for(:interests).first if user.errors.any? %>

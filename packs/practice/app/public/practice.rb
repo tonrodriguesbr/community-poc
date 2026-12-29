@@ -3,7 +3,7 @@ module Practice
   # Prefixo das tabelas: Practice::Incident grava em practice_incidents.
   def self.table_name_prefix = "practice_"
 
-  # O incidente a mostrar em Sua semana e em que ponto a pessoa está nele, ou nil.
+  # O incidente a mostrar na página inicial e em que ponto a pessoa está nele, ou nil.
   def self.weekly_incident(user_id)
     investigation = Investigation.to_suggest(user_id:) or return
 
@@ -11,6 +11,14 @@ module Practice
     comes_first = !investigation.diagnosed? && Identity.preferences(user_id).short_on_time?
 
     WeeklyIncident.new(id: investigation.incident_id, title: investigation.title,
-      this_week: investigation.this_week?, state: investigation.state, comes_first:)
+      this_week: investigation.this_week?, state: investigation.state,
+      opened_clues: investigation.clue_openings.count, clues_count: investigation.incident.clues.count, comes_first:)
   end
+
+  # Em quantos incidentes a pessoa abriu pistas ou deu o diagnóstico em cada dia do intervalo:
+  # { Date => Integer }, só com os dias em que há algo.
+  def self.activity_counts(user_id:, days:) = ActivityLog.new(user_id:, days:).counts
+
+  # O que a contagem de um dia soma, em Practice::Activity.
+  def self.activities(user_id:, day:) = ActivityLog.new(user_id:, days: day..day).to_a
 end

@@ -2,7 +2,7 @@ module Learning
   class Course < ApplicationRecord
     include SubmittedOnce
 
-    # Quantos cabem em Sua semana, que não rola.
+    # Quantos cabem na página inicial sem rolar.
     SUGGESTIONS = 2
 
     enum :status, %w[ draft published archived ].index_by(&:itself), default: "draft", validate: true

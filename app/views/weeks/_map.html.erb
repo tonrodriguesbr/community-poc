@@ -1,0 +1,55 @@
+<%# locals: (map:) -%>
+<%# Os dias em que a pessoa contribuiu. Um clique em um deles busca o que ela fez e abre ao lado. -%>
+<section class="map" aria-labelledby="map_title" data-controller="heat-map" data-heat-map-path-value="<%= contributions_path("0000-00-00") %>"
+  data-action="resize@window->heat-map#place pointerdown@document->heat-map#leave keydown.esc@document->heat-map#close">
+  <header class="map__header">
+    <div class="map__intro">
+      <h2 id="map_title" class="week__heading">Suas contribuições</h2>
+      <p><span data-heat-map-target="total"><%= map.total %></span> nos últimos 12 meses</p>
+    </div>
+    <div class="map__legend" aria-hidden="true">
+      Menos
+      <span class="map__levels">
+        <% HeatMap::LEVELS.each_value do |level| %><span class="map__square" data-level="<%= level %>"></span><% end %>
+      </span>
+      Mais
+    </div>
+  </header>
+
+  <% if !map.complete? %>
+    <p class="map__note">Parte das suas contribuições não está disponível agora.</p>
+  <% elsif map.empty? %>
+    <p class="map__note" data-heat-map-target="beginning">Seu histórico começa aqui: cada aula, conversa e incidente marca o dia.</p>
+  <% end %>
+
+  <div class="map__body" data-heat-map-target="body">
+    <div class="map__weekdays" aria-hidden="true"><span>Seg</span><span>Qua</span><span>Sex</span></div>
+    <div class="map__scroller" data-heat-map-target="scroller" data-action="scroll->heat-map#place">
+      <div class="map__months" aria-hidden="true">
+        <% map.months.each do |month| %>
+          <%= tag.span l(month.date, format: "%b"), style: "grid-column: #{month.column}" %>
+        <% end %>
+      </div>
+      <div class="map__grid" role="group" aria-label="Contribuições por dia. Use as setas para mudar de dia." data-heat-map-target="grid"
+        data-action="click->heat-map#pick keydown->heat-map#move focusin->heat-map#stop">
+        <%= render partial: "weeks/square", collection: map.days, as: :day %>
+      </div>
+    </div>
+  </div>
+
+  <%# "manual": o próprio controller fecha. Com "auto", o clique no mesmo dia fecharia e abriria de novo. -%>
+  <div class="map__popover" popover="manual" role="dialog" aria-labelledby="map_day" data-heat-map-target="popover">
+    <header class="map__popover-header">
+      <p id="map_day" data-heat-map-target="title"></p>
+      <button type="button" class="map__close" aria-label="Fechar" data-action="heat-map#close">
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 2l10 10M12 2L2 12"/></svg>
+      </button>
+    </header>
+    <div class="map__popover-body">
+      <p data-heat-map-target="loading">Carregando…</p>
+      <p role="alert" data-heat-map-target="failure" hidden>Não foi possível carregar este dia. Tente de novo.</p>
+      <%= turbo_frame_tag "contributions", target: "_top", data: { heat_map_target: "frame",
+            action: "turbo:frame-load->heat-map#loaded turbo:frame-missing->heat-map#miss turbo:fetch-request-error->heat-map#fail" } %>
+    </div>
+  </div>
+</section>

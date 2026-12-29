@@ -19,7 +19,7 @@ flowchart TD
 
     OK{"Tentava abrir uma aula?"}
     OK -->|"sim"| M(["Volta para a aula"])
-    OK -->|"não"| N(["Sua semana"])
+    OK -->|"não"| N(["Início"])
 
     classDef tela fill:#f3f1eb,stroke:#0f1114,color:#0f1114
     classDef fim fill:#c2a060,stroke:#0f1114,color:#0f1114
@@ -35,7 +35,7 @@ Não há recuperação de senha por e-mail por enquanto. Quem esquece a senha pe
 
 ### Primeiro acesso (M2)
 
-Vem logo depois do cadastro. Serve para a comunidade conhecer a pessoa e para Sua semana já começar com algo do interesse dela. Tudo é opcional.
+Vem logo depois do cadastro. Serve para a comunidade conhecer a pessoa e para o Início já começar com algo do interesse dela. Tudo é opcional.
 
 ```mermaid
 flowchart TD
@@ -46,8 +46,8 @@ flowchart TD
     B -->|"preencher depois"| F["Salva o que já foi escrito"]
     C -->|"preencher depois"| F
     D -->|"preencher depois"| F
-    E --> G(["Sua semana"])
-    F --> H(["Sua semana, com o aviso para completar"])
+    E --> G(["Início"])
+    F --> H(["Início, com o aviso para completar"])
     H -->|"completar"| I["Volta à primeira etapa sem resposta"]
     H -->|"agora não"| J(["O aviso não aparece mais"])
 
@@ -64,21 +64,21 @@ flowchart TD
 | O que faz, em até 60 caracteres | Todos os membros | Aparece junto do nome nas perguntas e respostas |
 | Em que trabalha agora, em até 140 caracteres | Todos os membros | Mostra de onde a pessoa fala |
 | O que quer aprender e em que pode ajudar, por assunto | Todos os membros | Sugerir cursos e escolher conversas |
-| Tempo por semana: menos de 1 hora, de 1 a 3, mais de 3 ou "Prefiro não dizer" | Só a própria pessoa | Escolher a ação principal de Sua semana |
+| Tempo por semana: menos de 1 hora, de 1 a 3, mais de 3 ou "Prefiro não dizer" | Só a própria pessoa | Escolher a ação principal do Início |
 
 - **Etapa em branco:** dá para continuar sem responder.
 - **Mudar depois:** a pessoa abre as mesmas etapas pelo próprio nome no menu, mesmo se dispensou o aviso. Em tela estreita, o menu mostra as iniciais.
-- **Aviso em Sua semana:** aparece enquanto alguma etapa estiver sem resposta, também para contas criadas antes do primeiro acesso. "Agora não" e "Concluir" o encerram de vez, mesmo com etapas em branco. Uma etapa com só um dos campos preenchido conta como respondida.
+- **Aviso no Início:** aparece enquanto alguma etapa estiver sem resposta, também para contas criadas antes do primeiro acesso. "Agora não" e "Concluir" o encerram de vez, mesmo com etapas em branco. Uma etapa com só um dos campos preenchido conta como respondida.
 - **Quem veio de uma aula:** passa pelo primeiro acesso e depois volta para a aula. Vale para qualquer página que a pessoa tentava abrir, uma só vez, e sair da conta a esquece.
 - **"Preencher depois":** grava o que está na tela, como "Continuar". Só muda para onde a pessoa vai.
 - **Texto acima do limite:** a etapa mostra o erro no campo, com o texto ainda nele, e não grava nada.
 - **Cartão ao lado da etapa:** mostra como a comunidade vai ver a pessoa e acompanha o que ela digita. Sem JavaScript, mostra o que está gravado.
 
-## 2. Sua semana (M2)
+## 2. Início (M2)
 
 ```mermaid
 flowchart TD
-    A(["Abre Sua semana"]) --> B{"Tem curso em andamento?"}
+    A(["Abre o Início"]) --> B{"Tem curso em andamento?"}
     B -->|"sim"| C["Continuar: próxima aula e minuto"]
     B -->|"não"| D["Sugere cursos do catálogo"]
 
@@ -101,7 +101,7 @@ flowchart TD
     class L,M,N,O fim
 ```
 
-A tela tem dois blocos, continuar e incidente, e uma linha com o aviso do primeiro acesso para quem não terminou. As conversas vêm depois: em tela estreita, ao rolar.
+A tela começa com "Olá novamente, " e o primeiro nome da pessoa, ou só "Olá, " para quem não tem curso em andamento nem contribuições, e a data de hoje. Depois vêm dois blocos, continuar e incidente, e uma linha com o aviso do primeiro acesso para quem não terminou. O mapa das contribuições e as conversas vêm depois: em tela estreita, ao rolar.
 
 As conversas são escolhidas nesta ordem, até completar três:
 
@@ -123,9 +123,45 @@ Para quem disse ter menos de 1 hora por semana, o incidente é a ação principa
 
 O incidente mostrado é o desta semana, mesmo que a pessoa já tenha concluído. Se a semana não tiver um, é o mais recente que ela ainda não concluiu, identificado como de outra semana.
 
-- **Continuar:** com vários cursos em andamento, aparece só o de atividade mais recente, seja matrícula, posição salva ou aula concluída. O minuto aparece quando há um salvo.
+- **Continuar:** com vários cursos em andamento, aparece só o de atividade mais recente, seja matrícula, posição salva ou aula concluída. O minuto aparece quando há um salvo. "Aula 2 de 4" é o lugar da aula entre as ativas do curso, com um segmento por aula ou, com mais de 12, uma barra só.
+- **Incidente:** diz quantas pistas a pessoa abriu e se falta o diagnóstico.
+- **Conversas:** cada uma mostra quantas respostas tem.
+
+### Mapa de contribuições
+
+Um quadradinho por dia, da segunda-feira de 52 semanas atrás até hoje, em colunas de segunda a domingo, com o total do período. O tom vem do número do dia: nenhuma, 1, 2 ou 3, 4, 5 ou mais. É só da própria pessoa e mostra o que ela já fez: não há sequência, meta, pontos nem comparação.
+
+| Conta | Em que dia | Quantas vezes |
+|---|---|---|
+| Aula concluída | O da primeira conclusão | Uma, mesmo que a pessoa a conclua de novo |
+| Decisão no vídeo respondida | O da resposta | Uma por decisão. Pular não conta |
+| Conversa ou pergunta de aula aberta | O em que foi aberta | Uma. Editar o texto ou aceitar uma resposta não conta |
+| Dúvida respondida: a conversa de outra pessoa | O da resposta | Uma por conversa e por dia. Responder na própria conversa não conta |
+| Incidente | O em que a pessoa abriu uma pista ou deu o diagnóstico | Uma por incidente e por dia. No dia do diagnóstico, aparece como diagnosticado, e não como investigado |
+
+Assistir a uma parte de uma aula não conta, e o app não guarda em que dias isso aconteceu.
+
+Ao clicar em um dia, um popover mostra a data e os itens daquele dia, agrupados por tipo, cada um com o link para voltar a ele. Com mais de 3 itens de um tipo, aparecem 3 e "Mostrar mais N".
+
+- **Fechar:** clicar de novo no mesmo dia, clicar fora, "Fechar" ou Esc. Nos dois últimos, o foco volta ao quadradinho. Clicar em outro dia o mostra direto.
+- **Teclado:** o Tab para em um só quadradinho, o de hoje. As setas para cima e para baixo levam ao dia anterior e ao seguinte, e as para os lados, à semana anterior e à seguinte. Enter abre o dia, e, com o popover aberto, ele acompanha as setas.
+- **Sem ver as cores:** cada quadradinho diz a data e a contagem, para o leitor de tela e ao parar o mouse sobre ele: "Segunda-feira, 28 de dezembro: 5 contribuições".
+- **Tela com menos de 800px:** o mapa abre nas semanas mais recentes, e só ele rola para o lado.
+- **Sessão encerrada ao clicar em um dia:** a página de entrar e, depois dela, o Início.
+- **Página aberta há tempo:** o dia é sempre lido de novo ao abrir. Se mudou, o quadradinho e o total se corrigem.
+- **Aula arquivada depois:** o item e a contagem ficam, com "(aula arquivada)" e sem link.
+- **Decisão arquivada, ou de um vídeo que a aula não tem mais:** o item fica só com o título da aula, sem o minuto.
+- **Conversa ou resposta apagada:** sai da contagem e do popover, também para quem respondeu na conversa de outra pessoa.
+- **Sem acesso ao curso de uma pergunta de aula:** a pergunta e as respostas da pessoa nela saem, até ela ter acesso de novo.
+- **Incidente:** só o título e se a pessoa o investigou ou diagnosticou, nunca a causa real nem a que ela escolheu.
+- **Um módulo fora do ar:** o mapa e o popover mostram o que os outros responderam e "Parte das suas contribuições não está disponível agora.", sem dizer que não há contribuições. O quadradinho só se corrige quando os três respondem.
+- **Dia sem nada:** "Nenhuma contribuição neste dia."
+- **Nenhuma contribuição no período:** acima do mapa, "Seu histórico começa aqui: cada aula, conversa e incidente marca o dia."
+- **Falha ao abrir um dia:** "Não foi possível carregar este dia. Tente de novo."
+- **Dia que ainda não chegou, ou que não existe:** 404.
+- **No celular:** cada título ocupa até 2 linhas, para os botões dos dois blocos aparecerem sem rolar em 375x667. O leitor de tela lê o título inteiro.
 - **Sugestões:** até 2 cursos, sem os que a pessoa já faz, concluiu ou ensina. Se não sobrar nenhum, aparece o link para o catálogo.
-- **Destaque:** um só bloco dourado, o de continuar. Sem curso em andamento, ou para quem tem menos de 1 hora, é o do incidente ainda não concluído.
+- **Destaque:** um só bloco dourado, sempre o primeiro: o de continuar. Sem curso em andamento, ou para quem tem menos de 1 hora, é o do incidente ainda não concluído.
 
 ## 3. Escolher e começar um curso (M1)
 

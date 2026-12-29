@@ -31,16 +31,20 @@
 .topbar__initials {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   border: 1px solid var(--mist-2);
   font: 500 12px/1 var(--font-mono);
 }
 
-/* O menu fechado não aparece; aberto, fica logo abaixo da barra. */
+.topbar__nav .topbar__toggle {
+  height: 44px;
+}
+
+/* O menu fechado não aparece; aberto, fica logo abaixo da barra: os 44px dos botões e os 12px de cada lado. */
 .topbar__menu {
   position: absolute;
-  inset: 64px 0 auto;
+  inset: 68px 0 auto;
   width: auto;
   height: auto;
   margin: 0;
@@ -126,13 +130,15 @@
     text-decoration-color: var(--mist-2);
   }
 
-  .topbar__menu > a:hover {
+  .topbar__menu > a:hover,
+  .topbar__person:hover {
     text-decoration-color: currentColor;
   }
 
   .topbar__person {
     order: 1;
     text-decoration: underline;
+    text-decoration-color: var(--mist-2);
   }
 
   .topbar__logout {
@@ -158,20 +164,5 @@
   .auth {
     grid-template-columns: minmax(0, 1fr) minmax(0, 440px);
     gap: 48px;
-  }
-}
-
-/* Com as iniciais no menu, é o que deixa "Community" inteiro em 360px. */
-@media (max-width: 400px) {
-  .topbar {
-    gap: 8px;
-  }
-
-  .topbar__brand {
-    font-size: 14px;
-  }
-
-  .topbar__nav .button {
-    padding-inline: 12px;
   }
 }

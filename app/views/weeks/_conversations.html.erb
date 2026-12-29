@@ -5,13 +5,16 @@
      unanswered: "Ninguém respondeu ainda", recent: "Recente na Comunidade"
    } %>
 <section class="week__conversations" aria-labelledby="conversations_title">
-  <h2 id="conversations_title" class="label">Conversas para você</h2>
+  <h2 id="conversations_title" class="week__heading">Conversas para você</h2>
   <ul class="week__conversation-list">
     <% conversations.each do |conversation| %>
       <li class="week__conversation">
         <p class="week__reason"><%= reasons.fetch(conversation.reason) %></p>
         <%= link_to conversation.excerpt, question_path(conversation.id), class: "week__excerpt" %>
-        <p class="label"><%= conversation.origin %></p>
+        <p class="label">
+          <%= conversation.origin %> ·
+          <%= conversation.answers_count.zero? ? "Sem resposta" : pluralize(conversation.answers_count, "resposta", plural: "respostas") %>
+        </p>
       </li>
     <% end %>
   </ul>
