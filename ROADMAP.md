@@ -297,7 +297,7 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 - [x] O instrutor marca um minuto da aula de vídeo e escreve uma pergunta com 2 a 4 opções
 - [x] O vídeo pausa nesse minuto; a pessoa escolhe ou pula
 - [x] Depois de escolher, ela vê como os outros se dividiram e o vídeo continua
-- [ ] As decisões da aula ficam listadas abaixo do vídeo
+- [x] As decisões da aula ficam listadas abaixo do vídeo
 - [ ] Decisão que já tem respostas é arquivada, não apagada
 
 **Pronto quando:** crio uma decisão pela tela, e o vídeo pausa no minuto certo para outra conta, que pode pular e seguir assistindo.

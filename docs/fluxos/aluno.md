@@ -379,9 +379,10 @@ flowchart TD
 - **Divisão:** quantas pessoas escolheram cada opção, sem nomes. Quem é a primeira pessoa a responder vê só isso, sem barras. Antes de responder, nada dela chega à página.
 - **A pergunta mudou com a página aberta:** nada é gravado, e a pergunta atual aparece, para escolher de novo. Se só o minuto mudou, a escolha vale.
 - **Responder conta como começar a aula:** ela passa a ser a de "Continuar", do início.
-- **Lista abaixo do vídeo:** mostra as decisões da aula. Dá para responder por ali, inclusive quando o vídeo não carrega.
+- **Lista abaixo do vídeo:** mostra as decisões da aula, na ordem do vídeo: as pendentes com as opções, as respondidas com a divisão. Dá para responder por ali, inclusive quando o vídeo não carrega, e o vídeo não pausa mais naquele minuto.
+- **Minuto de uma decisão:** leva o vídeo até lá sem pausar, com o caminho de volta. Aula sem decisões não mostra a lista.
 - **Concluir a aula:** não depende de responder. O tempo parado na pergunta não conta como assistido.
-- **Instrutor e admin sem matrícula:** veem a divisão direto na lista, sem responder e sem pausa.
+- **Instrutor e admin sem matrícula:** veem a divisão direto na lista, sem responder e sem pausa. Sem respostas, a lista diz "Ninguém respondeu ainda".
 
 ## 9. Conversar no espaço geral (M3)
 

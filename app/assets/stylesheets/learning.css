@@ -199,6 +199,12 @@
   white-space: pre-line;
 }
 
+.decision__minute {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .decision__form {
   display: grid;
   gap: 12px;
@@ -250,7 +256,36 @@
   display: none;
 }
 
+.decisions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  margin-top: 8px;
+  padding-top: 32px;
+  border-top: var(--border-dark);
+}
+
+.decisions__title {
+  color: var(--paper);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+}
+
 .decisions__list {
+  padding: 0;
+  list-style: none;
+}
+
+.decisions__item {
+  padding-block: 24px;
+  border-top: var(--border-dark);
+}
+
+/* A decisão está abaixo do vídeo. */
+.decisions__item:not(:has(.decision)),
+.decisions:not(:has(.decisions__item .decision)) {
   display: none;
 }
 

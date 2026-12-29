@@ -4,7 +4,11 @@
 <% division = decision.division_for(current_profile.id) %>
 <%= tag.div id: "decision_#{decision.id}", class: "decision", data: {
       learning__player_target: "decision", second: decision.video_second, pending: division.nil? } do %>
-  <p class="label">Decisão em <%= Learning.minute(decision.video_second) %></p>
+  <% minute = Learning.minute(decision.video_second) %>
+  <p class="label decision__minute">Decisão em
+    <%= tag.button minute, type: "button", class: "label minute__label", aria: { label: "#{minute}, ver este trecho do vídeo" },
+          data: { action: "learning--player#visit", learning__player_second_param: decision.video_second } %>
+  </p>
   <%= tag.h3 decision.question, id: "decision_#{decision.id}_question", class: "decision__question", tabindex: -1, autofocus: focus %>
   <% if division %>
     <%= render "learning/decisions/division", decision:, division: %>

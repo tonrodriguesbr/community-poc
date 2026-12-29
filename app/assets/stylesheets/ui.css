@@ -145,6 +145,26 @@
   transition: width var(--duration) var(--ease);
 }
 
+/* Um minuto do vídeo, que leva até ele. */
+.minute__label {
+  padding: 6px 10px;
+  border: 1px solid var(--gold);
+  background: transparent;
+  color: var(--paper);
+  text-decoration: none;
+}
+
+:is(button, a).minute__label {
+  /* Acima do link que cobre o item da lista, no fórum. */
+  position: relative;
+  z-index: 1;
+  cursor: pointer;
+}
+
+:is(button, a).minute__label:hover {
+  background: var(--ink-3);
+}
+
 /* Quantas pessoas escolheram cada opção. */
 .choices {
   padding: 1px 0 0;

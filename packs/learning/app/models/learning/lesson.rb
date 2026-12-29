@@ -54,7 +54,7 @@ module Learning
     end
 
     # As decisões que valem agora, na ordem do vídeo.
-    def current_decisions = decision_points.select(&:applies?)
+    def current_decisions = decision_points.includes(:options).select(&:applies?)
 
     # Põe uma decisão no vídeo, ou atualiza a que este formulário já criou. video_id é o vídeo que a pessoa via: em
     # outro, o minuto não serve. Com erro, devolve a decisão sem gravar.

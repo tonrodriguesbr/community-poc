@@ -248,6 +248,11 @@ export default class extends Controller {
     else this.wanted = seconds
   }
 
+  // O minuto de uma decisão na lista: vai até lá, sem parar nela.
+  visit({ params: { second } }) {
+    this.seek({ detail: { seconds: second, videoId: this.videoIdValue } })
+  }
+
   // O caminho de volta é para antes do primeiro salto: um segundo salto não o muda.
   moveTo(seconds) {
     const to = this.reachable(seconds)
