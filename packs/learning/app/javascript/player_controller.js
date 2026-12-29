@@ -558,7 +558,7 @@ export default class extends Controller {
   // nem a primeira opção couber.
   reveal(element) {
     const heading = this.headingOf(element)
-    const option = element.querySelector("button")
+    const option = element.querySelector(".decision__option")
     if (!this.isInView(this.questionTarget)) this.playerElement.scrollIntoView({ block: "start" })
     if (!this.isInView(option)) option.scrollIntoView({ block: "nearest" })
     heading.focus({ preventScroll: true })
