@@ -68,7 +68,12 @@
 
 .options__option input {
   flex: none;
-  accent-color: var(--blue-light);
+  accent-color: var(--gold);
+}
+
+/* A borda continua a da grade: em azul, duas opções vizinhas marcadas virariam um bloco só. */
+.options__option:has(:checked) {
+  background: var(--blue);
 }
 
 .member-card {

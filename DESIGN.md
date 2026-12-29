@@ -149,8 +149,9 @@ O padrão a guardar: quanto maior o título, mais apertadas as letras; quanto me
 | Texto de uma conversa | Geist 16px em `paper`. Código em Geist Mono sobre `ink`, com borda e rolagem própria no bloco; citação em `mist` com uma linha à esquerda |
 | Texto de uma aula | Como o de uma conversa, com o código sobre `ink-2`, porque a página já é `ink` |
 | Fórum na página do curso | Duas conversas em cartões com linha; "Ninguém respondeu ainda" em `gold`. No catálogo, só um link em texto |
-| Primeiro acesso | Uma etapa por tela, com barra de progresso; ao lado, cartão `paper` que mostra como a comunidade vai ver a pessoa. "Preencher depois" sempre visível |
+| Primeiro acesso | Uma etapa por tela, com barra de progresso; ao lado, cartão `paper` que mostra como a comunidade vai ver a pessoa. "Preencher depois" sempre visível. As opções marcadas ficam em bloco `blue`, e a linha da grade continua entre elas |
 | Incidente: pistas | Grade colada, com tipo em rótulo mono e título; aberta, o conteúdo aparece em Geist Mono sobre `ink-2`, com rolagem própria |
+| Incidente: diagnóstico | Causas em linhas de 1px; a marcada em bloco `blue`. "Dar o diagnóstico" é o único botão `gold` |
 | Incidente: resultado | Causa real em bloco `paper`; a escolha da pessoa com etiqueta `blue`, certa ou não |
 | Divisão das escolhas | Barras horizontais retas, com a contagem em mono: `3 DE 8`; `blue` na opção da pessoa, `mist-2` nas outras. Se só ela respondeu, as opções sem barras |
 | Decisão no vídeo | Bloco com linha de 1px logo abaixo do vídeo pausado, que continua à vista: nada pode ficar sobre o player. O minuto em rótulo mono, a pergunta e as opções em linhas de 1px; "Pular" e "Continuar" têm o mesmo tamanho das opções. Sem `gold` nas opções, que é de concluir a aula. A lista "Decisões da aula" fica entre o botão de concluir e a discussão, separada por linha, com o minuto na etiqueta dele. No editor, as decisões abrem sobre `ink-2`, abaixo da aula |
