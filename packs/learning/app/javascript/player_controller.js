@@ -501,8 +501,8 @@ export default class extends Controller {
     this.land(time)
   }
 
-  // Quem foi levado pela página até o segundo de uma decisão quer ver o trecho, e não parar nele. Vale até o vídeo
-  // chegar lá e seguir.
+  // Quem foi levado pela página até o segundo de uma decisão quer ver o trecho, e não parar nele. Quem segue o vídeo
+  // também não para de novo na mesma: ao pausar, o player recua um pouco. Vale até o vídeo passar dali.
   land(time) {
     if (!this.landing) return
 
@@ -583,6 +583,7 @@ export default class extends Controller {
     const hadFocus = element.contains(document.activeElement)
 
     this.stopped = undefined
+    this.landing = { second, reached: true }
     this.placeTargets.find(({ dataset }) => dataset.decision === element.id).append(element)
     this.questionTarget.hidden = true
     this.announcementTarget.textContent = ""

@@ -492,7 +492,9 @@ sequenceDiagram
     S->>Y: Continua o vídeo
 ```
 
-- **Passar por uma decisão:** é o tempo anterior ficar antes do minuto e o atual ficar nele ou logo depois, com o vídeo tocando. Um salto maior é a pessoa avançando, e não pausa.
+- **Passar por uma decisão:** é o tempo anterior ficar antes do minuto e o atual ficar nele ou logo depois, com o vídeo tocando. Um avanço maior do que o relógio permite, na velocidade do vídeo e com 1 s de folga, é um salto, e não pausa.
+- **Posição salva:** com a pergunta aberta, é o minuto dela, mesmo que o vídeo tenha passado um pouco. Depois de pular, é o segundo seguinte.
+- **Tela cheia:** a página pede para sair dela. Se o navegador recusa, o vídeo fica pausado, e tocar segue.
 - **Precisão:** o player é consultado algumas vezes por segundo só para isso. Salvar a posição continua a cada 10 s.
 - **A divisão não vai no HTML inicial** para quem ainda não respondeu.
 - **Texto que mudou:** a resposta leva um resumo da pergunta e das opções. Se o atual é outro, nada é gravado, e a pergunta atual volta.
