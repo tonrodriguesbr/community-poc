@@ -122,11 +122,12 @@ community-poc/
     │                                # (o que as duas têm em comum),
     │                                # question_list (filtros e páginas),
     │                                # weekly_picks (as do Início),
+    │                                # activity_log (o que conta no mapa),
     │                                # no_access. Em javascript/, a conversa
     │                                # aberta, a discussão da aula, o minuto da
     │                                # pergunta e os blocos do fórum
     └── practice/                    # mesma forma: incident, clue, cause,
-                                     # investigation, clue_opening
+                                     # investigation, clue_opening, activity_log
 ```
 
 O nome do módulo se repete dentro das pastas (`models/learning/lesson.rb`) porque é assim que o Rails encontra `Learning::Lesson`.
@@ -313,7 +314,7 @@ Entra entre o M5 e o M6. "Sua semana" passa a se chamar "Início".
 
 - [x] A pessoa é recebida pelo nome e continua a aula ou o incidente com um clique, sabendo em que ponto está
 - [x] Um mapa com os dias dos últimos 12 meses em que ela concluiu aulas e respondeu a decisões; ao clicar em um, o que fez nele
-- [ ] Conversas e incidentes no mapa
+- [x] Conversas e incidentes no mapa
 - [ ] O mapa funciona no celular e pelo teclado
 
 **Pronto quando:** abro o Início, continuo de onde parei com um clique e, em um dia do mapa, leio o que fiz e volto a cada item. Se `Community` ou `Practice` falhar, a página abre e diz que falta uma parte.
@@ -506,6 +507,7 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-29 | Um mapa dos dias em que a pessoa contribuiu entra no Início, entre o M5 e o M6. Ele mostra o que ela já fez, só para ela, e não cobra presença: sem sequência, meta, pontos ou comparação, que continuam fora do escopo |
 | 2026-12-29 | O mapa lê as datas que cada módulo já grava, em vez de uma tabela de histórico: o que foi apagado some sozinho, e nada precisa ser preenchido para trás |
 | 2026-12-29 | Só a aula concluída conta no mapa. Os dias em que a pessoa viu parte de uma aula não são guardados: contar cada dia de vídeo aproxima o mapa de premiar presença |
+| 2026-12-29 | No mapa, uma conversa respondida e um incidente contam uma vez por dia: responder em várias mensagens ou abrir as pistas uma a uma não rende mais |
 
 ## Em aberto
 

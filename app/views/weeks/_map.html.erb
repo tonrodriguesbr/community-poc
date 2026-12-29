@@ -16,7 +16,9 @@
     </div>
   </header>
 
-  <% if map.empty? %>
+  <% if !map.complete? %>
+    <p class="map__note">Parte das suas contribuições não está disponível agora.</p>
+  <% elsif map.empty? %>
     <p class="map__note" data-heat-map-target="beginning">Seu histórico começa aqui: cada aula, conversa e incidente marca o dia.</p>
   <% end %>
 

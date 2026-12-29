@@ -21,7 +21,9 @@ class WeeksController < ApplicationController
       asked = { user_id: current_user_id, days: }
 
       HeatMap.new(days, [
-        isolated("Learning.activity_counts") { Learning.activity_counts(**asked) }
+        isolated("Learning.activity_counts") { Learning.activity_counts(**asked) },
+        isolated("Community.activity_counts") { Community.activity_counts(**asked) },
+        isolated("Practice.activity_counts") { Practice.activity_counts(**asked) }
       ])
     end
 end

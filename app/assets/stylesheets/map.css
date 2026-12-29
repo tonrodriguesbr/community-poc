@@ -218,6 +218,14 @@ button.map__square[aria-expanded="true"] {
   color: inherit;
 }
 
+/* O começo de uma conversa pode ser longo. O texto inteiro continua no HTML. */
+.contributions__excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
 @media (max-width: 799px) {
   .map__header {
     flex-direction: column;

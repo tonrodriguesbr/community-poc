@@ -64,7 +64,11 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 | `Learning` | `activity_counts(user_id:, days:)` | Mapa do Início: `{ Date => Integer }` com as aulas concluídas e as decisões respondidas em cada dia de um intervalo de datas, no fuso do app. Só traz os dias em que há algo |
 | `Learning` | `activities(user_id:, day:)` | O que a contagem de um dia soma, um `Learning::Activity` por item: o tipo (`:completed_lesson` ou `:answered_decision`), o ID e o título da aula, se ela foi arquivada e o segundo da decisão, nulo se ela não vale mais. A frase é da tela |
 | `Community` | `relevant_questions(user_id:, limit: 3)` | Início: conversas dos cursos da pessoa e do espaço geral. Cada `Community::RelevantQuestion` traz o ID, o começo do texto, o curso ou assunto, quantas respostas tem e o motivo (`:answered_you`, `:current_lesson`, `:can_help`, `:wants_to_learn`, `:unanswered` ou `:recent`); a frase é da tela |
+| `Community` | `activity_counts(user_id:, days:)` | Mapa do Início, na mesma forma de `Learning`: conversas e perguntas de aula abertas, e as de outras pessoas respondidas, uma vez por dia. Só as que passam por `Learning.course_accessible?` |
+| `Community` | `activities(user_id:, day:)` | Um `Community::Activity` por item daquele dia: o tipo (`:answered_question` ou `:asked_question`), o ID e o começo do texto da conversa |
 | `Practice` | `weekly_incident(user_id)` | Início: incidente a mostrar, se é o desta semana, em que ponto a pessoa está, quantas pistas ela abriu, quantas existem e se ele vem antes dos cursos (`comes_first`), para quem tem menos de 1 hora e não o concluiu. Nunca a causa real nem a explicação. Nulo se não houver |
+| `Practice` | `activity_counts(user_id:, days:)` | Mapa do Início, na mesma forma de `Learning`: incidentes em que a pessoa abriu uma pista ou deu o diagnóstico, uma vez por dia |
+| `Practice` | `activities(user_id:, day:)` | Um `Practice::Activity` por item daquele dia: o tipo (`:investigated_incident` ou `:diagnosed_incident`), o ID e o título. Nunca a causa real nem a escolhida |
 
 **Eventos:** nenhum por enquanto, porque nenhum módulo precisa reagir a outro que não o conhece. Se um fluxo passar a precisar, siga a regra 4 do [ROADMAP](../../ROADMAP.md#regras) e liste o evento aqui.
 

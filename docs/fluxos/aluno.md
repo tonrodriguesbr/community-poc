@@ -135,6 +135,9 @@ Um quadradinho por dia, da segunda-feira de 52 semanas atrás até hoje, em colu
 |---|---|---|
 | Aula concluída | O da primeira conclusão | Uma, mesmo que a pessoa a conclua de novo |
 | Decisão no vídeo respondida | O da resposta | Uma por decisão. Pular não conta |
+| Conversa ou pergunta de aula aberta | O em que foi aberta | Uma. Editar o texto ou aceitar uma resposta não conta |
+| Dúvida respondida: a conversa de outra pessoa | O da resposta | Uma por conversa e por dia. Responder na própria conversa não conta |
+| Incidente | O em que a pessoa abriu uma pista ou deu o diagnóstico | Uma por incidente e por dia. No dia do diagnóstico, aparece como diagnosticado, e não como investigado |
 
 Assistir a uma parte de uma aula não conta, e o app não guarda em que dias isso aconteceu.
 
@@ -143,6 +146,10 @@ Ao clicar em um dia, um popover mostra a data e os itens daquele dia, agrupados 
 - **Página aberta há tempo:** o dia é sempre lido de novo ao abrir. Se mudou, o quadradinho e o total se corrigem.
 - **Aula arquivada depois:** o item e a contagem ficam, com "(aula arquivada)" e sem link.
 - **Decisão arquivada, ou de um vídeo que a aula não tem mais:** o item fica só com o título da aula, sem o minuto.
+- **Conversa ou resposta apagada:** sai da contagem e do popover, também para quem respondeu na conversa de outra pessoa.
+- **Sem acesso ao curso de uma pergunta de aula:** a pergunta e as respostas da pessoa nela saem, até ela ter acesso de novo.
+- **Incidente:** só o título e se a pessoa o investigou ou diagnosticou, nunca a causa real nem a que ela escolheu.
+- **Um módulo fora do ar:** o mapa e o popover mostram o que os outros responderam e "Parte das suas contribuições não está disponível agora.", sem dizer que não há contribuições. O quadradinho só se corrige quando os três respondem.
 - **Dia sem nada:** "Nenhuma contribuição neste dia."
 - **Nenhuma contribuição no período:** acima do mapa, "Seu histórico começa aqui: cada aula, conversa e incidente marca o dia."
 - **Falha ao abrir um dia:** "Não foi possível carregar este dia. Tente de novo."

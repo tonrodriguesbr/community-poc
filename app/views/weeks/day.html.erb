@@ -1,7 +1,11 @@
 <% content_for :title, LongDate.new(@day.date) %>
 <% kinds = {
      completed_lesson: [ "Concluiu 1 aula", "Concluiu %d aulas" ],
-     answered_decision: [ "Respondeu a 1 decisão no vídeo", "Respondeu a %d decisões no vídeo" ]
+     answered_decision: [ "Respondeu a 1 decisão no vídeo", "Respondeu a %d decisões no vídeo" ],
+     answered_question: [ "Respondeu a 1 dúvida", "Respondeu a %d dúvidas" ],
+     asked_question: [ "Abriu 1 conversa", "Abriu %d conversas" ],
+     investigated_incident: [ "Investigou 1 incidente", "Investigou %d incidentes" ],
+     diagnosed_incident: [ "Diagnosticou 1 incidente", "Diagnosticou %d incidentes" ]
    } %>
 <% shown = 3 %>
 
@@ -14,7 +18,9 @@
   <% end %>
 
   <div class="contributions">
-    <% if @complete && @contributions.empty? %>
+    <% if !@complete %>
+      <p>Parte das suas contribuições não está disponível agora.</p>
+    <% elsif @contributions.empty? %>
       <p>Nenhuma contribuição neste dia.</p>
     <% end %>
 

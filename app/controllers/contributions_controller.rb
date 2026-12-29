@@ -9,7 +9,9 @@ class ContributionsController < ApplicationController
     date = requested_date
     asked = { user_id: current_user_id, day: date }
     lists = [
-      isolated("Learning.activities") { Learning.activities(**asked) }
+      isolated("Learning.activities") { Learning.activities(**asked) },
+      isolated("Community.activities") { Community.activities(**asked) },
+      isolated("Practice.activities") { Practice.activities(**asked) }
     ]
     @complete = lists.none?(&:nil?)
     @contributions = lists.compact.flatten.group_by(&:kind)

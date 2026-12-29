@@ -14,4 +14,11 @@ module Practice
       this_week: investigation.this_week?, state: investigation.state,
       opened_clues: investigation.clue_openings.count, clues_count: investigation.incident.clues.count, comes_first:)
   end
+
+  # Em quantos incidentes a pessoa abriu pistas ou deu o diagnóstico em cada dia do intervalo:
+  # { Date => Integer }, só com os dias em que há algo.
+  def self.activity_counts(user_id:, days:) = ActivityLog.new(user_id:, days:).counts
+
+  # O que a contagem de um dia soma, em Practice::Activity.
+  def self.activities(user_id:, day:) = ActivityLog.new(user_id:, days: day..day).to_a
 end
