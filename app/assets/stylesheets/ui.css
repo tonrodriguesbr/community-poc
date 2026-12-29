@@ -131,7 +131,6 @@
 
 .progress__label {
   color: var(--mist);
-  font: 400 12px/1.4 var(--font-mono);
 }
 
 .progress__track {

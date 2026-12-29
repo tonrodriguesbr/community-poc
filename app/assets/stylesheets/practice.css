@@ -172,7 +172,12 @@ label.causes__option:hover {
 
 .causes__option input {
   flex: none;
-  accent-color: var(--blue-light);
+  accent-color: var(--gold);
+}
+
+label.causes__option:has(:checked) {
+  border-color: var(--blue);
+  background: var(--blue);
 }
 
 .incident__alone {
