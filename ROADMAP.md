@@ -315,7 +315,7 @@ Entra entre o M5 e o M6. "Sua semana" passa a se chamar "Início".
 - [x] A pessoa é recebida pelo nome e continua a aula ou o incidente com um clique, sabendo em que ponto está
 - [x] Um mapa com os dias dos últimos 12 meses em que ela concluiu aulas e respondeu a decisões; ao clicar em um, o que fez nele
 - [x] Conversas e incidentes no mapa
-- [ ] O mapa funciona no celular e pelo teclado
+- [x] O mapa funciona no celular e pelo teclado
 
 **Pronto quando:** abro o Início, continuo de onde parei com um clique e, em um dia do mapa, leio o que fiz e volto a cada item. Se `Community` ou `Practice` falhar, a página abre e diz que falta uma parte.
 

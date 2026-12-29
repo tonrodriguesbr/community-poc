@@ -3,16 +3,44 @@ import { Controller } from "@hotwired/stimulus"
 const WIDTH = 320
 const GAP = 8
 
+// Quantos dias cada seta anda. As colunas são semanas, e as linhas, os dias delas.
+const STEPS = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7 }
+
 // O mapa de contribuições. Um clique em um dia abre o popover abaixo dele e busca o que a pessoa fez.
 export default class extends Controller {
-  static targets = [ "total", "beginning", "body", "grid", "popover", "title", "loading", "failure", "frame", "square" ]
+  static targets = [ "total", "beginning", "body", "scroller", "grid", "popover", "title", "loading", "failure", "frame", "square" ]
   static values = { path: String }
+
+  // Em tela estreita o mapa não cabe: começa nas semanas mais recentes.
+  connect() {
+    this.scrollerTarget.scrollLeft = this.scrollerTarget.scrollWidth
+  }
 
   pick({ target }) {
     const square = target.closest("[data-date]")
 
     if (square && square === this.opened) this.close()
     else if (square) this.open(square)
+  }
+
+  // As setas levam o foco a outro dia. Com o popover aberto, ele acompanha.
+  move(event) {
+    const step = STEPS[event.key]
+    if (!step || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+
+    event.preventDefault()
+    const squares = [ ...this.gridTarget.children ]
+    const next = squares[squares.indexOf(event.target) + step]
+    if (!next) return
+
+    next.focus()
+    if (this.opened) this.open(next)
+  }
+
+  // O Tab para em um só quadradinho: hoje ou, depois, o último em que a pessoa esteve.
+  stop({ target }) {
+    this.gridTarget.querySelector('[tabindex="0"]').tabIndex = -1
+    target.tabIndex = 0
   }
 
   open(square) {
@@ -60,10 +88,14 @@ export default class extends Controller {
     this.place()
   }
 
-  // Uma página de erro. Sem o preventDefault, o Turbo escreveria "Content missing".
+  // Uma página de erro ou, sem sessão, a de entrar, que ocupa a tela inteira. Sem o preventDefault, o Turbo
+  // escreveria "Content missing".
   miss(event) {
     event.preventDefault()
-    this.fail()
+    const { response, visit } = event.detail
+
+    if (response.redirected) visit(response)
+    else this.fail()
   }
 
   fail() {

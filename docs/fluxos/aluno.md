@@ -143,6 +143,11 @@ Assistir a uma parte de uma aula não conta, e o app não guarda em que dias iss
 
 Ao clicar em um dia, um popover mostra a data e os itens daquele dia, agrupados por tipo, cada um com o link para voltar a ele. Com mais de 3 itens de um tipo, aparecem 3 e "Mostrar mais N".
 
+- **Fechar:** clicar de novo no mesmo dia, clicar fora, "Fechar" ou Esc. Nos dois últimos, o foco volta ao quadradinho. Clicar em outro dia o mostra direto.
+- **Teclado:** o Tab para em um só quadradinho, o de hoje. As setas para cima e para baixo levam ao dia anterior e ao seguinte, e as para os lados, à semana anterior e à seguinte. Enter abre o dia, e, com o popover aberto, ele acompanha as setas.
+- **Sem ver as cores:** cada quadradinho diz a data e a contagem, para o leitor de tela e ao parar o mouse sobre ele: "Segunda-feira, 28 de dezembro: 5 contribuições".
+- **Tela com menos de 800px:** o mapa abre nas semanas mais recentes, e só ele rola para o lado.
+- **Sessão encerrada ao clicar em um dia:** a página de entrar e, depois dela, o Início.
 - **Página aberta há tempo:** o dia é sempre lido de novo ao abrir. Se mudou, o quadradinho e o total se corrigem.
 - **Aula arquivada depois:** o item e a contagem ficam, com "(aula arquivada)" e sem link.
 - **Decisão arquivada, ou de um vídeo que a aula não tem mais:** o item fica só com o título da aula, sem o minuto.

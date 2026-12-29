@@ -24,13 +24,14 @@
 
   <div class="map__body" data-heat-map-target="body">
     <div class="map__weekdays" aria-hidden="true"><span>Seg</span><span>Qua</span><span>Sex</span></div>
-    <div class="map__scroller" data-action="scroll->heat-map#place">
+    <div class="map__scroller" data-heat-map-target="scroller" data-action="scroll->heat-map#place">
       <div class="map__months" aria-hidden="true">
         <% map.months.each do |month| %>
           <%= tag.span l(month.date, format: "%b"), style: "grid-column: #{month.column}" %>
         <% end %>
       </div>
-      <div class="map__grid" role="group" aria-label="Contribuições por dia" data-heat-map-target="grid" data-action="click->heat-map#pick">
+      <div class="map__grid" role="group" aria-label="Contribuições por dia. Use as setas para mudar de dia." data-heat-map-target="grid"
+        data-action="click->heat-map#pick keydown->heat-map#move focusin->heat-map#stop">
         <%= render partial: "weeks/square", collection: map.days, as: :day %>
       </div>
     </div>
