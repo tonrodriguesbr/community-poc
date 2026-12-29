@@ -28,6 +28,17 @@ module Learning
       last || pending_lessons.first || course.first_lesson
     end
 
+    # O mesmo, com o que as telas mostram: o minuto e o lugar da aula no curso. Nulo se o curso ficou sem aulas.
+    def continue_watching
+      lesson = resume_lesson or return
+      seconds = LessonProgress.position_of(user_id:, lesson:) if lesson.video?
+      lesson_ids, completed_ids = course.lessons.ids, completed_lesson_ids
+
+      ContinueWatching.new(course_title: course.title, lesson_id: lesson.id, lesson_title: lesson.title,
+        position_seconds: seconds&.nonzero?, lesson_number: lesson_ids.index(lesson.id) + 1,
+        completed: lesson_ids.map { it.in?(completed_ids) })
+    end
+
     def progress = Progress.new(completed: completed_lesson_ids.size, total: course.lessons.count)
 
     def completed_lesson_ids = progresses.completed.pluck(:lesson_id)

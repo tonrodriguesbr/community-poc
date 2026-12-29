@@ -141,7 +141,9 @@ O padrão a guardar: quanto maior o título, mais apertadas as letras; quanto me
 | Tela | Como usar |
 |---|---|
 | Menu | Links na barra, a partir de 800px. Abaixo disso, só as iniciais da pessoa e o botão "Menu", os dois com 44px de altura. "Menu" abre um painel `ink-2` logo abaixo da barra |
-| Gestão de cursos | Cartões do catálogo, com o estado em rótulo mono acima do título e, no fim, o link para o fórum com quantas perguntas esperam resposta. "Criar curso" é o único `gold`, e só o admin o vê |
+| Cursos | O curso em destaque num bloco com linha: à esquerda, o título em 40px (28px em tela estreita), o lugar da aula no curso e o único botão `gold`; à direita, a capa. Abaixo, os outros em cartões separados por 16px, com a capa em cima, o título, quem ensina, com as iniciais em mono num quadrado de 32px, e, no canto, quantas aulas há, o progresso ou "Concluído". Um cartão sozinho fica deitado. Em tela estreita, a capa do destaque também vem em cima |
+| Capa de curso | Um desenho por assunto, e um neutro para curso sem assunto: linhas em `mist-2` sobre `ink-3`, com um só detalhe em `gold`, que é a ideia do assunto (a busca no índice, o teste que falhou). Sem foto, logotipo ou outra cor |
+| Gestão de cursos | Cartões em grade colada, com o estado em rótulo mono acima do título e, no fim, o link para o fórum com quantas perguntas esperam resposta. "Criar curso" é o único `gold`, e só o admin o vê |
 | Editor do curso | Um módulo por bloco com linha, com as aulas numeradas em mono, como o aluno as vê. O formulário abre sobre `ink-2`, no lugar do botão que o abriu, e os botões dele são secundários. O tipo da aula escolhido fica em bloco `blue`. A prévia do vídeo tem até 560px de largura. "Publicar" ou "Publicar de novo" é o único `gold`; "Arquivar curso", "Voltar para rascunho" e "Apagar rascunho" são links em texto; uma confirmação abre no mesmo lugar, sobre `ink-2`. "Editar" e "Remover" são links em `mist` abaixo de cada título. As aulas arquivadas ficam no fim do módulo, sob o rótulo mono `ARQUIVADAS`, com o título em `mist`, sem número, e "Restaurar". A alça de arrastar (`⋮⋮`, em `mist-2`, com 44px), "Subir" e "Descer" ficam à direita do título ou, em tela estreita, abaixo dele. Uma linha de 2px em `blue-light` mostra onde o item arrastado vai ficar |
 | Escolher instrutores | Pessoas em linhas de 1px, com o que fazem em `mist`; "Escolher" e "Tirar" são links em texto. No editor, a equipe abre sobre `ink-2`, com "Adicionar" e "Retirar", que valem na hora |
 | Lista de aulas | Linhas de 1px, número em mono; a aula atual em bloco `blue` |
@@ -160,7 +162,7 @@ O padrão a guardar: quanto maior o título, mais apertadas as letras; quanto me
 | Sessão encerrada em uma conversa | Aviso com borda `error` sobre `ink`, preso ao pé da tela enquanto a conversa está à vista |
 | Texto de uma conversa | Geist 16px em `paper`. Código em Geist Mono sobre `ink`, com borda e rolagem própria no bloco; citação em `mist` com uma linha à esquerda |
 | Texto de uma aula | Como o de uma conversa, com o código sobre `ink-2`, porque a página já é `ink` |
-| Fórum na página do curso | Duas conversas em cartões com linha; "Ninguém respondeu ainda" em `gold`. No catálogo, só um link em texto |
+| Fórum na página do curso | Duas conversas em cartões com linha; "Ninguém respondeu ainda" em `gold`. Em Cursos, só um link em texto |
 | Primeiro acesso | Uma etapa por tela, com barra de progresso; ao lado, cartão `paper` que mostra como a comunidade vai ver a pessoa. "Preencher depois" sempre visível. As opções marcadas ficam em bloco `blue`, e a linha da grade continua entre elas |
 | Incidente: pistas | Grade colada, com tipo em rótulo mono e título; aberta, o conteúdo aparece em Geist Mono sobre `ink-2`, com rolagem própria |
 | Incidente: diagnóstico | Causas em linhas de 1px; a marcada em bloco `blue`. "Dar o diagnóstico" é o único botão `gold` |

@@ -1,0 +1,4 @@
+<%# locals: (topic:) -%>
+<%# A capa de um curso: um desenho por assunto de Identity.topics, com o nome da chave. Um assunto sem desenho, ou
+    um curso sem assunto, fica com o neutro. -%>
+<%= render lookup_context.exists?(topic, "learning/covers", true) ? "learning/covers/#{topic}" : "learning/covers/neutral" %>

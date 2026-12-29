@@ -10,18 +10,8 @@
   </div>
   <div class="week__foot">
     <div class="week__place">
-      <% if continue.segmented? %>
-        <div class="week__segments" aria-hidden="true">
-          <% continue.completed.each.with_index(1) do |completed, number| %>
-            <%= tag.span class: class_names("week__segment", "week__segment--completed": completed,
-                  "week__segment--current": number == continue.lesson_number) %>
-          <% end %>
-        </div>
-      <% else %>
-        <div class="week__segment" aria-hidden="true">
-          <%= tag.div class: "week__segment week__segment--completed", style: "width: #{continue.percent}%" %>
-        </div>
-      <% end %>
+      <%= render "ui/segments", completed: continue.completed, current: continue.lesson_number,
+            percent: (continue.percent unless continue.segmented?) %>
       <p>Aula <%= continue.lesson_number %> de <%= continue.lessons_count %></p>
     </div>
     <%= render "ui/link_button", label: "Continuar aula", variant: main ? :ink : :secondary, href: lesson_path(continue.lesson_id) %>

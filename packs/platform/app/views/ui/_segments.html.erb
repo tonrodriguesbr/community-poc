@@ -1,0 +1,14 @@
+<%# locals: (completed:, current:, percent: nil) -%>
+<%# O lugar de um passo entre os outros, só para os olhos: o texto ao lado diz o mesmo. completed diz se cada um
+    está feito, e current é o número do atual, a partir de 1. Com percent, uma barra só, para quando são muitos. -%>
+<% if percent %>
+  <div class="segment" aria-hidden="true">
+    <%= tag.div class: "segment segment--completed", style: "width: #{percent}%" %>
+  </div>
+<% else %>
+  <div class="segments" aria-hidden="true">
+    <% completed.each.with_index(1) do |done, number| %>
+      <%= tag.span class: class_names("segment", "segment--completed": done, "segment--current": number == current) %>
+    <% end %>
+  </div>
+<% end %>

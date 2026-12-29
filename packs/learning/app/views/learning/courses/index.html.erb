@@ -3,17 +3,29 @@
 
 <h1>Cursos</h1>
 
-<% if @courses.empty? %>
+<% if @showcase.empty? %>
   <p class="catalog__empty">Nenhum curso ainda.</p>
 <% else %>
-  <ul class="catalog">
-    <% @courses.each do |course| %>
-      <li class="catalog__course">
-        <h2 class="catalog__title"><%= link_to course.title, course_path(course) %></h2>
-        <p><%= course.description %></p>
-        <p class="label"><%= pluralize(course.lessons_count, "aula", plural: "aulas") %></p>
-        <%= render "slots/forum_waiting", course_id: course.id if course.id.in?(@accessible_ids) %>
-      </li>
+  <div class="showcase">
+    <% if @showcase.highlight %>
+      <%= render "learning/courses/highlight", item: @showcase.highlight, continue: @showcase.continue,
+            accessible: @showcase.highlight.course.id.in?(@accessible_ids) %>
     <% end %>
-  </ul>
+
+    <% if @showcase.others.any? %>
+      <section class="showcase__others">
+        <h2 class="showcase__heading">
+          <%= if @showcase.highlight.nil? then "Todos os cursos"
+              elsif @showcase.others.one? then "Outro curso"
+              else "Outros cursos"
+              end %>
+        </h2>
+        <ul class="showcase__list">
+          <% @showcase.others.each do |item| %>
+            <%= render "learning/courses/card", item:, accessible: item.course.id.in?(@accessible_ids) %>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+  </div>
 <% end %>

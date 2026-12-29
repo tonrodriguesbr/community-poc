@@ -74,7 +74,7 @@ community-poc/
     │   │   │                        # heat_map (dias, meses e tons do mapa)
     │   │   ├── jobs/application_job.rb
     │   │   └── views/ui/            # botão, etiqueta, barra de progresso,
-    │   │                            # divisão das escolhas
+    │   │                            # segmentos, divisão das escolhas
     │   └── test/
     ├── identity/
     │   ├── package.yml
@@ -106,10 +106,11 @@ community-poc/
     │   │   │                        # typed_text (limpa o que foi digitado),
     │   │   │                        # decision_point, decision_option,
     │   │   │                        # decision_answer, activity_log (o que
-    │   │   │                        # conta no mapa do Início)
+    │   │   │                        # conta no mapa do Início), showcase (o
+    │   │   │                        # destaque e os cartões de Cursos)
     │   │   ├── controllers/learning/
     │   │   │   └── manage/          # área do admin e dos instrutores
-    │   │   ├── views/learning/
+    │   │   ├── views/learning/      # em covers/, a capa de cada assunto
     │   │   └── javascript/          # player, escolha em uma decisão, prévia
     │   │                            # do vídeo, escolha de instrutores, telas
     │   │                            # em que se escreve, reordenação, minutos
@@ -508,6 +509,8 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-29 | O mapa lê as datas que cada módulo já grava, em vez de uma tabela de histórico: o que foi apagado some sozinho, e nada precisa ser preenchido para trás |
 | 2026-12-29 | Só a aula concluída conta no mapa. Os dias em que a pessoa viu parte de uma aula não são guardados: contar cada dia de vídeo aproxima o mapa de premiar presença |
 | 2026-12-29 | No mapa, uma conversa respondida e um incidente contam uma vez por dia: responder em várias mensagens ou abrir as pistas uma a uma não rende mais |
+| 2026-12-29 | A página Cursos destaca um curso e mostra os outros em cartões com capa. A descrição e as aulas ficam na página do curso: na lista, elas faziam os cursos parecerem iguais. O destaque segue as regras do Início, para as duas telas não sugerirem cursos diferentes |
+| 2026-12-29 | A capa de um curso é um desenho do assunto dele, feito no código, e não uma imagem enviada: todo curso criado pela Gestão já nasce com uma, sem armazenamento de arquivos. Em troca, dois cursos do mesmo assunto têm a mesma capa |
 
 ## Em aberto
 

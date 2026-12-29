@@ -1,0 +1,36 @@
+<%# locals: (item:, continue:, accessible:) -%>
+<%# O curso em destaque: o que a pessoa está fazendo ou, com continue nulo, uma sugestão. -%>
+<section class="highlight">
+  <div class="highlight__content">
+    <div class="highlight__summary">
+      <p><%= continue ? "Continue de onde parou" : "Comece por aqui" %></p>
+      <h2 class="highlight__title"><%= item.course.title %></h2>
+      <% if continue %>
+        <p>Aula <%= continue.lesson_number %>: <%= continue.lesson_title %></p>
+      <% else %>
+        <p>
+          <%= pluralize(item.course.lessons_count, "aula", plural: "aulas") %>
+          <%= "com #{item.instructors.map(&:name).to_sentence}" if item.instructors.any? %>
+        </p>
+      <% end %>
+    </div>
+
+    <% if continue %>
+      <div class="highlight__progress">
+        <%= render "ui/segments", completed: continue.completed, current: continue.lesson_number,
+              percent: (continue.percent unless continue.segmented?) %>
+        <p><%= item.progress.completed %> de <%= pluralize(item.progress.total, "aula concluída", plural: "aulas concluídas") %></p>
+      </div>
+    <% end %>
+
+    <div class="highlight__actions">
+      <% if continue %>
+        <%= render "ui/link_button", label: "Continuar aula", href: lesson_path(continue.lesson_id) %>
+      <% else %>
+        <%= render "ui/link_button", label: "Ver curso", href: course_path(item.course) %>
+      <% end %>
+      <%= render "slots/forum_waiting", course_id: item.course.id if accessible %>
+    </div>
+  </div>
+  <div class="highlight__cover"><%= render "learning/covers/cover", topic: item.course.topic %></div>
+</section>
