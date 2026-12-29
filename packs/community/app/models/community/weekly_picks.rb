@@ -27,7 +27,10 @@ module Community
 
         send(reason).where.not(id: picked.keys.map(&:id)).by_activity.limit(missing).each { picked[it] = reason }
       end
-      picks.map { |question, reason| RelevantQuestion.new(id: question.id, excerpt: question.excerpt, origin: origin_of(question, picks), reason:) }
+      picks.map do |question, reason|
+        RelevantQuestion.new(id: question.id, excerpt: question.excerpt, origin: origin_of(question, picks),
+          answers_count: question.answers_count, reason:)
+      end
     end
 
     private

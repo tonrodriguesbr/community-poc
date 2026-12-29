@@ -32,7 +32,7 @@ flowchart TD
     PRIMEIRO --> SEMANA
 
     subgraph ALUNO["Área de todos os membros"]
-        SEMANA["Sua semana"] --> AULA["Aula"]
+        SEMANA["Início"] --> AULA["Aula"]
         SEMANA --> DISC["Discussão da aula"]
         SEMANA --> INCIDENTE["Incidente da semana"]
         LISTA["Incidentes: os já publicados"] --> INCIDENTE
@@ -61,7 +61,7 @@ flowchart TD
 
 ## O ciclo completo
 
-É o que funciona com todos os marcos até o M5 prontos. Dá para apresentar antes: a partir do M2, a hipótese já aparece no incidente e em Sua semana.
+É o que funciona com todos os marcos até o M5 prontos. Dá para apresentar antes: a partir do M2, a hipótese já aparece no incidente e no Início.
 
 ```mermaid
 sequenceDiagram
@@ -89,7 +89,7 @@ sequenceDiagram
     A->>P: Marca como aceita
     A->>P: Conclui a aula
     P-->>A: Progresso atualizado
-    P-->>A: Sua semana mostra o incidente novo
+    P-->>A: O Início mostra o incidente novo
     A->>P: Investiga o incidente e dá o diagnóstico
     P-->>A: Causa real e o que os outros escolheram
 ```
@@ -148,10 +148,10 @@ O roadmap não cobria estes casos. Usei a opção mais simples em cada um; mude 
 | Pergunta com minuto de um vídeo que a aula não tem mais | O minuto aparece com "do vídeo anterior", sem link |
 | Trocar o vídeo de uma aula com decisões | Pede confirmação, mesmo que ninguém a tenha começado. Elas deixam de aparecer, porque os minutos mudam; voltam se o vídeo antigo voltar |
 | Decisão com respostas | Só o minuto pode mudar; pergunta e opções ficam travadas |
-| Semana sem incidente novo | Sua semana mostra o mais recente que a pessoa não concluiu |
+| Semana sem incidente novo | O Início mostra o mais recente que a pessoa não concluiu |
 | Incidente com data futura | Página não encontrada, também para admin |
 | Curso relacionado que não está publicado | O link não aparece no incidente |
-| Primeiro acesso adiado ou incompleto | Nada fica bloqueado; Sua semana mostra um aviso, que a pessoa pode dispensar |
+| Primeiro acesso adiado ou incompleto | Nada fica bloqueado; o Início mostra um aviso, que a pessoa pode dispensar |
 | Fórum do curso ainda vazio | A página do curso mostra só o link para abri-lo, e o catálogo não mostra aviso |
 | Pessoa sem apresentação | Aparece só com o nome |
 | Conta que não existe mais | O que ela escreveu continua, com "Conta removida" |

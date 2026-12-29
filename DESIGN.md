@@ -139,8 +139,9 @@ O padrão a guardar: quanto maior o título, mais apertadas as letras; quanto me
 | Minuto do vídeo | Etiqueta mono com borda `gold`: `12:34`. Em uma lista, fica logo depois do título da aula. Se é de um vídeo que a aula não tem mais, a borda é `mist-2`, com "do vídeo anterior" ao lado, em `mist`. Na conversa aberta, sobre `blue`, o texto e a borda dele ficam em `paper` |
 | Resposta aceita | Etiqueta `blue` com texto `paper` |
 | Selo Instrutor | Etiqueta mono com borda `mist-2`, ao lado do nome, só nas perguntas de aula |
-| Sua semana | Um bloco `gold` para a ação principal, com o botão em `ink`; o resto em cartões com linha. O aviso do primeiro acesso é uma linha de texto, sem `gold` |
-| Conversas em Sua semana | Depois dos blocos, em colunas coladas com linha de 1px, sem `gold`: o motivo em `mist`, o começo do texto em até 2 linhas e a origem em mono |
+| Início | A saudação com o primeiro nome e, abaixo, a data em `mist`. Dois blocos colados, 8 para 5: à esquerda, o da ação principal em `gold`, com o título em 40px (28px em tela estreita) e o botão em `ink`; à direita, com linha. Em tela estreita, um sobre o outro, com cada título em até 2 linhas. O aviso do primeiro acesso é uma linha de texto, sem `gold` |
+| Lugar da aula no curso | Um segmento de 6px por aula, com 4px entre eles: cheio nas concluídas, contornado na atual. Com mais de 12 aulas, uma barra contínua. Em `gold` sobre `ink` ou em `ink` sobre `gold`; os que faltam, em `line-dark` ou no próprio `gold` com 30% de `ink` |
+| Conversas no Início | Depois dos blocos, em colunas coladas com linha de 1px, sem `gold`: o motivo em `mist`, o começo do texto em até 2 linhas e, em mono, a origem e quantas respostas há |
 | Pessoa em uma conversa | Quadrado com as iniciais em mono e borda de 1px, nome em destaque e o que ela faz em `mist` |
 | Comunidade e fórum do curso | Lista à esquerda, com a conversa aberta em bloco `blue`; a conversa à direita sobre `ink-2`. Em tela estreita, a conversa vem antes da lista |
 | Filtros da lista | Uma linha de opções com borda de 1px; as escolhidas em bloco `blue`. "Sem resposta" fica separado dos assuntos |

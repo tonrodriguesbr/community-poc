@@ -43,7 +43,7 @@ module Practice
       end
     end
 
-    # A que Sua semana mostra: a do incidente desta semana, mesmo já concluída. Se a semana não tem um,
+    # A que a página inicial mostra: a do incidente desta semana, mesmo já concluída. Se a semana não tem um,
     # a do mais novo que a pessoa ainda não concluiu, ou nil.
     def self.to_suggest(user_id:)
       investigations = of_each_incident(user_id:)

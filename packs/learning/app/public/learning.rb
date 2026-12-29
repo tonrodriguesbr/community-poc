@@ -7,7 +7,7 @@ module Learning
   def self.course_accessible?(user_id:, course_id:) = Course.accessible_to(user_id).exists?(id: course_id)
 
   # Os cursos que a pessoa faz, fez ou ensina, sem ordem garantida. O admin tem acesso a todos, mas aqui só
-  # vêm os dele: com os dos outros, as conversas de Sua semana deixariam de ser sobre o que ele faz.
+  # vêm os dele: com os dos outros, as conversas da página inicial deixariam de ser sobre o que ele faz.
   def self.course_ids_of(user_id) = Course.joined_by(user_id).ids
 
   # Se a pessoa tem algum curso para gerir: é admin ou ensina em algum.
@@ -23,8 +23,11 @@ module Learning
       lesson = enrollment.resume_lesson or next
       seconds = LessonProgress.position_of(user_id:, lesson:) if lesson.video?
 
+      lesson_ids, completed_ids = enrollment.course.lessons.ids, enrollment.completed_lesson_ids
+
       return ContinueWatching.new(course_title: enrollment.course.title, lesson_id: lesson.id,
-        lesson_title: lesson.title, position_seconds: seconds&.nonzero?)
+        lesson_title: lesson.title, position_seconds: seconds&.nonzero?,
+        lesson_number: lesson_ids.index(lesson.id) + 1, completed: lesson_ids.map { it.in?(completed_ids) })
     end
     nil
   end

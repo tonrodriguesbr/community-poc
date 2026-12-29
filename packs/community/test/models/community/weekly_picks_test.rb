@@ -1,7 +1,7 @@
 require "test_helper"
 require_relative "../../conversation_factory"
 
-# As conversas de Sua semana: quais, em que ordem e por quê.
+# As conversas da página inicial: quais, em que ordem e por quê.
 class Community::WeeklyPicksTest < ActiveSupport::TestCase
   include ConversationFactory
   include CoursesTestHelper
@@ -49,6 +49,14 @@ class Community::WeeklyPicksTest < ActiveSupport::TestCase
 
     assert_equal [ [ general.id, "geral", "Rails" ], [ question.id, "Um texto", "PostgreSQL" ] ],
       Community.relevant_questions(user_id: ANA).map { [ it.id, it.excerpt, it.origin ] }
+  end
+
+  test "tells how many answers each one has" do
+    none, one, three = general("nenhuma"), general("uma", answered: true), general("três", answered: true)
+    2.times { reply(three, user_id: BETO, body: "Mais #{it}") }
+
+    assert_equal({ none.id => 0, one.id => 1, three.id => 3 },
+      Community.relevant_questions(user_id: ANA).to_h { [ it.id, it.answers_count ] })
   end
 
   # Responderam à sua pergunta

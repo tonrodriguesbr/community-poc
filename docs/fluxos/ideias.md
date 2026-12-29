@@ -178,7 +178,7 @@ sequenceDiagram
 
 | Módulo | Chamada | Para quê |
 |---|---|---|
-| `Practice` | `pending_challenge(user_id)` | Sua semana: desafio mais recente que ela não enviou. Nulo se não houver |
+| `Practice` | `pending_challenge(user_id)` | Início: desafio mais recente que ela não enviou. Nulo se não houver |
 
 ```mermaid
 erDiagram
@@ -208,4 +208,4 @@ erDiagram
 |---|---|
 | `practice_solutions` | `challenge_id`, `user_id` |
 
-O desafio mais recente que a pessoa ainda não enviou apareceria em Sua semana.
+O desafio mais recente que a pessoa ainda não enviou apareceria no Início.

@@ -2,7 +2,7 @@
 
 Plataforma de comunidade e cursos em Rails, feita para aprender Rails, Hotwire e PostgreSQL. É um monólito modular: cada módulo fica em `packs/`, e o CI falha quando um usa outro sem declarar.
 
-Hoje está no marco M2: além de fazer os cursos, dá para investigar um incidente de produção e dar um diagnóstico, e Sua semana segue o que a pessoa contou no primeiro acesso. O que vem depois está no [ROADMAP](ROADMAP.md).
+Hoje está no marco M2: além de fazer os cursos, dá para investigar um incidente de produção e dar um diagnóstico, e o Início segue o que a pessoa contou no primeiro acesso. O que vem depois está no [ROADMAP](ROADMAP.md).
 
 > Estudo independente, sem vínculo com a marca de referência visual citada no [DESIGN.md](DESIGN.md).
 

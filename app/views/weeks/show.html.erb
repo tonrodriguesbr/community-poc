@@ -1,32 +1,29 @@
-<% content_for :title, "Sua semana" %>
+<% content_for :title, "Início" %>
 <% turbo_exempts_page_from_cache %>
 
-<%# Um só bloco em dourado: o incidente, para quem tem pouco tempo; senão, continuar o curso ou, sem
-    nenhum em andamento, o incidente por concluir. %>
-<% incident_first = @incident&.comes_first %>
+<%# Um só bloco em dourado, sempre o primeiro: o incidente, para quem tem pouco tempo; senão, continuar o
+    curso ou, sem nenhum em andamento, o incidente por concluir. %>
+<% incident_main = @incident && (@incident.comes_first || (@continue.nil? && @incident.state != :diagnosed)) %>
 <% incident_block = capture do %>
-  <% if @incident %>
-    <%= render "weeks/incident", incident: @incident,
-          main: incident_first || (@continue.nil? && @incident.state != :diagnosed) %>
-  <% end %>
+  <%= render "weeks/incident", incident: @incident, main: incident_main if @incident %>
 <% end %>
 
 <div class="week">
-  <header>
-    <h1>Sua semana</h1>
-    <p class="week__person"><%= current_profile.name %></p>
+  <header class="week__header">
+    <h1><%= @returning ? "Olá novamente" : "Olá" %>, <%= current_profile.first_name %></h1>
+    <p><%= LongDate.new(Date.current) %></p>
   </header>
 
   <div class="week__blocks">
-    <%= incident_block if incident_first %>
+    <%= incident_block if incident_main %>
 
     <% if @continue %>
-      <%= render "weeks/continue", continue: @continue, main: !incident_first %>
+      <%= render "weeks/continue", continue: @continue, main: !incident_main %>
     <% else %>
       <%= render "weeks/suggestions", courses: @suggestions %>
     <% end %>
 
-    <%= incident_block unless incident_first %>
+    <%= incident_block unless incident_main %>
   </div>
 
   <%= render "weeks/reminder", step: @pending_step if @pending_step %>

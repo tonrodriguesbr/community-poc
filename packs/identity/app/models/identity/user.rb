@@ -91,7 +91,7 @@ module Identity
       true
     end
 
-    # A primeira etapa sem resposta, para Sua semana lembrar. nil depois que a pessoa concluiu a última
+    # A primeira etapa sem resposta, para a página inicial lembrar. nil depois que a pessoa concluiu a última
     # ou dispensou o aviso, mesmo que ela apague as respostas.
     def pending_step
       return if new_record? || onboarding_closed_at

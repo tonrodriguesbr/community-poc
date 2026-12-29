@@ -1,4 +1,4 @@
-# Sua semana. Fica na aplicação porque junta dados de vários módulos; as regras são deles.
+# A página inicial. Fica na aplicação porque junta dados de vários módulos; as regras são deles.
 class WeeksController < ApplicationController
   include Identity::Authentication
 
@@ -10,6 +10,7 @@ class WeeksController < ApplicationController
     @suggestions = @continue ? [] : Learning.suggested_courses(current_user_id)
     @incident = weekly_incident
     @conversations = relevant_conversations
+    @returning = @continue.present?
     @pending_step = Identity.preferences(current_user_id).pending_step
   end
 

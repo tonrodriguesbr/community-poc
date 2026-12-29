@@ -6,4 +6,10 @@ class Identity::ProfileTest < ActiveSupport::TestCase
       assert_equal initials, Identity::Profile.new(id: 1, name:, headline: nil, current_work: nil).initials
     end
   end
+
+  test "the first name is the first word of the name" do
+    { "Caio Menezes" => "Caio", "Ana" => "Ana", "Maria  Fernanda Albuquerque" => "Maria" }.each do |name, first_name|
+      assert_equal first_name, Identity::Profile.new(id: 1, name:, headline: nil, current_work: nil).first_name
+    end
+  end
 end

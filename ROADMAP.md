@@ -35,7 +35,7 @@ Cada módulo só depende dos que estão acima dele na tabela.
 
 **Por que existe o `Platform`:** a aplicação principal depende dos módulos, e o Packwerk não aceita dependência em ciclo. Se `ApplicationRecord` e `ApplicationController` ficassem em `app/`, todo módulo dependeria da aplicação e o ciclo se fecharia.
 
-A gestão de cursos fica dentro de `Learning`, porque usa os mesmos dados da aula. A home "Sua semana" fica na aplicação principal, porque junta dados de vários módulos. Ela não tem regra de negócio: escolher as discussões relevantes, por exemplo, é papel de `Community`.
+A gestão de cursos fica dentro de `Learning`, porque usa os mesmos dados da aula. A página inicial, "Início", fica na aplicação principal, porque junta dados de vários módulos. Ela não tem regra de negócio: escolher as discussões relevantes, por exemplo, é papel de `Community`.
 
 A API pública de cada módulo está em [docs/fluxos/sistema.md](docs/fluxos/sistema.md#2-api-pública-e-eventos).
 
@@ -48,7 +48,7 @@ community-poc/
 ├── packwerk.yml
 ├── app/                             # composição, sem regra de negócio
 │   ├── controllers/
-│   │   └── weeks_controller.rb      # Sua semana
+│   │   └── weeks_controller.rb      # Início
 │   ├── channels/application_cable/
 │   └── views/
 │       ├── layouts/
@@ -68,7 +68,8 @@ community-poc/
     │   ├── package.yml
     │   ├── app/
     │   │   ├── controllers/application_controller.rb
-    │   │   ├── models/              # application_record, markdown
+    │   │   ├── models/              # application_record, markdown,
+    │   │   │                        # long_date (o dia por extenso)
     │   │   ├── jobs/application_job.rb
     │   │   └── views/ui/            # botão, etiqueta, barra de progresso,
     │   │                            # divisão das escolhas
@@ -117,7 +118,7 @@ community-poc/
     ├── community/                   # mesma forma: question, answer, written
     │                                # (o que as duas têm em comum),
     │                                # question_list (filtros e páginas),
-    │                                # weekly_picks (as de Sua semana),
+    │                                # weekly_picks (as do Início),
     │                                # no_access. Em javascript/, a conversa
     │                                # aberta, a discussão da aula, o minuto da
     │                                # pergunta e os blocos do fórum
@@ -185,10 +186,11 @@ Um LMS não tem fim natural, então o limite é este: **um admin cria o curso e 
 |---|---|---|---|---|
 | M0 | Base no ar, na máquina local | Essencial | M | Projeto Rails, módulos, autenticação, testes |
 | M1 | Aula com progresso | Essencial | M | Models, migrations, controllers, views, Stimulus |
-| M2 | Incidente, "Sua semana" e primeiro acesso | Essencial | G | Consultas e agregações no PostgreSQL, índices parciais, conteúdo sob demanda com Turbo, composição de telas |
+| M2 | Incidente, Início e primeiro acesso | Essencial | G | Consultas e agregações no PostgreSQL, índices parciais, conteúdo sob demanda com Turbo, composição de telas |
 | M3 | Comunidade: espaço geral e discussão na aula | Essencial | G | Turbo Frames, Turbo Streams em tempo real, API entre módulos |
 | M4 | Gestão de cursos | Essencial | G | Formulários, validações, autorização, reordenação com Stimulus |
 | M5 | Decisão no vídeo | Essencial | M | Stimulus controlando o player, regras de quem pode ver o quê |
+| Início | Retomar e contribuições | Essencial | M | Consultas por dia no fuso da pessoa, falha isolada por módulo, teclado e popover com Stimulus |
 | M6 | Deploy e apresentação | Essencial | M | Deploy e configuração de produção |
 
 Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo apertar, o corte vem do fim: primeiro o M5, depois o M4.
@@ -220,7 +222,7 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 
 **Pronto quando:** entro, assisto um pouco, saio, volto e o vídeo continua do mesmo ponto.
 
-### M2. Incidente, "Sua semana" e primeiro acesso
+### M2. Incidente, Início e primeiro acesso
 
 **Incidente da semana**
 
@@ -233,7 +235,7 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 - [x] Incidentes anteriores continuam disponíveis
 - [x] Seed com 3 incidentes e investigações de exemplo. As datas são relativas ao dia em que o seed roda: o mais novo sai na segunda-feira daquela semana, e os outros nas duas anteriores
 
-**Sua semana**
+**Início**
 
 - [x] Continuar de onde parei
 - [x] Incidente da semana, com o estado da pessoa: não começou, investigando ou concluído
@@ -241,9 +243,9 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 **Primeiro acesso**
 
 - [x] Depois do cadastro, três etapas opcionais: o que a pessoa faz e em que trabalha agora, o que quer aprender e em que pode ajudar, e quanto tempo tem por semana
-- [x] "Preencher depois" em qualquer etapa, sem perder o que já foi escrito. Sua semana lembra quem não terminou, até a pessoa completar ou dispensar o aviso
+- [x] "Preencher depois" em qualquer etapa, sem perder o que já foi escrito. O Início lembra quem não terminou, até a pessoa completar ou dispensar o aviso
 - [x] A pessoa edita as respostas quando quiser, pelo próprio nome no menu
-- [x] As respostas mudam Sua semana: curso sugerido pelo assunto, e o incidente em primeiro lugar para quem tem menos de 1 hora
+- [x] As respostas mudam o Início: curso sugerido pelo assunto, e o incidente em primeiro lugar para quem tem menos de 1 hora
 
 **Pronto quando:** em uma tela, sem rolar, sei o que fazer esta semana. Investigo o incidente em até 10 minutos, dou o diagnóstico e vejo como os outros chegaram ao deles. Antes do diagnóstico, a causa real não aparece nem no HTML da página. Um incidente com data futura não abre. Quem adia todas as etapas do primeiro acesso usa a plataforma sem bloqueio. Remover o módulo `Practice` não exige mudar `Learning`.
 
@@ -271,7 +273,7 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 - [x] Quem escreve aparece com o que faz, se tiver contado no primeiro acesso
 - [x] Seed com 12 conversas em todos os assuntos, para o espaço não nascer vazio
 
-**Sua semana**
+**Início**
 
 - [x] Até três conversas dos cursos da pessoa e do espaço geral, com o motivo de cada uma ("é da aula que você está fazendo", "você disse que pode ajudar com isso")
 
@@ -302,6 +304,17 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 
 **Pronto quando:** crio uma decisão pela tela, e o vídeo pausa no minuto certo para outra conta, que pode pular e seguir assistindo.
 
+### Início: retomar e contribuições
+
+Entra entre o M5 e o M6. "Sua semana" passa a se chamar "Início".
+
+- [x] A pessoa é recebida pelo nome e continua a aula ou o incidente com um clique, sabendo em que ponto está
+- [ ] Um mapa com os dias dos últimos 12 meses em que ela concluiu aulas e respondeu a decisões; ao clicar em um, o que fez nele
+- [ ] Conversas e incidentes no mapa
+- [ ] O mapa funciona no celular e pelo teclado
+
+**Pronto quando:** abro o Início, continuo de onde parei com um clique e, em um dia do mapa, leio o que fiz e volto a cada item. Se `Community` ou `Practice` falhar, a página abre e diz que falta uma parte.
+
 ### M6. Deploy e apresentação
 
 - [ ] Hospedagem escolhida e app publicado; só sai da `main` com o CI verde
@@ -321,7 +334,7 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | Desafio com restrição ("implemente uma fila sem Redis") | Médio | M | Repete a mecânica do incidente, pede bem mais tempo e fica vazio com pouca gente. [Fluxo já desenhado](docs/fluxos/ideias.md#2-desafio) |
 | Relatório do instrutor: onde param de assistir e onde há mais dúvidas | Alto | M | Junta dados do M1 e do M3; ajuda quem ensina a melhorar a aula |
 | Busca em aulas e discussões | Alto | P | O PostgreSQL já faz busca textual |
-| Próxima live em Sua semana | Baixo | P | Os dados viriam só do seed, sem tela para criar lives |
+| Próxima live no Início | Baixo | P | Os dados viriam só do seed, sem tela para criar lives |
 | Anotações pessoais com o minuto do vídeo | Médio | P | Reaproveita a âncora de tempo do M3 |
 | Perguntar à aula, com IA sobre a transcrição | Alto | G | Chama atenção, mas só depois do M4 |
 | Compartilhar links com a comunidade | Médio | M | Pode virar mais um feed; precisa de curadoria |
@@ -486,6 +499,8 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-29 | O seed cria 3 decisões, uma no curso de PostgreSQL e duas no de Rails, com respostas das contas fictícias. Só um dos 8 vídeos tem capítulos publicados pelo autor, então o minuto de cada uma foi conferido no que é dito nele: fica segundos antes de o vídeo tratar do assunto. As três aulas já nascem começadas: podem ser arquivadas, não apagadas |
 | 2026-12-29 | Uma decisão arquivada não volta: dá para criar outra no mesmo minuto |
 | 2026-12-29 | A pergunta de uma decisão tem até 300 letras, e cada opção, até 120: cabem na tela do celular sem rolar muito |
+| 2026-12-29 | "Sua semana" passa a se chamar "Início", e recebe a pessoa pelo nome. As decisões anteriores usam o nome antigo; no código, `WeeksController` e `weeks/` continuam |
+| 2026-12-29 | Um mapa dos dias em que a pessoa contribuiu entra no Início, entre o M5 e o M6. Ele mostra o que ela já fez, só para ela, e não cobra presença: sem sequência, meta, pontos ou comparação, que continuam fora do escopo |
 
 ## Em aberto
 
