@@ -271,8 +271,13 @@
 }
 
 .editor-decisions__list:not(:has(li)),
-.editor-decisions__list:has(li) + .editor-decisions__none {
+.editor-decisions__list:has(li) + .editor-decisions__none,
+.editor-decisions__previous:empty {
   display: none;
+}
+
+.editor-decisions__previous {
+  font-size: 14px;
 }
 
 .editor-decision {

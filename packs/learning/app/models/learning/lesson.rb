@@ -41,9 +41,10 @@ module Learning
       joins(:section).merge(Section.order(:position, :id)).order(:position, :id)
     }
 
-    # Corrige a aula. O tipo não muda, e só vale o conteúdo dele. Se alguém já a começou, trocar o vídeo pede
-    # a confirmação daquele vídeo e volta ao início a posição de todos; o que foi concluído continua. A trava
-    # espera quem está gravando progresso nela neste instante.
+    # Corrige a aula. O tipo não muda, e só vale o conteúdo dele. Se alguém já a começou, ou se ela tem
+    # decisões, trocar o vídeo pede a confirmação daquele vídeo: a posição de todos volta ao início, e as decisões
+    # deixam de aparecer. O que foi concluído continua. A trava espera quem está gravando progresso nela neste
+    # instante.
     def revise(title:, body: nil, link: nil, external_video_author: nil, confirmed_video_id: nil)
       with_lock do
         self.title = title
@@ -55,6 +56,12 @@ module Learning
 
     # As decisões que valem agora, na ordem do vídeo.
     def current_decisions = decision_points.select(&:applies?)
+
+    # As que valem com o vídeo gravado, e deixam de valer com o que está para ser salvo.
+    def decisions_left_behind = decision_points.select { !it.archived? && it.external_video_id == external_video_id_in_database }
+
+    # As que ninguém arquivou, mas são de um vídeo que a aula não tem mais.
+    def previous_decisions = decision_points.reject { it.archived? || it.applies? }
 
     # Põe uma decisão no vídeo, ou atualiza a que este formulário já criou. video_id é o vídeo que a pessoa via: em
     # outro, o minuto não serve. Com erro, devolve a decisão sem gravar.
@@ -118,8 +125,12 @@ module Learning
       def keep_what_was_started
         if kind_changed?
           errors.add(:kind, "Algum aluno já tem progresso nesta aula, e o tipo não pode mais mudar") if started?
-        elsif swaps_video? && external_video_id != @confirmed_video_id && started?
-          errors.add(:external_video_id, :unconfirmed_swap, message: "Algum aluno já começou esta aula com outro vídeo")
+        elsif swaps_video? && external_video_id != @confirmed_video_id
+          if started?
+            errors.add(:external_video_id, :unconfirmed_swap, message: "Algum aluno já começou esta aula com outro vídeo")
+          elsif decisions_left_behind.any?
+            errors.add(:external_video_id, :unconfirmed_swap, message: "As decisões desta aula são de outro vídeo")
+          end
         end
       end
 

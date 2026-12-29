@@ -5,10 +5,16 @@
     <p class="editor-form__live">Os alunos deste curso verão a mudança assim que você salvar.</p>
     <% if lesson.swap_unconfirmed? %>
       <%# O botão confirma o vídeo que a pessoa vê agora. Se ela mudar o link de novo, o servidor pergunta de novo. %>
-      <p class="notice" role="alert">
-        Nada foi salvo ainda. Trocar o vídeo volta ao início a posição de quem já começou esta aula, e isso não se desfaz.
-        Quem já a concluiu continua com ela concluída.
-      </p>
+      <% decisions = lesson.decisions_left_behind.size %>
+      <div class="notice" role="alert">
+        <p>Nada foi salvo ainda.</p>
+        <% if lesson.started? %>
+          <p>Trocar o vídeo volta ao início a posição de quem já começou esta aula, e isso não se desfaz. Quem já a concluiu continua com ela concluída.</p>
+        <% end %>
+        <% if decisions.positive? %>
+          <p><%= decisions == 1 ? "1 decisão para" : "#{decisions} decisões param" %> de aparecer, porque o minuto é do vídeo atual. Se ele voltar, <%= decisions == 1 ? "ela volta" : "elas voltam" %>, com as respostas.</p>
+        <% end %>
+      </div>
     <% end %>
     <div class="editor-form__actions">
       <% if lesson.swap_unconfirmed? %>

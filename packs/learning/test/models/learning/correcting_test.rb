@@ -114,6 +114,103 @@ class Learning::CorrectingTest < ActiveSupport::TestCase
     assert_not @first.swap_unconfirmed?
   end
 
+  # Trocar o vídeo de uma aula com decisões
+
+  test "a lesson with decisions asks for the confirmation, even if nobody started it" do
+    2.times { add_decision(@first, minute: "0:1#{it}") }
+
+    [ nil, "dQw4w9WgXcQ" ].each do |confirmed_video_id|
+      lesson = fresh(@first)
+
+      assert_not swap(lesson, confirmed_video_id:), confirmed_video_id.inspect
+      assert_predicate lesson, :swap_unconfirmed?
+      assert_equal 2, lesson.decisions_left_behind.size
+    end
+    assert_equal 2, fresh(@first).current_decisions.size
+
+    assert fresh(@first).revise(title: "Só o título", link: "youtu.be/dQw4w9WgXcQ", external_video_author: "Canal")
+    assert swap(fresh(@first), confirmed_video_id: "_G9wgHlFSQA")
+  end
+
+  test "decisions that were archived, or are of another video, ask for nothing" do
+    add_decision(@first).update!(archived_at: Time.current)
+    assert swap(@first)
+
+    add_decision(@second)
+    assert swap(@second, confirmed_video_id: "_G9wgHlFSQA")
+    assert fresh(@second).revise(title: "Novo", link: "youtu.be/abcdefghijk", external_video_author: "Canal")
+  end
+
+  test "sending the form of a new lesson again does not swap the video of its decisions" do
+    token, section = SecureRandom.uuid, @course.sections.first
+    send_form = ->(link) { section.add_lesson(token:, kind: "video", title: "Nova", link:, external_video_author: "Canal") }
+    lesson = send_form.("youtu.be/dQw4w9WgXcQ")
+    add_decision(lesson)
+
+    assert_predicate send_form.(OTHER_VIDEO), :swap_unconfirmed?
+    assert_equal "dQw4w9WgXcQ", fresh(lesson).external_video_id
+  end
+
+  test "the decisions leave with their video and come back with it, with the answers, except the archived ones" do
+    enroll(ANA, @course)
+    kept, archived = add_decision(@first), add_decision(@first, minute: "1:00")
+    [ kept, archived ].each { choose(ANA, it) }
+    archived.archive
+
+    swap(fresh(@first), confirmed_video_id: "_G9wgHlFSQA")
+    lesson = fresh(@first)
+    assert_equal [ [], [ kept ] ], [ lesson.current_decisions, lesson.previous_decisions ]
+
+    # O mesmo minuto, no vídeo novo.
+    of_new_video = add_decision(lesson)
+    assert_empty of_new_video.errors
+    lesson = fresh(@first)
+    assert_equal [ [ of_new_video ], [ kept ] ], [ lesson.current_decisions, lesson.previous_decisions ]
+
+    lesson.revise(title: "Aula", link: "youtu.be/dQw4w9WgXcQ", external_video_author: "Canal", confirmed_video_id: "dQw4w9WgXcQ")
+    lesson = fresh(@first)
+    assert_equal [ [ kept ], [ of_new_video ] ], [ lesson.current_decisions, lesson.previous_decisions ]
+    assert_equal 1, lesson.current_decisions.sole.division_for(ANA).total
+  end
+
+  # Tirar a aula, o módulo ou o rascunho
+
+  test "the decisions go with the lesson or the section that is removed, of any video" do
+    others = [ add_decision(@second), add_decision(@third) ].map(&:id)
+    add_decision(@first)
+    swap(fresh(@first), confirmed_video_id: "_G9wgHlFSQA")
+    add_decision(fresh(@first))
+
+    assert_equal :removed, @course.remove_lesson(fresh(@first))
+    assert_equal others, Learning::DecisionPoint.order(:id).ids
+
+    section = @second.section
+    assert_equal :removed, @course.remove_section(section, confirmed: section.lessons.reload.map(&:id))
+    assert_empty Learning::DecisionPoint.where(lesson_id: @second.id)
+    assert_equal Learning::DecisionPoint.count * 2, Learning::DecisionOption.count
+  end
+
+  test "the decisions go with a draft that is deleted" do
+    @admins << ADMIN
+    draft = create_course(status: "draft")
+    draft.lessons.each { add_decision(it) }
+
+    assert_equal :deleted, draft.delete_draft(by: ADMIN, section_ids: draft.sections.ids, lesson_ids: draft.every_lesson.ids)
+    assert_empty Learning::DecisionPoint.all
+  end
+
+  test "a restored lesson brings back its decisions and answers" do
+    enroll(ANA, @course)
+    decision = add_decision(@first)
+    choose(ANA, decision)
+
+    assert_equal :started, @course.remove_lesson(@first)
+    assert_equal :archived, @course.archive_lesson(@first)
+    assert_equal :restored, @course.restore_lesson(@first)
+    assert_equal [ decision ], fresh(@first).current_decisions
+    assert_equal 1, decision.division_for(ANA).total
+  end
+
   test "the kind does not change, with progress or without it" do
     [ @first, @second ].each do |lesson|
       study(lesson) if lesson == @first
