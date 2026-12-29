@@ -18,19 +18,7 @@ module Learning
 
   # Onde a pessoa parou, no curso em andamento com a atividade mais recente, ou nil. Um curso
   # arquivado conta; um que ficou sem aulas, não.
-  def self.continue_watching(user_id)
-    Enrollment.in_progress_of(user_id).each do |enrollment|
-      lesson = enrollment.resume_lesson or next
-      seconds = LessonProgress.position_of(user_id:, lesson:) if lesson.video?
-
-      lesson_ids, completed_ids = enrollment.course.lessons.ids, enrollment.completed_lesson_ids
-
-      return ContinueWatching.new(course_title: enrollment.course.title, lesson_id: lesson.id,
-        lesson_title: lesson.title, position_seconds: seconds&.nonzero?,
-        lesson_number: lesson_ids.index(lesson.id) + 1, completed: lesson_ids.map { it.in?(completed_ids) })
-    end
-    nil
-  end
+  def self.continue_watching(user_id) = Enrollment.in_progress_of(user_id).lazy.filter_map(&:continue_watching).first
 
   # O que sugerir a quem não tem curso em andamento, até 2. Começa pelo que a pessoa quer aprender.
   def self.suggested_courses(user_id)

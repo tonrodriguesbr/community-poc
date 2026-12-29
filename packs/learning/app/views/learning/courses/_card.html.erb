@@ -1,0 +1,29 @@
+<%# locals: (item:, accessible:) -%>
+<%# Um curso do catálogo. O link do título cobre o cartão; o do fórum fica acima dele. -%>
+<li class="course-card">
+  <div class="course-card__cover"><%= render "learning/covers/cover", topic: item.course.topic %></div>
+  <div class="course-card__content">
+    <h3 class="course-card__title"><%= link_to item.course.title, course_path(item.course) %></h3>
+    <%= render "slots/forum_waiting", course_id: item.course.id if accessible %>
+    <div class="course-card__footer">
+      <% if item.instructors.any? %>
+        <% first, *rest = item.instructors %>
+        <span class="course-card__initials" aria-hidden="true"><%= first.initials %></span>
+        <span class="course-card__instructors">
+          <%= first.name %>
+          <% if rest.any? %><span class="course-card__more">e mais <%= rest.size %></span><% end %>
+        </span>
+      <% end %>
+      <span class="course-card__stage">
+        <% case item.stage %>
+        <% when :completed %>
+          Concluído
+        <% when :in_progress %>
+          <%= item.progress.completed %> de <%= pluralize(item.progress.total, "aula", plural: "aulas") %>
+        <% else %>
+          <%= pluralize(item.course.lessons_count, "aula", plural: "aulas") %>
+        <% end %>
+      </span>
+    </div>
+  </div>
+</li>

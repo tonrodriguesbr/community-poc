@@ -144,6 +144,28 @@
   transition: width var(--duration) var(--ease);
 }
 
+/* Um segmento por passo ou, com muitos, uma barra só. */
+.segments {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 4px;
+}
+
+.segment {
+  height: 6px;
+  background: var(--line-dark);
+}
+
+.segment--current {
+  border: 1px solid var(--gold);
+  background: none;
+}
+
+.segment--completed {
+  background: var(--gold);
+}
+
 /* Um minuto do vídeo, que leva até ele. */
 .minute__label {
   padding: 6px 10px;

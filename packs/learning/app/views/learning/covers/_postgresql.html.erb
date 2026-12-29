@@ -1,0 +1,19 @@
+<%# Uma busca em um índice B-tree: da raiz até a linha. -%>
+<svg class="cover cover--detailed" viewBox="0 0 640 430" aria-hidden="true">
+  <% branches = [ 110, 320, 530 ] %>
+  <path d="<%= branches.zip([ 264, 320, 376 ]).map { |branch, root| "M#{root} 84 L#{branch} 180" }.first(2).join(" ") %>" />
+  <% branches.each_with_index do |x, branch| %>
+    <% [ -1, 0, 1 ].each do |side| %>
+      <% found = branch == 2 && side.zero? %>
+      <path d="M<%= x + side * 56 %> 224 L<%= x + side * 70 %> 330" class="<%= "cover__path" if found %>" />
+      <rect x="<%= x + side * 70 - 30 %>" y="330" width="60" height="60" class="<%= "cover__full" if found %>" />
+      <path d="M<%= x + side * 70 - 17 %> 346 h34 m-34 14 h34 m-34 14 h34" class="<%= "cover__cut" if found %>" />
+    <% end %>
+  <% end %>
+  <path d="M376 84 L530 180" class="cover__path" />
+  <% [ [ 320, 40, 300, 600 ], [ 110, 180, 100, 200 ], [ 320, 180, 400, 500 ], [ 530, 180, 700, 800 ] ].each_with_index do |(x, y, left, right), node| %>
+    <path d="M<%= x - 56 %> <%= y %> h112 v44 h-112 z m56 0 v44" class="<%= "cover__accent" if node.in?([ 0, 3 ]) %>" />
+    <text x="<%= x - 28 %>" y="<%= y + 29 %>"><%= left %></text>
+    <text x="<%= x + 28 %>" y="<%= y + 29 %>"><%= right %></text>
+  <% end %>
+</svg>

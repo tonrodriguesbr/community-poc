@@ -1,0 +1,12 @@
+<%# Três filas, com os jobs a caminho de quem os executa. -%>
+<svg class="cover" viewBox="0 0 336 240" aria-hidden="true">
+  <% [ [ 34, 4, 3 ], [ 102, 3, nil ], [ 170, 4, 1 ] ].each do |y, jobs, accent| %>
+    <path d="M28 <%= y + 18 %> h<%= 194 - jobs * 48 %> M222 <%= y + 18 %> h26" />
+    <% jobs.times do |index| %>
+      <rect x="<%= 186 - index * 48 %>" y="<%= y %>" width="36" height="36" class="<%= "cover__full" if index == accent %>" />
+      <path d="M<%= 174 - index * 48 %> <%= y + 18 %> h12" />
+    <% end %>
+    <rect x="248" y="<%= y - 6 %>" width="60" height="48" />
+    <path d="M270 <%= y + 8 %> l18 10 l-18 10 z" class="cover__solid" />
+  <% end %>
+</svg>

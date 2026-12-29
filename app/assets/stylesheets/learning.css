@@ -9,7 +9,7 @@
   margin-top: 24px;
 }
 
-/* Grade colada: a borda fica nos cartões, e cada um cobre a linha do vizinho. */
+/* Na Gestão. Grade colada: a borda fica nos cartões, e cada um cobre a linha do vizinho. */
 .catalog {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
@@ -32,6 +32,269 @@
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: -.02em;
+}
+
+.showcase {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 48px;
+  margin-top: 32px;
+}
+
+.showcase__others {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.showcase__heading {
+  color: var(--paper);
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+}
+
+.showcase__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 16px;
+  padding: 0;
+  list-style: none;
+}
+
+/* O curso em destaque. Em tela estreita, a capa vem em cima, como nos cartões. */
+.highlight {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border: var(--border-dark);
+}
+
+.highlight__cover {
+  display: grid;
+  order: -1;
+  height: 256px;
+  padding: 24px;
+  background: var(--ink-3);
+}
+
+.highlight__content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  align-content: space-between;
+  padding: 24px;
+}
+
+.highlight__summary {
+  display: grid;
+  gap: 16px;
+}
+
+.highlight__title {
+  color: var(--paper);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+
+.highlight__progress {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.highlight__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  font-size: 14px;
+}
+
+.course-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  border: var(--border-dark);
+  transition: border-color var(--duration) var(--ease);
+}
+
+.course-card:hover {
+  border-color: var(--mist-2);
+}
+
+.course-card:has(.course-card__title :focus-visible) {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.course-card__cover {
+  display: grid;
+  height: 224px;
+  padding: 20px;
+  background: var(--ink-3);
+}
+
+.course-card__content {
+  display: grid;
+  grid-template-rows: 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 20px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.course-card__title {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+}
+
+.course-card__title a {
+  text-decoration: none;
+}
+
+/* O cartão inteiro abre o curso. */
+.course-card__title a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+
+.course-card__title a:focus-visible {
+  outline: none;
+}
+
+.course-card turbo-frame {
+  position: relative;
+  z-index: 1;
+  justify-self: start;
+}
+
+.course-card__footer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.course-card__initials {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--mist-2);
+  color: var(--paper);
+  font: 400 12px/1 var(--font-mono);
+}
+
+.course-card__instructors {
+  min-width: 0;
+}
+
+.course-card__more {
+  white-space: nowrap;
+}
+
+.course-card__stage {
+  flex: none;
+  margin-left: auto;
+  color: var(--paper);
+}
+
+/* Os desenhos das capas: linhas em --mist-2 e um só detalhe em --gold. */
+.cover {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  fill: none;
+  stroke: var(--mist-2);
+  stroke-width: 3;
+}
+
+.cover text {
+  fill: var(--mist);
+  stroke: none;
+  font: 400 19px/1 var(--font-mono);
+  text-anchor: middle;
+}
+
+.cover__accent,
+.cover__path,
+.cover__full {
+  stroke: var(--gold);
+}
+
+.cover__path {
+  stroke-width: 6;
+}
+
+.cover__full {
+  fill: var(--gold);
+}
+
+.cover__solid {
+  fill: var(--mist-2);
+}
+
+.cover__ground {
+  fill: var(--ink-3);
+}
+
+.cover__cut {
+  stroke: var(--ink-3);
+}
+
+.cover__grid {
+  stroke: var(--line-dark);
+}
+
+/* No cartão, o desenho com mais detalhes perde os números, que ficariam ilegíveis, e ganha linhas mais grossas. */
+.course-card .cover--detailed {
+  stroke-width: 5;
+}
+
+.course-card .cover--detailed .cover__path {
+  stroke-width: 10;
+}
+
+.course-card .cover--detailed text {
+  display: none;
+}
+
+@media (min-width: 800px) {
+  .highlight {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    min-height: 440px;
+  }
+
+  .highlight__cover {
+    order: 0;
+    height: auto;
+    padding: 40px;
+  }
+
+  .highlight__content {
+    padding: 48px;
+  }
+
+  .highlight__title {
+    font-size: 40px;
+  }
+
+  /* Um cartão sozinho fica deitado, para não virar uma capa enorme. */
+  .course-card:only-child {
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
 }
 
 .course {

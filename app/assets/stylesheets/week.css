@@ -127,37 +127,16 @@
   line-height: 1.4;
 }
 
-.week__segments {
-  display: grid;
-  grid-auto-columns: minmax(0, 1fr);
-  grid-auto-flow: column;
-  gap: 4px;
-}
-
-.week__segment {
-  height: 6px;
-  background: var(--line-dark);
-}
-
-.week__segment--current {
-  border: 1px solid var(--gold);
-  background: none;
-}
-
-.week__segment--completed {
-  background: var(--gold);
-}
-
-.week__block--main .week__segment {
+.week__block--main .segment {
   background: color-mix(in srgb, var(--gold), var(--ink) 30%);
 }
 
-.week__block--main .week__segment--current {
+.week__block--main .segment--current {
   border-color: var(--ink);
   background: none;
 }
 
-.week__block--main .week__segment--completed {
+.week__block--main .segment--completed {
   background: var(--ink);
 }
 

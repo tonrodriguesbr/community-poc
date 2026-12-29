@@ -169,7 +169,9 @@ Ao clicar em um dia, um popover mostra a data e os itens daquele dia, agrupados 
 flowchart TD
     A(["Catálogo"]) --> B{"Há cursos publicados?"}
     B -->|"não"| C["Aviso: nenhum curso ainda"]
-    B -->|"sim"| D["Página do curso: módulos e aulas"]
+    B -->|"sim"| P["Um curso em destaque e os outros em cartões"]
+    P --> D["Página do curso: módulos e aulas"]
+    P -->|"destaque em andamento: Continuar aula"| L
     D --> E{"Está logado?"}
     E -->|"não"| F["Login ou cadastro"] --> D
     E -->|"sim"| G{"Já é matriculado?"}
@@ -183,10 +185,20 @@ flowchart TD
     classDef tela fill:#f3f1eb,stroke:#0f1114,color:#0f1114
     classDef sistema fill:#2747d6,stroke:#2747d6,color:#f3f1eb
     classDef fim fill:#c2a060,stroke:#0f1114,color:#0f1114
-    class C,D,F,H,K,M,O tela
+    class C,D,F,H,K,M,O,P tela
     class I sistema
     class J,L fim
 ```
+
+**O curso em destaque** é, nesta ordem:
+
+1. o curso em andamento com a atividade mais recente, com a aula em que a pessoa parou e "Continuar aula";
+2. o primeiro que o Início sugeriria, com "Ver curso": primeiro os assuntos que a pessoa quer aprender. Para um visitante, é o primeiro do catálogo;
+3. nenhum, para quem já concluiu ou ensina todos.
+
+- **Outros cursos:** ficam na ordem do catálogo. Cada um diz quantas aulas tem, quantas a pessoa já concluiu ou que ela terminou o curso.
+- **Curso arquivado em andamento:** continua no Início, mas não aparece aqui, porque saiu do catálogo.
+- **Capa:** vem do assunto do curso. Sem assunto, é uma neutra.
 
 ## 4. Fazer uma aula (M1)
 

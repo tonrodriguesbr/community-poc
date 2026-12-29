@@ -1,0 +1,9 @@
+<%# Uma suíte de testes, com um caso que falhou. -%>
+<svg class="cover" viewBox="0 0 336 240" aria-hidden="true">
+  <% 5.times do |row| %>
+    <% 8.times do |column| %>
+      <% x, y = 36 + column * 34, 38 + row * 34 %>
+      <rect x="<%= x + 1 %>" y="<%= y + 1 %>" width="22" height="22" class="<%= row == 2 && column == 5 ? "cover__accent" : "cover__solid" %>" />
+    <% end %>
+  <% end %>
+</svg>
