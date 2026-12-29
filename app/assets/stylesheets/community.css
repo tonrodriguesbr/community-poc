@@ -5,7 +5,8 @@
   gap: 32px;
 }
 
-.community__header {
+.community__header,
+.community__heading {
   display: grid;
   gap: 16px;
   justify-items: start;
@@ -13,6 +14,15 @@
 
 .community__intro {
   max-width: 60ch;
+}
+
+/* Com espaço, a ação da página fica no canto superior direito; em tela estreita, abaixo do texto. */
+@media (min-width: 800px) {
+  .community__header--action {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 24px;
+    align-items: start;
+  }
 }
 
 .community__list {
