@@ -172,9 +172,11 @@ erDiagram
     learning_decision_points {
         bigint id PK
         bigint lesson_id FK
+        string external_video_id "de que vídeo é; só vale para ele"
         int video_second
         text question
         datetime archived_at
+        uuid submission_token UK
     }
     learning_decision_options {
         bigint id PK
@@ -287,14 +289,14 @@ Ser instrutor é um vínculo em `learning_course_instructors`, não um papel em 
 |---|---|
 | `identity_users` | `email` |
 | `identity_interests` | `user_id`, `topic`, `kind` |
-| `learning_courses`, `learning_sections`, `learning_lessons` | `submission_token`, em cada tabela |
+| `learning_courses`, `learning_sections`, `learning_lessons`, `learning_decision_points` | `submission_token`, em cada tabela |
 | `learning_course_instructors` | `course_id`, `user_id` |
 | `learning_enrollments` | `user_id`, `course_id` |
 | `learning_lesson_progresses` | `user_id`, `lesson_id` |
 | `community_questions` | `user_id`, `topic`, `md5(body)` |
 | `community_questions` | `user_id`, `lesson_id`, `external_video_id`, `video_second`, `md5(body)`, só onde há aula; duas sem minuto contam como iguais |
 | `community_answers` | `question_id`, `user_id`, `md5(body)` |
-| `learning_decision_points` | `lesson_id`, `video_second`, só onde `archived_at` é nulo |
+| `learning_decision_points` | `lesson_id`, `external_video_id`, `video_second`, só onde `archived_at` é nulo |
 | `learning_decision_answers` | `decision_point_id`, `user_id` |
 | `practice_incidents` | `published_on` |
 | `practice_causes` | `incident_id`, só onde `actual` é verdadeiro |
@@ -465,7 +467,7 @@ sequenceDiagram
     participant DB as PostgreSQL
 
     A->>L: Abre a aula
-    L->>DB: Busca as decisões ativas e as respostas da pessoa
+    L->>DB: Busca as decisões ativas do vídeo atual e as respostas da pessoa
     L-->>S: HTML com minutos e perguntas pendentes
 
     loop Enquanto o vídeo toca
@@ -479,8 +481,9 @@ sequenceDiagram
     alt Pula
         A->>S: Clica em pular
     else Escolhe
-        A->>L: Envia a opção
-        L->>L: Confere a matrícula e se a decisão está ativa
+        A->>L: Envia a opção e o resumo da pergunta que a página mostrava
+        L->>L: Confere a matrícula, se a decisão ainda vale e se o texto é o mesmo
+        L->>DB: Cria o progresso da aula, se não havia
         L->>DB: Grava, com índice único contra duplicação
         L->>DB: Conta as escolhas por opção
         L-->>A: Turbo Stream com a divisão
@@ -492,4 +495,6 @@ sequenceDiagram
 - **Passar por uma decisão:** é o tempo anterior ficar antes do minuto e o atual ficar nele ou logo depois, com o vídeo tocando. Um salto maior é a pessoa avançando, e não pausa.
 - **Precisão:** o player é consultado algumas vezes por segundo só para isso. Salvar a posição continua a cada 10 s.
 - **A divisão não vai no HTML inicial** para quem ainda não respondeu.
+- **Texto que mudou:** a resposta leva um resumo da pergunta e das opções. Se o atual é outro, nada é gravado, e a pergunta atual volta.
+- **Travas:** responder trava a aula e a decisão, nesta ordem, contra quem as muda. Salvar uma decisão trava a aula antes.
 - **Falha:** se o envio falhar, a pessoa pode pular e seguir a aula.

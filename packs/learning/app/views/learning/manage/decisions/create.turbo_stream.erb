@@ -1,0 +1,7 @@
+<% block = "lesson_#{@lesson.id}_new_decision" %>
+<% if @decision.errors.any? %>
+  <%= turbo_stream.replace block, partial: "learning/manage/decisions/new_decision", locals: { lesson: @lesson, decision: @decision } %>
+<% else %>
+  <%= turbo_stream.replace block, partial: "learning/manage/decisions/add_link", locals: { lesson: @lesson } %>
+  <%= render "learning/manage/decisions/refresh", lesson: @lesson, focus: @decision %>
+<% end %>

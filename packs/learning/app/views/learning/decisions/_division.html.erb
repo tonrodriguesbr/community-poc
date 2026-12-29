@@ -1,0 +1,14 @@
+<%# locals: (decision:, division:) -%>
+<%# Como as pessoas se dividiram, sem nomes e sem opção certa: quem responde é o vídeo. -%>
+<% if division.total.zero? %>
+  <p>Ninguém respondeu ainda</p>
+<% elsif division.alone? %>
+  <p>Você é a primeira pessoa a responder</p>
+<% end %>
+<% compared = division.total.positive? && !division.alone? %>
+<ul class="choices">
+  <% decision.options.each do |option| %>
+    <%= render "ui/choice", description: option.body, chosen: division.chose?(option),
+          count: (division.count(option) if compared), total: division.total %>
+  <% end %>
+</ul>

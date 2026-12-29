@@ -1,0 +1,8 @@
+<%# locals: (decision:, focus: false) -%>
+<%= turbo_frame_tag "decision_#{decision.id}", class: "editor-decision__details" do %>
+  <p class="label"><%= Learning.minute(decision.video_second) %></p>
+  <%= tag.p decision.question, id: "decision_#{decision.id}_title", class: "editor-decision__question", tabindex: -1, autofocus: focus %>
+  <ul class="editor-decision__options">
+    <% decision.options.each do |option| %><li><%= option.body %></li><% end %>
+  </ul>
+<% end %>

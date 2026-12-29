@@ -70,7 +70,8 @@ community-poc/
     │   │   ├── controllers/application_controller.rb
     │   │   ├── models/              # application_record, markdown
     │   │   ├── jobs/application_job.rb
-    │   │   └── views/ui/            # botão, etiqueta, barra de progresso
+    │   │   └── views/ui/            # botão, etiqueta, barra de progresso,
+    │   │                            # divisão das escolhas
     │   └── test/
     ├── identity/
     │   ├── package.yml
@@ -105,9 +106,9 @@ community-poc/
     │   │   ├── controllers/learning/
     │   │   │   └── manage/          # área do admin e dos instrutores
     │   │   ├── views/learning/
-    │   │   └── javascript/          # player, prévia do vídeo, escolha de
-    │   │                            # instrutores, telas em que se escreve,
-    │   │                            # reordenação
+    │   │   └── javascript/          # player, escolha em uma decisão, prévia
+    │   │                            # do vídeo, escolha de instrutores, telas
+    │   │                            # em que se escreve, reordenação
     │   ├── config/
     │   │   ├── routes/learning.rb
     │   │   └── locales/
@@ -293,9 +294,9 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 
 ### M5. Decisão no vídeo
 
-- [ ] O instrutor marca um minuto da aula de vídeo e escreve uma pergunta com 2 a 4 opções
-- [ ] O vídeo pausa nesse minuto; a pessoa escolhe ou pula
-- [ ] Depois de escolher, ela vê como os outros se dividiram e o vídeo continua
+- [x] O instrutor marca um minuto da aula de vídeo e escreve uma pergunta com 2 a 4 opções
+- [x] O vídeo pausa nesse minuto; a pessoa escolhe ou pula
+- [x] Depois de escolher, ela vê como os outros se dividiram e o vídeo continua
 - [ ] As decisões da aula ficam listadas abaixo do vídeo
 - [ ] Decisão que já tem respostas é arquivada, não apagada
 
@@ -478,6 +479,11 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | Retirar um instrutor não pede confirmação: o acesso some na hora, e adicionar a pessoa de novo desfaz |
 | 2026-12-28 | "Publicar" envia o estado que a página mostrava. Sem isso, uma aba antiga com "Rascunho" traria de volta ao catálogo um curso que outra pessoa arquivou |
 | 2026-12-28 | Apagar um rascunho deixa as perguntas dele no banco, sem aparecer: `Learning` não conhece `Community`, e só quem ensina ou é admin pergunta em um rascunho |
+| 2026-12-29 | A pergunta de uma decisão abre logo abaixo do vídeo, com o player à vista, e tocar por ele também segue. Os termos do YouTube não permitem nada na frente do player nem exigir uma ação para continuar o vídeo. Substitui o painel sobre o vídeo |
+| 2026-12-29 | A decisão guarda de que vídeo é e só vale enquanto a aula tem aquele: ela some com a troca e volta, com as respostas, se o vídeo voltar. Substitui o arquivamento na troca, que perderia tudo de quem trocou por engano |
+| 2026-12-29 | Responder a uma decisão conta como começar a aula: sem isso, remover a aula apagaria as respostas |
+| 2026-12-29 | A resposta diz que pergunta e opções a página mostrava, e o servidor recusa se mudaram: um voto não pode ir para uma pergunta que a pessoa não leu |
+| 2026-12-29 | A pergunta de uma decisão tem até 300 letras, e cada opção, até 120: cabem na tela do celular sem rolar muito |
 
 ## Em aberto
 

@@ -6,6 +6,8 @@ module Learning
 
     belongs_to :section
     has_one :course, through: :section
+    # Todas, também as arquivadas e as de um vídeo que a aula não tem mais.
+    has_many :decision_points, -> { order(:video_second, :id) }, inverse_of: :lesson, dependent: :destroy
 
     normalizes :title, :external_video_author, with: TypedText
     normalizes :body, with: ->(body) { Markdown.clean(body) }
@@ -48,6 +50,25 @@ module Learning
         text? ? self.body = body : assign_attributes(link:, external_video_author:)
         @confirmed_video_id = confirmed_video_id
         save.tap { |saved| LessonProgress.restart(self) if saved && saved_change_to_external_video_id? }
+      end
+    end
+
+    # As decisões que valem agora, na ordem do vídeo.
+    def current_decisions = decision_points.select(&:applies?)
+
+    # Põe uma decisão no vídeo, ou atualiza a que este formulário já criou. video_id é o vídeo que a pessoa via: em
+    # outro, o minuto não serve. Com erro, devolve a decisão sem gravar.
+    def add_decision(minute:, question:, options:, video_id:, token: nil)
+      with_lock do
+        raise ActiveRecord::RecordNotFound if archived? || !video?
+
+        DecisionPoint.submit_once(token) do |decision|
+          decision.lesson ||= self
+          raise ActiveRecord::RecordNotFound unless decision.lesson_id == id
+
+          decision.external_video_id ||= video_id.to_s
+          decision.write(minute:, question: question.to_s, options: Array(options))
+        end
       end
     end
 

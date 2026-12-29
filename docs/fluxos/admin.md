@@ -228,7 +228,7 @@ flowchart TD
     B -->|"troca o vídeo"| Q{"Algum aluno já começou a aula?"}
     Q -->|"não"| C
     Q -->|"sim"| R["Avisa que a posição volta ao início e pede a confirmação"]
-    R --> G["Zera a posição salva e arquiva as decisões"]
+    R --> G["Zera a posição salva"]
     G --> H(["Quem já concluiu a aula continua concluído"])
 
     B -->|"remove aula"| I{"Algum aluno tem progresso nela?"}
@@ -267,7 +267,7 @@ Trocar o vídeo de uma aula que alguém já começou:
 - **Posição:** a de todos volta ao início, e isso não se desfaz. Quem já concluiu a aula ou o curso continua com eles concluídos, e "Continuar" leva à mesma aula de antes.
 - **Página aberta com o vídeo antigo:** ele continua tocando, e chegar ao fim dele conclui a aula. A posição não é mais salva, e a página avisa "O vídeo desta aula mudou", com o link para abrir a aula em outra aba.
 - **Perguntas com minuto:** o minuto fica, com "do vídeo anterior" e sem link. Se o vídeo antigo voltar, o link volta.
-- **Decisões da aula (M5):** são arquivadas, porque os minutos deixam de fazer sentido.
+- **Decisões da aula (M5):** deixam de aparecer e de pausar, porque os minutos são do vídeo antigo. Se ele voltar, elas voltam, com as respostas.
 
 ## 6. Responder dúvidas dos alunos (M3)
 
@@ -331,3 +331,7 @@ flowchart TD
 ```
 
 A pausa deve ficar logo antes de o vídeo explicar a escolha. Duas decisões ativas não podem ocupar o mesmo segundo. O minuto também pode ser digitado, para quando a prévia não carrega.
+
+- **Minuto:** `12:34` ou, a partir de uma hora, `1:02:30`. Não pode ser `0:00`.
+- **Texto:** a pergunta tem até 300 letras, e cada opção, até 120. Opções em branco são ignoradas, e duas não podem ser iguais.
+- **Clique duplo em "Salvar decisão":** cria uma decisão só.

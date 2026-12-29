@@ -1,0 +1,23 @@
+<%# locals: (decision:, prefix:) -%>
+<%# O que vale para a decisão inteira vem antes dos campos. -%>
+<% error = decision.errors[:base].first %>
+<%= tag.p error, class: "field__error", role: "alert", tabindex: -1, autofocus: true if error %>
+
+<%= render "ui/field", name: "minute", id: "#{prefix}_minute", label: "Minuto", value: decision.minute, autocomplete: "off",
+      hint: "Como no vídeo: 12:34, ou 1:02:30. Escolha o ponto logo antes de ele explicar a resposta.",
+      autofocus: decision.errors.empty? || decision.errors.include?(:video_second), error: decision.errors[:video_second].first %>
+
+<%= render "ui/text_area", name: "question", id: "#{prefix}_question", label: "Pergunta", value: decision.question, rows: 3,
+      hint: "Até 300 letras.", error: decision.errors.full_messages_for(:question).first %>
+
+<% options_error = decision.errors[:options].first || decision.errors[:"options.body"].first %>
+<%= tag.fieldset class: "editor-decision__fields", aria: { describedby: ("#{prefix}_options_error" if options_error) } do %>
+  <legend class="field__label">Opções</legend>
+  <p class="field__hint">De 2 a 4, com até 120 letras cada uma. Nenhuma aparece como a certa: quem responde é o vídeo.</p>
+  <%= tag.p options_error, id: "#{prefix}_options_error", class: "field__error" if options_error %>
+  <% texts = decision.typed_options %>
+  <% [ 4, texts.size ].max.times do |index| %>
+    <%= render "ui/field", name: "options[]", id: "#{prefix}_option_#{index + 1}", label: "Opção #{index + 1}", value: texts[index],
+          autocomplete: "off", autofocus: options_error.present? && index.zero? %>
+  <% end %>
+<% end %>

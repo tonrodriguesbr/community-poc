@@ -2,4 +2,5 @@
 <li id="lesson_<%= lesson.id %>_item" class="editor-lesson" data-id="<%= lesson.id %>" data-position-url="<%= manage_lesson_position_path(lesson) %>">
   <%= render "learning/manage/lessons/details", lesson:, focus: %>
   <%= render "learning/manage/sections/move", item: "lesson_#{lesson.id}" unless lesson.archived? %>
+  <%= turbo_frame_tag "lesson_#{lesson.id}_decisions", class: "editor-decisions" if lesson.video? && !lesson.archived? %>
 </li>

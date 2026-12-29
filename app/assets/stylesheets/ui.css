@@ -145,6 +145,57 @@
   transition: width var(--duration) var(--ease);
 }
 
+/* Quantas pessoas escolheram cada opção. */
+.choices {
+  padding: 1px 0 0;
+  list-style: none;
+}
+
+.choice {
+  display: grid;
+  gap: 8px;
+  margin-top: -1px;
+  padding: 14px 16px;
+  border: var(--border-dark);
+}
+
+.choice__description {
+  color: var(--paper);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.choice__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.choice__tag {
+  padding: 6px 10px;
+  border: 1px solid var(--mist-2);
+  color: var(--paper);
+}
+
+.choice__tag--chosen {
+  border-color: var(--blue);
+  background: var(--blue);
+}
+
+.choice__track {
+  height: 8px;
+  background: var(--ink-3);
+}
+
+.choice__bar {
+  height: 100%;
+  background: var(--mist-2);
+}
+
+.choice__bar--chosen {
+  background: var(--blue);
+}
+
 /* À vista em qualquer ponto da página: a pessoa pode estar lendo longe do formulário. */
 .session-notice {
   position: sticky;

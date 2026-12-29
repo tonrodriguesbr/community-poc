@@ -38,6 +38,9 @@ module Learning
       result || :stale
     end
 
+    # Conta a aula como começada, do início. Quem já tinha progresso continua como estava.
+    def self.start(user_id:, lesson:) = find_or_create_by!(user_id:, lesson:)
+
     # Conclui a aula e, se era a última pendente, o curso. Devolve false para quem não é matriculado.
     # A trava na matrícula põe em fila as duas últimas aulas concluídas ao mesmo tempo: sem ela,
     # cada uma veria a outra ainda pendente.

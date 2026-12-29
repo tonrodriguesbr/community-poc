@@ -1,0 +1,14 @@
+<%# locals: (lesson:, decision:) -%>
+<%# video_id é o vídeo desta página: se a aula trocar de vídeo com o formulário aberto, o minuto não serve mais. -%>
+<%= turbo_frame_tag "lesson_#{lesson.id}_new_decision", class: "editor-decisions__new" do %>
+  <%= form_with url: manage_lesson_decisions_path(lesson), class: "editor-form", html: { novalidate: true } do %>
+    <%= hidden_field_tag :submission_token, decision.submission_token, id: nil %>
+    <%= hidden_field_tag :video_id, decision.external_video_id || lesson.external_video_id, id: nil %>
+    <%= render "learning/manage/decisions/fields", decision:, prefix: "lesson_#{lesson.id}_new_decision" %>
+    <p class="editor-form__live">Os alunos deste curso verão esta decisão assim que você salvar.</p>
+    <div class="editor-form__actions">
+      <%= render "ui/button", label: "Salvar decisão", variant: :secondary %>
+      <%= render "ui/link_button", label: "Voltar", href: manage_lesson_decisions_path(lesson), variant: :text %>
+    </div>
+  <% end %>
+<% end %>

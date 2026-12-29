@@ -1,0 +1,17 @@
+<%# locals: (description:, chosen: false, note: nil, count: nil, total: nil) -%>
+<%# Uma opção e quantas pessoas a escolheram, em uma lista. Sem count, só a opção. note é mais uma etiqueta. -%>
+<li class="choice">
+  <p class="choice__description"><%= description %></p>
+  <% if chosen || note %>
+    <p class="choice__tags">
+      <% if chosen %><span class="label choice__tag choice__tag--chosen">Sua escolha</span><% end %>
+      <% if note %><span class="label choice__tag"><%= note %></span><% end %>
+    </p>
+  <% end %>
+  <% if count %>
+    <p class="label"><%= count %> de <%= total %></p>
+    <div class="choice__track" aria-hidden="true">
+      <%= tag.div class: [ "choice__bar", "choice__bar--chosen": chosen ], style: "width: #{count * 100.0 / total}%" %>
+    </div>
+  <% end %>
+</li>

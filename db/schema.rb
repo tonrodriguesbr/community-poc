@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -95,6 +95,39 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_200000) do
     t.string "topic"
     t.uuid "submission_token"
     t.index ["submission_token"], name: "index_learning_courses_on_submission_token", unique: true
+  end
+
+  create_table "learning_decision_answers", force: :cascade do |t|
+    t.bigint "decision_point_id", null: false
+    t.bigint "decision_option_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["decision_option_id"], name: "index_learning_decision_answers_on_decision_option_id"
+    t.index ["decision_point_id", "user_id"], name: "idx_on_decision_point_id_user_id_d672b77012", unique: true
+  end
+
+  create_table "learning_decision_options", force: :cascade do |t|
+    t.bigint "decision_point_id", null: false
+    t.string "body", null: false
+    t.integer "position", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["decision_point_id"], name: "index_learning_decision_options_on_decision_point_id"
+  end
+
+  create_table "learning_decision_points", force: :cascade do |t|
+    t.bigint "lesson_id", null: false
+    t.string "external_video_id", null: false
+    t.integer "video_second", null: false
+    t.text "question", null: false
+    t.datetime "archived_at"
+    t.uuid "submission_token"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["lesson_id", "external_video_id", "video_second"], name: "index_learning_decision_points_on_place", unique: true, where: "(archived_at IS NULL)"
+    t.index ["lesson_id"], name: "index_learning_decision_points_on_lesson_id"
+    t.index ["submission_token"], name: "index_learning_decision_points_on_submission_token", unique: true
   end
 
   create_table "learning_enrollments", force: :cascade do |t|
@@ -206,6 +239,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_200000) do
   add_foreign_key "identity_interests", "identity_users", column: "user_id"
   add_foreign_key "identity_sessions", "identity_users", column: "user_id"
   add_foreign_key "learning_course_instructors", "learning_courses", column: "course_id"
+  add_foreign_key "learning_decision_answers", "learning_decision_options", column: "decision_option_id"
+  add_foreign_key "learning_decision_answers", "learning_decision_points", column: "decision_point_id"
+  add_foreign_key "learning_decision_options", "learning_decision_points", column: "decision_point_id"
+  add_foreign_key "learning_decision_points", "learning_lessons", column: "lesson_id"
   add_foreign_key "learning_enrollments", "learning_courses", column: "course_id"
   add_foreign_key "learning_lesson_progresses", "learning_lessons", column: "lesson_id"
   add_foreign_key "learning_lessons", "learning_sections", column: "section_id"

@@ -9,6 +9,10 @@ scope module: :learning, format: false, constraints: { id: /\d+/ } do
     resource :completion, path: "conclusao", only: :create
   end
 
+  resources :decisions, path: "decisoes", only: [] do
+    resource :answer, path: "resposta", controller: "decision_answers", only: :create
+  end
+
   scope "gestao", module: :manage, as: :manage do
     resources :courses, path: "cursos", path_names: { new: "novo", edit: "editar" } do
       get :remove, path: "remover", on: :member
@@ -29,6 +33,7 @@ scope module: :learning, format: false, constraints: { id: /\d+/ } do
       get :remove, path: "remover", on: :member
       resource :archiving, path: "arquivamento", controller: "lesson_archivings", only: %i[ create destroy ]
       resource :position, path: "posicao", controller: "lesson_positions", only: :update
+      resources :decisions, path: "decisoes", path_names: { new: "nova" }, only: %i[ index new create ]
     end
     resource :video, only: :show
     resources :instructors, path: "instrutores", only: :index

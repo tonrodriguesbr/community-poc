@@ -1,0 +1,7 @@
+<% id = params[:decision_id].to_i %>
+<%= turbo_stream.replace "decision_#{id}" do %>
+  <div id="decision_<%= id %>" class="decision" data-learning--player-target="decision">
+    <p tabindex="-1" autofocus>Esta decisão saiu da aula</p>
+    <%= render "learning/decisions/resume", label: "Continuar" %>
+  </div>
+<% end %>

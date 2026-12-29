@@ -12,7 +12,7 @@ class Learning::ConcurrencyTest < ActiveSupport::TestCase
   setup { @course = create_course(sections: [ 2 ]) }
 
   teardown do
-    [ Learning::LessonProgress, Learning::Enrollment, Learning::Lesson, Learning::Section,
+    [ Learning::DecisionAnswer, Learning::DecisionOption, Learning::DecisionPoint, Learning::LessonProgress, Learning::Enrollment, Learning::Lesson, Learning::Section,
       Learning::CourseInstructor, Learning::Course ].each(&:delete_all)
   end
 
@@ -351,6 +351,77 @@ class Learning::ConcurrencyTest < ActiveSupport::TestCase
     end
 
     assert enrollment.reload.completed?
+  end
+
+  test "two answers at once from the same person keep the first" do
+    enroll(ANA, @course)
+    decision = add_decision(@course.first_lesson)
+
+    assert_equal [ :answered, :answered ], while_uncommitted(-> { choose(ANA, decision, 0) }) { choose(ANA, decision, 1) }
+    assert_equal [ decision.options.first.id ], decision.answers.pluck(:decision_option_id)
+    assert_equal 1, Learning::LessonProgress.count
+  end
+
+  test "the same decision form sent twice at once creates one decision" do
+    lesson, token = @course.first_lesson, SecureRandom.uuid
+    add = ->(question) { add_decision(Learning::Lesson.find(lesson.id), question:, token:) }
+
+    first, second = while_uncommitted(-> { add.("Um?") }) { add.("Dois?") }
+
+    assert_equal first, second
+    assert_equal [ [ "Dois?", 2 ] ], Learning::DecisionPoint.all.map { [ it.question, it.options.count ] }
+  end
+
+  test "two decisions sent at once to the same minute leave one" do
+    lesson = @course.first_lesson
+    add = ->(question) { add_decision(Learning::Lesson.find(lesson.id), question:) }
+
+    _, second = while_uncommitted(-> { add.("Um?") }) { add.("Dois?") }
+
+    assert_equal [ "Já existe uma decisão em 0:30" ], second.errors[:video_second]
+    assert_equal [ "Um?" ], Learning::DecisionPoint.pluck(:question)
+  end
+
+  test "an answer that arrives while the form is sent again does not end up in another question" do
+    enroll(ANA, @course)
+    lesson, token = @course.first_lesson, SecureRandom.uuid
+    decision = add_decision(lesson, token:)
+    rewrite = -> { add_decision(Learning::Lesson.find(lesson.id), question: "Outra?", token:) }
+
+    _, resent = while_uncommitted(-> { choose(ANA, decision) }) { rewrite.() }
+    assert resent.errors.of_kind?(:base, :answered)
+
+    Learning::DecisionAnswer.delete_all
+    seen = decision.reload.fingerprint
+    results = while_uncommitted(rewrite) do
+      Learning::DecisionPoint.find(decision.id).answer(user_id: ANA, option_id: decision.options.first.id, seen:)
+    end
+    assert_equal :changed, results.last
+    assert_empty Learning::DecisionAnswer.all
+  end
+
+  test "a lesson removed or swapped while someone answers a decision in it records nothing" do
+    enroll(ANA, @course)
+    first, second = @course.lessons.to_a
+    changes = {
+      first => -> { @course.remove_lesson(first) },
+      second => -> { second.revise(title: "Outro", link: "youtu.be/_G9wgHlFSQA", external_video_author: "Canal", confirmed_video_id: "_G9wgHlFSQA") }
+    }
+
+    changes.each do |lesson, change|
+      decision = Learning::DecisionPoint.find(add_decision(lesson).id)
+      create_lesson(@course.sections.first, position: 9)
+      option_id, seen = decision.options.first.id, decision.fingerprint
+
+      result = while_uncommitted(change) do
+        decision.answer(user_id: ANA, option_id:, seen:)
+      rescue ActiveRecord::RecordNotFound
+        :not_found
+      end
+      assert_equal :not_found, result.last
+      assert_empty Learning::DecisionAnswer.all
+      assert_empty Learning::LessonProgress.all
+    end
   end
 
   private

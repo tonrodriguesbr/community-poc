@@ -1,0 +1,7 @@
+<%# locals: (lesson:, enrollment:) -%>
+<%# O ID leva a aula: uma resposta atrasada não pode mudar a página de outra. -%>
+<% if enrollment %>
+  <div id="lesson_<%= lesson.id %>_completion" role="status">
+    <%= render "learning/lessons/completion", lesson:, enrollment: %>
+  </div>
+<% end %>

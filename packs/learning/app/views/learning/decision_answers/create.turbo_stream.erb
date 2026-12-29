@@ -1,0 +1,2 @@
+<% error = { changed: "Esta pergunta mudou. Escolha de novo.", invalid: "Escolha uma opção" }[@result] %>
+<%= turbo_stream.replace "decision_#{@decision.id}", partial: "learning/decisions/decision", locals: { decision: @decision, error:, focus: true } %>

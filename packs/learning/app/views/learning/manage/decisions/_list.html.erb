@@ -1,0 +1,8 @@
+<%# locals: (lesson:, focus: nil) -%>
+<ol id="lesson_<%= lesson.id %>_decision_list" class="editor-decisions__list">
+  <% lesson.current_decisions.each do |decision| %>
+    <li id="decision_<%= decision.id %>_item" class="editor-decision">
+      <%= render "learning/manage/decisions/details", decision:, focus: decision == focus %>
+    </li>
+  <% end %>
+</ol>

@@ -23,3 +23,5 @@ pt-BR:
         title: O título
         body: O texto
         external_video_author: O nome do canal
+      learning/decision_point:
+        question: A pergunta

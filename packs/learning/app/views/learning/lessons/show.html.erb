@@ -13,16 +13,13 @@
     </header>
 
     <% if @lesson.video? %>
-      <%= render "learning/lessons/video", lesson: @lesson, position: @position, asked: @asked, enrolled: @enrollment.present? %>
+      <%= render layout: "learning/lessons/video", locals: { lesson: @lesson, position: @position, asked: @asked, enrolled: @enrollment.present? } do %>
+        <%= render "learning/lessons/completion_status", lesson: @lesson, enrollment: @enrollment %>
+        <%= render "learning/decisions/list", decisions: @lesson.current_decisions %>
+      <% end %>
     <% else %>
       <%= render "learning/lessons/text", lesson: @lesson %>
-    <% end %>
-
-    <% if @enrollment %>
-      <%# O ID leva a aula: uma resposta atrasada não pode mudar a página de outra. %>
-      <div id="lesson_<%= @lesson.id %>_completion" role="status">
-        <%= render "learning/lessons/completion", lesson: @lesson, enrollment: @enrollment %>
-      </div>
+      <%= render "learning/lessons/completion_status", lesson: @lesson, enrollment: @enrollment %>
     <% end %>
 
     <%= render "slots/lesson_discussion", lesson_id: @lesson.id, course_id: @course.id %>

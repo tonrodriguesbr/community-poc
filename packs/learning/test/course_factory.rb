@@ -34,5 +34,16 @@ module CourseFactory
         external_video_author: "Canal", **)
     end
 
+    # Uma decisão como a da tela. Devolve a decisão, com os erros, se ela não foi salva.
+    def add_decision(lesson, minute: "0:30", question: "Que índice você criaria?", options: [ "B-tree", "GIN" ], video_id: lesson.external_video_id, **)
+      lesson.add_decision(minute:, question:, options:, video_id:, **)
+    end
+
+    # A pessoa escolhe a opção que está nesta posição, a partir de 0, na página como ela está agora.
+    def choose(user_id, decision, index = 0)
+      decision = Learning::DecisionPoint.find(decision.id)
+      decision.answer(user_id:, option_id: decision.options[index].id, seen: decision.fingerprint)
+    end
+
     def enroll(user_id, course) = course.enrollments.create!(user_id:)
 end
