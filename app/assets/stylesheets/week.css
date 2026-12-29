@@ -22,7 +22,7 @@
   letter-spacing: -.02em;
 }
 
-/* Colados: a linha de um bloco é a do outro. */
+/* Colados: a linha de um bloco é a do outro. O dourado não tem linha, e o bloco ao lado dele mantém a sua. */
 .week__blocks {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -38,7 +38,7 @@
   border: var(--border-dark);
 }
 
-.week__block + .week__block {
+.week__block:not(.week__block--main) + .week__block {
   border-top: 0;
 }
 
@@ -55,6 +55,11 @@
 
 .week__block .button--secondary {
   height: 44px;
+}
+
+/* 24px de cada lado, contando a borda transparente. */
+.week__block--main .button--ink {
+  padding-inline: 23px;
 }
 
 .week__summary {
@@ -247,7 +252,8 @@
   }
 }
 
-/* Em 375x667, é o que falta para o segundo botão caber inteiro. */
+/* Em 375x667, é o que falta para o segundo botão caber inteiro. A saudação fica em uma linha: com um nome
+   muito longo, termina em reticências, e o leitor de tela lê o nome inteiro. */
 @media (max-width: 799px) and (max-height: 700px) {
   .page:has(> .week) {
     padding-top: 16px;
@@ -255,6 +261,13 @@
 
   .week {
     gap: 20px;
+  }
+
+  .week__header h1 {
+    overflow: hidden;
+    font-size: 28px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
 
@@ -276,7 +289,7 @@
     padding: 32px;
   }
 
-  .week__block + .week__block {
+  .week__block:not(.week__block--main) + .week__block {
     border-top: var(--border-dark);
     border-left: 0;
   }
