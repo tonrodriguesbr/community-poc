@@ -1,5 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
+import { clock } from "controllers/learning/minute"
+import { Passing } from "controllers/learning/passing"
 import { LOAD_LIMIT, loadApi } from "controllers/learning/youtube"
 
 const SAVE_EVERY = 10_000 // ms
@@ -19,6 +21,14 @@ const PLAY_LIMIT = 3_000 // ms
 // A menos disto do ponto pedido, o salto já aconteceu.
 const ARRIVED = 5 // s
 
+// O YouTube não avisa quando o vídeo chega a um segundo: é preciso perguntar.
+const WATCH_EVERY = 250 // ms
+
+// Depois de pedir a pausa, o player ainda pode avisar que está tocando. Depois disto, foi a pessoa.
+const PAUSE_LIMIT = 1_000 // ms
+
+const TEXT_FIELDS = "textarea, [contenteditable], input:not([type=button], [type=submit], [type=checkbox], [type=radio])"
+
 // Guardado no navegador: quem espia o fim, sai e continua a aula depois também não a assistiu.
 const watchedStore = {
   read: key => {
@@ -33,18 +43,11 @@ const watchedStore = {
   }
 }
 
-// Como no servidor: 12:34, ou 1:02:30 a partir de uma hora.
-function clock(seconds) {
-  const two = number => String(number).padStart(2, "0")
-  const hours = Math.floor(seconds / 3600)
-  const minutes = Math.floor(seconds / 60) % 60
-  return hours > 0 ? `${hours}:${two(minutes)}:${two(seconds % 60)}` : `${minutes}:${two(seconds % 60)}`
-}
-
 // Toca o vídeo a partir do ponto salvo e envia a posição enquanto a pessoa assiste. O que gravar
 // é decisão do servidor. Uma falha no envio nunca chega ao player.
 export default class extends Controller {
-  static targets = [ "frame", "unavailable", "resumed", "return", "origin", "blocked", "blockedAt", "changed" ]
+  static targets = [ "frame", "unavailable", "resumed", "return", "origin", "blocked", "blockedAt", "changed",
+    "question", "decision", "place", "announcement" ]
   // Sem saveUrl, nada é enviado: quem ensina e não é matriculado só assiste.
   // saved é o ponto salvo. asked, só para quem vem de uma pergunta, é o trecho dela, onde o vídeo abre.
   static values = { videoId: String, saved: Number, asked: Number, saveUrl: String, completeUrl: String }
@@ -55,6 +58,7 @@ export default class extends Controller {
     // Quanto a pessoa assistiu desde o último salto, talvez em outra visita. Sem salto, não importa.
     this.watched = Number(watchedStore.read(this.watchedKey) ?? Infinity)
     this.loading = setTimeout(() => this.showUnavailable(), LOAD_LIMIT)
+    this.passing = new Passing()
 
     try {
       this.createPlayer(await loadApi())
@@ -90,6 +94,7 @@ export default class extends Controller {
       const start = this.reachable(this.askedValue)
       // Com start além do fim, o YouTube recomeçaria do zero.
       if (start !== this.askedValue) this.player.cueVideoById({ videoId: this.videoIdValue, startSeconds: start })
+      this.landing = { second: start }
       this.watched = 0
       this.offerReturn(this.savedValue, start)
     }
@@ -104,6 +109,7 @@ export default class extends Controller {
     clearTimeout(this.loading)
     clearTimeout(this.playing)
     clearInterval(this.timer)
+    clearInterval(this.watching)
     this.player?.destroy()
     this.player = undefined
     this.started = false
@@ -230,9 +236,14 @@ export default class extends Controller {
       return
     }
 
-    this.element.querySelector(".player").scrollIntoView({ block: "nearest" })
+    this.playerElement.scrollIntoView({ block: "nearest" })
     if (this.ready) this.moveTo(seconds)
     else this.wanted = seconds
+  }
+
+  // O minuto de uma decisão na lista: vai até lá, sem parar nela.
+  visit({ params: { second } }) {
+    this.seek({ detail: { seconds: second, videoId: this.videoIdValue } })
   }
 
   // O caminho de volta é para antes do primeiro salto: um segundo salto não o muda.
@@ -331,13 +342,17 @@ export default class extends Controller {
     if (this.failed) return
 
     this.countWatched(state === this.states.PLAYING)
+    if (state === this.states.PAUSED && this.stopped) this.stopped.paused = true
 
     // Antes de tocar, o player passa pelo tempo 0. Salvar ali apagaria o ponto onde a pessoa parou.
     if (state === this.states.PLAYING && !this.started) {
       this.started = true
       this.timer = setInterval(() => this.save(), SAVE_EVERY)
+      this.stopWhereItWasLeft()
     }
     if (!this.started) return
+
+    this.follow(state === this.states.PLAYING)
 
     if (state === this.states.PLAYING) this.ended = false
     if (state === this.states.PAUSED) this.save()
@@ -354,13 +369,17 @@ export default class extends Controller {
     if (!this.started || this.failed) return
     // Quem terminou recomeça do início.
     if (this.ended) return 0
+    // Quem sai com a pergunta aberta volta a ela.
+    if (this.stopped) return this.reachable(this.stopped.second)
 
     if (this.jump) {
       if (!this.hasArrived()) return
       this.jump = undefined
     }
 
-    return this.reachable(this.player.getCurrentTime())
+    // Quem já passou da pergunta, sem responder, não volta a ela: abre logo depois.
+    const seconds = this.reachable(this.player.getCurrentTime())
+    return this.pendingDecisions.some(({ second }) => second === seconds) ? this.reachable(seconds + 1) : seconds
   }
 
   hasArrived() {
@@ -438,8 +457,159 @@ export default class extends Controller {
   }
 
   jumpTo(seconds) {
+    if (this.stopped) this.putBack()
+    this.passing.forget()
+    this.landing = { second: seconds }
     // Até o salto acontecer, o player ainda responde o tempo antigo, que não pode ser salvo.
     this.jump = { to: seconds, deadline: Date.now() + 5_000 }
     this.player?.seekTo(seconds, true)
+  }
+
+  // As decisões: o vídeo para nas pendentes, e a pergunta abre logo abaixo dele. Tocar pelo próprio player
+  // sempre segue o vídeo.
+
+  // Na ordem do vídeo. O servidor tira a marca de pendente ao trocar o bloco de uma que foi respondida.
+  get pendingDecisions() {
+    return this.decisionTargets
+      .filter(({ dataset }) => dataset.pending === "true")
+      .map(element => ({ element, second: Number(element.dataset.second) }))
+      .sort((a, b) => a.second - b.second)
+  }
+
+  // O vídeo começou ou deixou de tocar.
+  follow(playing) {
+    clearInterval(this.watching)
+    if (!playing) return
+
+    if (this.stopped && !this.stopped.paused && Date.now() - this.stopped.at < PAUSE_LIMIT) {
+      this.player.pauseVideo()
+      return
+    }
+
+    this.passing.resume()
+    this.watching = setInterval(() => this.watch(), WATCH_EVERY)
+    // A pessoa tocou o vídeo pelo player, com a pergunta aberta.
+    if (this.stopped) this.stopAtNext(this.putBack())
+  }
+
+  watch() {
+    const time = this.player.getCurrentTime()
+    const passed = this.passing.advance(time, this.player.getPlaybackRate())
+    // Se o player demora a pausar, ele pode passar por outra. Ela espera a primeira, em stopAtNext.
+    if (passed && !this.stopped) this.stopAt(this.pendingDecisions.find(({ second }) => second > passed.from && second <= passed.to && second !== this.landing?.second))
+    this.land(time)
+  }
+
+  // Quem foi levado pela página até o segundo de uma decisão quer ver o trecho, e não parar nele. Quem segue o vídeo
+  // também não para de novo na mesma: ao pausar, o player recua um pouco. Vale até o vídeo passar dali.
+  land(time) {
+    if (!this.landing) return
+
+    const near = Math.abs(time - this.landing.second) < 1
+    if (near) this.landing.reached = true
+    else if (this.landing.reached) this.landing = undefined
+  }
+
+  // Saiu da página com a pergunta aberta: o vídeo abre no segundo dela, e ela volta assim que ele toca.
+  stopWhereItWasLeft() {
+    const time = this.player.getCurrentTime()
+    const isThere = time === 0 || Math.abs(time - this.savedValue) < 2
+    if (this.landing || !isThere) return
+
+    this.stopAt(this.pendingDecisions.find(({ second }) => second === this.savedValue))
+  }
+
+  // A velocidade pode passar por duas decisões seguidas antes da pausa.
+  stopAtNext(second) {
+    const { time } = this.passing
+    if (Math.abs(this.player.getCurrentTime() - time) >= 1) return
+
+    const next = this.pendingDecisions.find(each => each.second > second && each.second <= time)
+    this.stopAt(next)
+    return next
+  }
+
+  async stopAt(decision) {
+    if (!decision) return
+
+    const stopped = this.stopped = {
+      second: decision.second, at: Date.now(), paused: this.player.getPlayerState() === this.states.PAUSED
+    }
+    this.player.pauseVideo()
+
+    const field = document.activeElement
+    if (field?.matches(TEXT_FIELDS)) {
+      this.keepInPlace(field, () => this.showQuestion(decision.element))
+      this.announcementTarget.textContent = `O vídeo parou em uma decisão. ${this.headingOf(decision.element).textContent}`
+      return
+    }
+
+    this.showQuestion(decision.element)
+    // No iPhone, a página não consegue. A pergunta espera a pessoa sair, e tocar segue o vídeo.
+    if (document.fullscreenElement) await document.exitFullscreen().catch(() => {})
+    if (this.stopped === stopped) this.reveal(decision.element)
+  }
+
+  showQuestion(element) {
+    this.questionTarget.replaceChildren(element)
+    this.questionTarget.hidden = false
+  }
+
+  // Com parte da pergunta fora da tela, a página mostra o vídeo no topo e ela logo abaixo, e só passa do vídeo se
+  // nem a primeira opção couber.
+  reveal(element) {
+    const heading = this.headingOf(element)
+    const option = element.querySelector(".decision__option")
+    if (!this.isInView(this.questionTarget)) this.playerElement.scrollIntoView({ block: "start" })
+    if (!this.isInView(option)) option.scrollIntoView({ block: "nearest" })
+    heading.focus({ preventScroll: true })
+  }
+
+  // "Pular" e "Continuar". Nenhum fala com o servidor.
+  resume() {
+    if (!this.stopped || this.stopAtNext(this.putBack())) return
+
+    this.playerElement.scrollIntoView({ block: "nearest" })
+    this.player.playVideo()
+    clearTimeout(this.playing)
+    this.playing = setTimeout(() => this.askForTouch(this.moment), PLAY_LIMIT)
+  }
+
+  // A pergunta, ou a divisão que entrou no lugar dela, volta para a lista. Devolve o segundo dela.
+  putBack() {
+    const { second } = this.stopped
+    const element = this.questionTarget.firstElementChild
+    const hadFocus = element.contains(document.activeElement)
+
+    this.stopped = undefined
+    this.landing = { second, reached: true }
+    this.placeTargets.find(({ dataset }) => dataset.decision === element.id).append(element)
+    this.questionTarget.hidden = true
+    this.announcementTarget.textContent = ""
+    if (hadFocus) this.player.getIframe().focus({ preventScroll: true })
+    return second
+  }
+
+  // A pergunta entra acima de onde a pessoa escreve. Nem todo navegador segura a página sozinho.
+  keepInPlace(field, change) {
+    const top = field.getBoundingClientRect().top
+    change()
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const moved = field.getBoundingClientRect().top - top
+      if (Math.abs(moved) > 1) window.scrollBy(0, moved)
+    }))
+  }
+
+  headingOf(element) {
+    return element.querySelector("[tabindex='-1']")
+  }
+
+  isInView(element) {
+    const { top, bottom } = element.getBoundingClientRect()
+    return top >= 0 && bottom <= window.innerHeight
+  }
+
+  get playerElement() {
+    return this.element.querySelector(".player")
   }
 }

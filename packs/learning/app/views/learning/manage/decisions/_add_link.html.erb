@@ -1,0 +1,4 @@
+<%# locals: (lesson:) -%>
+<%= turbo_frame_tag "lesson_#{lesson.id}_new_decision", class: "editor-decisions__new" do %>
+  <%= link_to "Nova decisão", new_manage_lesson_decision_path(lesson), class: "button button--link button--secondary" %>
+<% end %>

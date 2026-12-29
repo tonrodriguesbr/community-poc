@@ -345,11 +345,13 @@ flowchart TD
     C -->|"sim"| A
     C -->|"não"| M{"É matriculada?"}
     M -->|"não, é instrutor ou admin"| A
-    M -->|"sim"| D["Pausa e mostra a pergunta com as opções"]
+    M -->|"sim"| D["Pausa e mostra a pergunta abaixo do vídeo"]
     D -->|"pula"| E(["O vídeo continua"])
     D -->|"escolhe"| F["Grava a escolha"]
     F --> G{"Gravou?"}
     G -->|"não"| H["Avisa e oferece tentar de novo ou pular"] --> D
+    G -->|"a pergunta mudou"| N["Mostra a pergunta atual, para escolher de novo"] --> D
+    G -->|"a decisão saiu da aula"| P["Avisa, e o vídeo pode continuar"] --> E
     G -->|"sim"| I["Mostra como os outros se dividiram"]
     I -->|"continuar"| E
 
@@ -357,19 +359,30 @@ flowchart TD
     classDef sistema fill:#2747d6,stroke:#2747d6,color:#f3f1eb
     classDef fim fill:#c2a060,stroke:#0f1114,color:#0f1114
     classDef erro fill:#b80f14,stroke:#b80f14,color:#f3f1eb
-    class D,I tela
+    class D,I,N,P tela
     class F sistema
     class A,E fim
     class H erro
 ```
 
+- **Onde a pergunta aparece:** logo abaixo do vídeo, que continua à vista. Se ela não couber na tela, a página rola até ela, e "Pular" e "Continuar" trazem o vídeo de volta.
 - **Não há certo ou errado na tela:** quem responde é o vídeo, logo depois da pausa.
 - **Pular:** tem o mesmo destaque que responder e não é registrado. A decisão volta a pausar só se a pessoa passar de novo por aquele minuto.
-- **Avançar o vídeo:** pular para um trecho depois da decisão não pausa.
-- **Escolha única:** depois de ver a divisão, não dá para trocar.
-- **Lista abaixo do vídeo:** mostra as decisões da aula. Dá para responder por ali, inclusive quando o vídeo não carrega.
-- **Concluir a aula:** não depende de responder.
-- **Instrutor e admin sem matrícula:** veem a divisão direto na lista, sem responder e sem pausa.
+- **Tocar pelo próprio player** com a pergunta aberta é o mesmo que pular.
+- **Avançar o vídeo:** pular para um trecho depois da decisão não pausa. Ir pela página até o minuto dela, por uma pergunta da discussão, também não.
+- **Duas decisões perto uma da outra:** aparecem uma de cada vez, na ordem do vídeo.
+- **Tela cheia:** o vídeo sai dela para mostrar a pergunta. No iPhone, a página não consegue: o vídeo só pausa, tocar de novo segue em frente, e a decisão fica na lista.
+- **Escrevendo na discussão:** o vídeo pausa, mas o cursor e a página não saem do lugar. O leitor de tela anuncia a pergunta.
+- **Sair com a pergunta aberta:** na volta, o vídeo abre no minuto dela, e ela aparece de novo ao tocar. Quem pulou volta para onde o vídeo estava.
+- **A escolha não chegou ao servidor:** a página avisa e oferece tentar de novo ou pular, com a opção ainda marcada. Se a sessão acabou, aparece o aviso de entrar de novo, e pular funciona.
+- **Escolha única:** depois de ver a divisão, não dá para trocar. Em outra aba, vale a primeira escolha.
+- **Divisão:** quantas pessoas escolheram cada opção, sem nomes. Quem é a primeira pessoa a responder vê só isso, sem barras. Antes de responder, nada dela chega à página.
+- **A pergunta mudou com a página aberta:** nada é gravado, e a pergunta atual aparece, para escolher de novo. Se só o minuto mudou, a escolha vale.
+- **Responder conta como começar a aula:** ela passa a ser a de "Continuar", do início.
+- **Lista abaixo do vídeo:** mostra as decisões da aula, na ordem do vídeo: as pendentes com as opções, as respondidas com a divisão. Dá para responder por ali, inclusive quando o vídeo não carrega, e o vídeo não pausa mais naquele minuto.
+- **Minuto de uma decisão:** leva o vídeo até lá sem pausar, com o caminho de volta. Aula sem decisões não mostra a lista.
+- **Concluir a aula:** não depende de responder. O tempo parado na pergunta não conta como assistido.
+- **Instrutor e admin sem matrícula:** veem a divisão direto na lista, sem responder e sem pausa. Sem respostas, a lista diz "Ninguém respondeu ainda".
 
 ## 9. Conversar no espaço geral (M3)
 

@@ -8,23 +8,8 @@
   <% end %>
   <ul class="causes">
     <% options.each do |option| %>
-      <% chosen = option == result.chosen_cause %>
-      <li class="choice">
-        <p class="choice__description"><%= option.description %></p>
-        <% if chosen || option == result.actual_cause %>
-          <p class="choice__tags">
-            <% if chosen %><span class="label choice__tag choice__tag--chosen">Sua escolha</span><% end %>
-            <% if option == result.actual_cause %><span class="label choice__tag">Causa real</span><% end %>
-          </p>
-        <% end %>
-        <% if comparison %>
-          <% count = comparison.choices[option.id] %>
-          <p class="label"><%= count %> de <%= comparison.total %></p>
-          <div class="choice__track" aria-hidden="true">
-            <%= tag.div class: [ "choice__bar", "choice__bar--chosen": chosen ], style: "width: #{count * 100.0 / comparison.total}%" %>
-          </div>
-        <% end %>
-      </li>
+      <%= render "ui/choice", description: option.description, chosen: option == result.chosen_cause,
+            note: ("Causa real" if option == result.actual_cause), count: comparison&.choices&.[](option.id), total: comparison&.total %>
     <% end %>
   </ul>
 </section>

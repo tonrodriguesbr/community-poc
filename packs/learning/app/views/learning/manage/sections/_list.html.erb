@@ -1,4 +1,4 @@
 <%# locals: (course:) -%>
 <ol id="course_sections" class="editor__sections">
-  <%= render partial: "learning/manage/sections/section", collection: course.sections.includes(:active_lessons, :archived_lessons), as: :section %>
+  <%= render partial: "learning/manage/sections/section", collection: course.sections.includes(:archived_lessons, active_lessons: :decision_points), as: :section %>
 </ol>

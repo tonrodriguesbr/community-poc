@@ -1,0 +1,14 @@
+<%# locals: (decisions:) -%>
+<%# Cada decisão tem o lugar dela aqui, e volta para ele quando o vídeo segue. -%>
+<% if decisions.any? %>
+  <section class="decisions" aria-labelledby="decisions_title">
+    <h2 id="decisions_title" class="decisions__title">Decisões da aula</h2>
+    <ol class="decisions__list">
+      <% decisions.each do |decision| %>
+        <li class="decisions__item" data-learning--player-target="place" data-decision="decision_<%= decision.id %>">
+          <%= render "learning/decisions/decision", decision: %>
+        </li>
+      <% end %>
+    </ol>
+  </section>
+<% end %>

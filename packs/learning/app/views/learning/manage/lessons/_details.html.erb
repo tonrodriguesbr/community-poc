@@ -8,6 +8,7 @@
     <% end %>
   <% else %>
     <%= render "learning/manage/courses/item_actions", name: lesson.title,
-          edit: edit_manage_lesson_path(lesson), remove: remove_manage_lesson_path(lesson) %>
+          edit: edit_manage_lesson_path(lesson), remove: remove_manage_lesson_path(lesson),
+          more: (render("learning/manage/decisions/link", lesson:) if lesson.video?) %>
   <% end %>
 <% end %>

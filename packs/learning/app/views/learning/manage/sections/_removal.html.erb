@@ -16,7 +16,7 @@
           consequence: "Algum aluno já tem progresso em uma das aulas dele, e perderia o que fez. Dá para arquivar as aulas: elas saem do curso para todos, e o módulo fica aqui, sem os alunos o verem." %>
   <% else %>
     <%= render "learning/manage/courses/removal", course:, last: obstacle == :last_lesson, changed:, lessons: section.lessons,
-          url: manage_section_path(section), label: "Remover módulo", question: "Remover o módulo “#{section.title}”?",
+          decisions: section.lessons.sum { it.decision_points.size }, url: manage_section_path(section), label: "Remover módulo", question: "Remover o módulo “#{section.title}”?",
           explanation: "O módulo “#{section.title}” não pode ser removido" %>
   <% end %>
 <% end %>

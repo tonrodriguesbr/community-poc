@@ -1,0 +1,20 @@
+<%# locals: (decision:, error: nil) -%>
+<%# Cada opção é um botão que envia. A escolhida fica também em option_id, para ir de novo se o envio falhar. -%>
+<%= form_with url: decision_answer_path(decision), class: "decision__form", data: {
+      controller: "learning--choice",
+      action: "submit->learning--choice#choose turbo:before-fetch-response->learning--choice#check
+               turbo:fetch-request-error->learning--choice#fail turbo:submit-end->learning--choice#finish".squish } do %>
+  <%= hidden_field_tag :seen, decision.fingerprint, id: nil %>
+  <%= hidden_field_tag :option_id, nil, id: nil, data: { learning__choice_target: "chosen" } %>
+  <%= tag.p error, class: "field__error", role: "alert" if error %>
+  <div class="decision__options" role="group" aria-labelledby="decision_<%= decision.id %>_question">
+    <% decision.options.each do |option| %>
+      <%= tag.button option.body, type: "submit", name: "option_id", value: option.id, class: "decision__option",
+            data: { learning__choice_target: "option" } %>
+    <% end %>
+  </div>
+  <div class="decision__failed" role="alert" hidden data-learning--choice-target="failed">
+    <p class="field__error">Não foi possível gravar sua escolha</p>
+    <%= render "ui/button", label: "Tentar de novo", variant: :secondary, data: { learning__choice_target: "retry" } %>
+  </div>
+<% end %>

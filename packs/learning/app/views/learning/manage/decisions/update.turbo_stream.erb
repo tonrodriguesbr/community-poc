@@ -1,0 +1,6 @@
+<% if @decision.errors.any? %>
+  <%= turbo_stream.replace "decision_#{@decision.id}", partial: "learning/manage/decisions/edit_form", locals: { decision: @decision, lesson: @lesson } %>
+<% else %>
+  <%= turbo_stream.replace "decision_#{@decision.id}", partial: "learning/manage/decisions/details", locals: { decision: @decision, focus: true } %>
+  <%= render "learning/manage/decisions/refresh", lesson: @lesson %>
+<% end %>

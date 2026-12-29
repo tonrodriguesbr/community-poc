@@ -31,9 +31,12 @@ export default class extends Controller {
   }
 
   // Um formulário abriu ou fechou no bloco dele, e o link usado saiu da tela com o foco. Quem abre um
-  // formulário já vai para o primeiro campo, pelo autofocus.
+  // formulário já vai para o primeiro campo, pelo autofocus. Um bloco que esvaziou devolve o foco a quem o abre.
   arrive({ target }) {
-    if (document.activeElement === document.body) target.querySelector("a, button")?.focus()
+    if (document.activeElement !== document.body) return
+
+    const next = target.querySelector("a, button") ?? this.element.querySelector(`[data-turbo-frame="${target.id}"]`)
+    next?.focus()
   }
 
   // O que fosse digitado entre o envio e a resposta sumiria com o formulário. O foco sai do campo porque o
@@ -65,11 +68,12 @@ export default class extends Controller {
   }
 
   // Quando a lista do editor é atualizada, um bloco com um formulário aberto fica como está, e uma linha que
-  // saiu dela só some se ninguém estiver escrevendo nela.
+  // saiu dela só some se ninguém estiver escrevendo nela. As decisões abertas de uma aula também ficam.
   keepOpen(event) {
     const { target, detail: { newElement } } = event
-    const canHoldForm = !newElement || target.matches("turbo-frame")
-    if (canHoldForm && target.querySelector(".editor-form")) event.preventDefault()
+    const isFrame = target.matches("turbo-frame")
+    const holdsForm = (!newElement || isFrame) && target.querySelector(".editor-form")
+    if (holdsForm || (newElement && isFrame && target.querySelector(".editor-decisions__list"))) event.preventDefault()
   }
 
   // Só um envio que grava deixa a dúvida se foi salvo.

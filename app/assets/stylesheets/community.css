@@ -297,7 +297,7 @@
   gap: 8px 16px;
 }
 
-/* O minuto do vídeo: em uma pergunta, e no formulário dela. */
+/* O minuto do vídeo: em uma pergunta, e no formulário dela. A etiqueta está em ui.css. */
 .minute {
   display: grid;
   gap: 8px;
@@ -308,25 +308,6 @@
   display: flex;
   align-items: center;
   gap: 16px;
-}
-
-.minute__label {
-  padding: 6px 10px;
-  border: 1px solid var(--gold);
-  background: transparent;
-  color: var(--paper);
-  text-decoration: none;
-}
-
-:is(button, a).minute__label {
-  /* Acima do link que cobre o item da lista. */
-  position: relative;
-  z-index: 1;
-  cursor: pointer;
-}
-
-:is(button, a).minute__label:hover {
-  background: var(--ink-3);
 }
 
 /* De um vídeo que a aula não tem mais: sem link, e sem o dourado de ação. */

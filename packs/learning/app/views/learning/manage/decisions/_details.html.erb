@@ -1,0 +1,8 @@
+<%# locals: (decision:, focus: false) -%>
+<%= turbo_frame_tag "decision_#{decision.id}", class: "editor-decision__details" do %>
+  <p class="label"><%= Learning.minute(decision.video_second) %></p>
+  <%= tag.p decision.question, id: "decision_#{decision.id}_title", class: "editor-decision__question", tabindex: -1, autofocus: focus %>
+  <%= render "learning/manage/decisions/options", decision: %>
+  <%= render "learning/manage/courses/item_actions", name: "a decisão em #{Learning.minute(decision.video_second)}",
+        edit: edit_manage_decision_path(decision), remove: remove_manage_decision_path(decision) %>
+<% end %>

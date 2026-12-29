@@ -152,8 +152,8 @@ O padrão a guardar: quanto maior o título, mais apertadas as letras; quanto me
 | Primeiro acesso | Uma etapa por tela, com barra de progresso; ao lado, cartão `paper` que mostra como a comunidade vai ver a pessoa. "Preencher depois" sempre visível |
 | Incidente: pistas | Grade colada, com tipo em rótulo mono e título; aberta, o conteúdo aparece em Geist Mono sobre `ink-2`, com rolagem própria |
 | Incidente: resultado | Causa real em bloco `paper`; a escolha da pessoa com etiqueta `blue`, certa ou não |
-| Divisão das escolhas | Barras horizontais retas, com a contagem em mono: `3 DE 8`; `blue` na opção da pessoa, `mist-2` nas outras |
-| Decisão no vídeo | Painel `ink` sobre o vídeo pausado, com as opções em linhas de 1px; "Pular" tem o mesmo tamanho das opções |
+| Divisão das escolhas | Barras horizontais retas, com a contagem em mono: `3 DE 8`; `blue` na opção da pessoa, `mist-2` nas outras. Se só ela respondeu, as opções sem barras |
+| Decisão no vídeo | Bloco com linha de 1px logo abaixo do vídeo pausado, que continua à vista: nada pode ficar sobre o player. O minuto em rótulo mono, a pergunta e as opções em linhas de 1px; "Pular" e "Continuar" têm o mesmo tamanho das opções. Sem `gold` nas opções, que é de concluir a aula. A lista "Decisões da aula" fica entre o botão de concluir e a discussão, separada por linha, com o minuto na etiqueta dele. No editor, as decisões abrem sobre `ink-2`, abaixo da aula |
 | Desafio | Restrição em etiqueta mono com borda `gold`: `SEM REDIS`; a solução da pessoa e a outra em duas colunas, empilhadas em tela estreita |
 
 **Tom do incidente, da decisão e do desafio:** ferramenta de trabalho, não jogo. Sem confete, medalha, contador de sequência ou mascote, e sem `error` para um diagnóstico diferente da causa real.

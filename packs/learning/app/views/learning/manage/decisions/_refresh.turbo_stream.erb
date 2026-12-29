@@ -1,0 +1,8 @@
+<%# locals: (lesson:, focus: nil) -%>
+<%# A lista na ordem atual, também com o que outra pessoa mudou. morph não recria as linhas, e um formulário aberto
+    em uma delas fica, por learning--writing#keepOpen. -%>
+<% lesson.reload %>
+<%= turbo_stream.replace "lesson_#{lesson.id}_decision_list", method: :morph, partial: "learning/manage/decisions/list",
+      formats: :html, locals: { lesson:, focus: } %>
+<%= turbo_stream.replace "lesson_#{lesson.id}_previous_decisions", partial: "learning/manage/decisions/previous", formats: :html, locals: { lesson: } %>
+<%= turbo_stream.replace "lesson_#{lesson.id}_decisions_link", partial: "learning/manage/decisions/link", formats: :html, locals: { lesson: } %>

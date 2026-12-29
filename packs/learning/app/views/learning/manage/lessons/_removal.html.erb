@@ -7,7 +7,7 @@
           consequence: "Algum aluno já tem progresso nela, e perderia o que fez. Dá para arquivar: ela sai do curso para todos." %>
   <% else %>
     <%= render "learning/manage/courses/removal", course:, last: obstacle == :last_lesson, url: manage_lesson_path(lesson),
-          label: "Remover aula", question: "Remover a aula “#{lesson.title}”?",
+          decisions: lesson.decision_points.size, label: "Remover aula", question: "Remover a aula “#{lesson.title}”?",
           explanation: "A aula “#{lesson.title}” não pode ser removida" %>
   <% end %>
 <% end %>

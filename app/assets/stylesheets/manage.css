@@ -233,17 +233,99 @@
 }
 
 /* Um formulário ou uma confirmação usa a largura toda, com o número acima. */
-.editor-section__lessons > .editor-lesson:has(.editor-form, .editor-confirmation),
+.editor-section__lessons > .editor-lesson:has(> .editor-lesson__details :is(.editor-form, .editor-confirmation)),
 .editor-section__top:has(.editor-form, .editor-confirmation) {
   grid-template-columns: minmax(0, 1fr);
 }
 
-.editor-lesson:has(.editor-form, .editor-confirmation) {
+.editor-lesson:has(> .editor-lesson__details :is(.editor-form, .editor-confirmation)) {
   row-gap: 16px;
 }
 
-.editor-lesson:has(.editor-form, .editor-confirmation) > .move {
+.editor-lesson:has(> .editor-lesson__details :is(.editor-form, .editor-confirmation)) > .move {
   grid-column: 1;
+}
+
+/* As decisões de uma aula, abaixo dela. Fechado, o bloco fica vazio e não ocupa espaço. */
+.editor-decisions:has(*) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-column: 1 / -1;
+  gap: 16px;
+  margin: 8px 0 12px;
+  padding: 20px;
+  border: var(--border-dark);
+}
+
+.editor-decisions__title {
+  color: var(--paper);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.editor-decisions__list {
+  padding: 0;
+  border-top: var(--border-dark);
+  list-style: none;
+}
+
+.editor-decisions__list:not(:has(li)),
+.editor-decisions__list:has(li) + .editor-decisions__none,
+.editor-decisions__previous:empty {
+  display: none;
+}
+
+.editor-decisions__previous {
+  font-size: 14px;
+}
+
+.editor-decision {
+  padding: 12px 0;
+  border-bottom: var(--border-dark);
+}
+
+.editor-decision__details,
+.editor-decisions__new {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  justify-items: start;
+}
+
+:is(.editor-decision__details, .editor-decisions__new) > :is(.editor-form, .editor-confirmation) {
+  justify-self: stretch;
+}
+
+.editor-decision__question {
+  color: var(--paper);
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-line;
+}
+
+.editor-decision__options {
+  padding-left: 20px;
+  font-size: 14px;
+}
+
+.editor-decision__fixed {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.editor-decision__fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.editor-decision__fields > legend {
+  padding: 0;
 }
 
 .editor-lesson__title {

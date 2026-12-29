@@ -1,0 +1,3 @@
+<%# locals: (lesson:) -%>
+<% count = lesson.previous_decisions.size %>
+<p id="lesson_<%= lesson.id %>_previous_decisions" class="editor-decisions__previous"><%= count == 1 ? "1 decisão é do vídeo anterior e não aparece na aula. Se ele voltar, ela volta." : "#{count} decisões são do vídeo anterior e não aparecem na aula. Se ele voltar, elas voltam." if count.positive? %></p>

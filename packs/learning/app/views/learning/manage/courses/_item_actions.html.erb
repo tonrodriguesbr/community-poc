@@ -1,5 +1,6 @@
-<%# locals: (edit:, remove:, name:) -%>
+<%# locals: (edit:, remove:, name:, more: nil) -%>
 <p class="item-actions">
   <%= link_to edit, class: "button button--link button--text" do %>Editar<span class="visually-hidden"> <%= name %></span><% end %>
   <%= link_to remove, class: "button button--link button--text" do %>Remover<span class="visually-hidden"> <%= name %></span><% end %>
+  <%= more %>
 </p>

@@ -5,3 +5,5 @@
     <%= render "learning/manage/lessons/details", lesson: @lesson, focus: true %>
   <% end %>
 <% end %>
+<%# As decisões abertas abaixo da aula eram do vídeo que saiu. %>
+<%= render "learning/manage/decisions/refresh", lesson: @lesson if @lesson.errors.none? && @lesson.saved_change_to_external_video_id? %>

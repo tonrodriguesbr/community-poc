@@ -1,0 +1,10 @@
+<%# locals: (lesson:) -%>
+<%# As decisões de uma aula, abertas abaixo dela no editor. "Fechar" esvazia o bloco. -%>
+<%= turbo_frame_tag "lesson_#{lesson.id}_decisions", class: "editor-decisions" do %>
+  <%= tag.h5 "Decisões no vídeo", class: "editor-decisions__title", tabindex: -1, autofocus: true %>
+  <%= render "learning/manage/decisions/list", lesson: %>
+  <p class="editor-decisions__none">Nenhuma decisão ainda. O vídeo para no minuto que você escolher, a pessoa responde ou pula, e segue para ouvir a resposta.</p>
+  <%= render "learning/manage/decisions/previous", lesson: %>
+  <%= render "learning/manage/decisions/add_link", lesson: %>
+  <p><%= render "ui/link_button", label: "Fechar decisões", href: manage_course_path(lesson.course), variant: :text %></p>
+<% end %>
