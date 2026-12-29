@@ -495,7 +495,8 @@ export default class extends Controller {
   watch() {
     const time = this.player.getCurrentTime()
     const passed = this.passing.advance(time, this.player.getPlaybackRate())
-    if (passed) this.stopAt(this.pendingDecisions.find(({ second }) => second > passed.from && second <= passed.to && second !== this.landing?.second))
+    // Se o player demora a pausar, ele pode passar por outra. Ela espera a primeira, em stopAtNext.
+    if (passed && !this.stopped) this.stopAt(this.pendingDecisions.find(({ second }) => second > passed.from && second <= passed.to && second !== this.landing?.second))
     this.land(time)
   }
 

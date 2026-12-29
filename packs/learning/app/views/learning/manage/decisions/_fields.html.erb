@@ -33,7 +33,7 @@
 
 <% if answered %>
   <div class="editor-decision__fixed">
-    <p><%= "Alguém já respondeu a esta decisão. " unless error %>Só o minuto pode mudar: a pergunta e as opções ficam como os alunos as leram.</p>
+    <% unless decision.archived? %><p><%= "Alguém já respondeu a esta decisão. " unless error %>Só o minuto pode mudar: a pergunta e as opções ficam como os alunos as leram.</p><% end %>
     <p class="editor-decision__question"><%= decision.question %></p>
     <%= render "learning/manage/decisions/options", decision: %>
   </div>

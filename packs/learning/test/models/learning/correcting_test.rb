@@ -148,6 +148,8 @@ class Learning::CorrectingTest < ActiveSupport::TestCase
     add_decision(lesson)
 
     assert_predicate send_form.(OTHER_VIDEO), :swap_unconfirmed?
+    as_text = section.add_lesson(token:, kind: "text", title: "Nova", body: "Texto")
+    assert_equal [ "Esta aula tem decisões no vídeo, e o tipo não pode mais mudar" ], as_text.errors[:kind]
     assert_equal "dQw4w9WgXcQ", fresh(lesson).external_video_id
   end
 

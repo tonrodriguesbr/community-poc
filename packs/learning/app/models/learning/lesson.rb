@@ -124,7 +124,11 @@ module Learning
       # O progresso é do conteúdo que o aluno viu: a posição de um vídeo não serve para outro.
       def keep_what_was_started
         if kind_changed?
-          errors.add(:kind, "Algum aluno já tem progresso nesta aula, e o tipo não pode mais mudar") if started?
+          if started?
+            errors.add(:kind, "Algum aluno já tem progresso nesta aula, e o tipo não pode mais mudar")
+          elsif decision_points.any?
+            errors.add(:kind, "Esta aula tem decisões no vídeo, e o tipo não pode mais mudar")
+          end
         elsif swaps_video? && external_video_id != @confirmed_video_id
           if started?
             errors.add(:external_video_id, :unconfirmed_swap, message: "Algum aluno já começou esta aula com outro vídeo")

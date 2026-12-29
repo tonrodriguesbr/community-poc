@@ -177,6 +177,18 @@ class Learning::DecisionPointTest < ActiveSupport::TestCase
     assert_equal [ 300, "Que índice você criaria?", [ 0, 1 ] ], decision.reload.then { [ it.video_second, it.question, counts_for(ANA, it) ] }
   end
 
+  test "a decision archived after someone answered it says so, whatever is sent" do
+    enroll(ANA, @course)
+    token = SecureRandom.uuid
+    decision = add_decision(@lesson, token:)
+    choose(ANA, decision)
+    decision.archive
+
+    resent = add_decision(@lesson, token:, question: "Outra?", options: %w[ Sim Não ])
+    revised = Learning::DecisionPoint.find(decision.id).tap { it.revise(minute: "5:00", question: "Outra?", options: %w[ Sim Não ]) }
+    [ resent, revised ].each { assert_equal [ "Esta decisão foi arquivada" ], it.errors[:base] }
+  end
+
   test "a decision that was archived, or is of a video the lesson no longer has, is not revised" do
     archived, of_old_video = add_decision(@lesson), add_decision(@other_lesson)
     archived.update!(archived_at: Time.current)

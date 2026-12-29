@@ -179,7 +179,7 @@ module Learning
       end
 
       def keep_what_was_answered
-        errors.add(:base, :answered, message: "Alguém já respondeu a esta decisão") if @refused_text
+        errors.add(:base, :answered, message: "Alguém já respondeu a esta decisão") if @refused_text && !archived?
       end
 
       def keep_what_was_archived
