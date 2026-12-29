@@ -1,1 +1,6 @@
-<%= render "learning/manage/lessons/removal", lesson: @lesson, course: @course, obstacle: @obstacle %>
+<%# Outra pessoa pode tê-la arquivado com esta página aberta. %>
+<% if @lesson.archived? %>
+  <%= render "learning/manage/lessons/details", lesson: @lesson, focus: true %>
+<% else %>
+  <%= render "learning/manage/lessons/removal", lesson: @lesson, course: @course %>
+<% end %>

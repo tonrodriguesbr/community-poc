@@ -364,7 +364,8 @@ Community::Question.transaction do
     question = if data[:topic]
       Community::Question.publish(user_id:, topic: data[:topic], body:)
     elsif lesson = Learning.lesson_by_title(data[:lesson])
-      Community::Question.ask(user_id:, lesson_id: lesson.id, body:, video_second: data[:at_second])
+      Community::Question.ask(user_id:, lesson_id: lesson.id, body:, video_second: data[:at_second],
+        external_video_id: lesson.external_video_id)
     end
     # Uma aula que mudou de título fica sem a pergunta.
     next unless question&.previously_new_record?

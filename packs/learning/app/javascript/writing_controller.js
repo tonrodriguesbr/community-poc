@@ -64,6 +64,14 @@ export default class extends Controller {
     }
   }
 
+  // Quando a lista do editor é atualizada, um bloco com um formulário aberto fica como está, e uma linha que
+  // saiu dela só some se ninguém estiver escrevendo nela.
+  keepOpen(event) {
+    const { target, detail: { newElement } } = event
+    const canHoldForm = !newElement || target.matches("turbo-frame")
+    if (canHoldForm && target.querySelector(".editor-form")) event.preventDefault()
+  }
+
   // Só um envio que grava deixa a dúvida se foi salvo.
   noticeFor(target) {
     return target.matches("form:not([method=get])") ? this.failedTarget : this.unavailableTarget

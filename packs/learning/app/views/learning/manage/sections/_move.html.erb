@@ -1,0 +1,11 @@
+<%# locals: (item:) -%>
+<%# Mudar de lugar: arrastar ou, também pelo teclado, uma posição por vez. item é "lesson_3" ou "section_2", e o
+    nome de cada botão se completa com o título que estiver na tela. Fica fora do bloco que vira formulário,
+    para dar para mover com ele aberto. -%>
+<div class="move">
+  <span class="move__handle" title="Arraste para mudar de lugar" aria-hidden="true" data-action="pointerdown->learning--order#grab">⋮⋮</span>
+  <%= tag.button "Subir", type: "button", id: "#{item}_up", class: "button button--text move__up",
+        aria: { labelledby: "#{item}_up #{item}_title" }, data: { action: "learning--order#up" } %>
+  <%= tag.button "Descer", type: "button", id: "#{item}_down", class: "button button--text move__down",
+        aria: { labelledby: "#{item}_down #{item}_title" }, data: { action: "learning--order#down" } %>
+</div>

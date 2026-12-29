@@ -44,6 +44,9 @@ module Community
     # Quantas pessoas têm pergunta sem nenhuma resposta, sem contar quem está olhando.
     def people_waiting(except:) = place.unanswered.where.not(user_id: except).distinct.count(:user_id)
 
+    # Quantas perguntas não têm nenhuma resposta, também as da própria pessoa: é o que a lista filtrada mostra.
+    def unanswered_count = place.unanswered.count
+
     # Depois da última página, vale a última: ela muda quando uma conversa sai do filtro.
     def page = [ requested_page, last_page ].min
 

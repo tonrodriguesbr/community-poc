@@ -1,9 +1,20 @@
 <%# locals: (section:, focus: false, **) -%>
-<li id="section_<%= section.id %>_item" class="editor-section">
-  <%= render "learning/manage/sections/heading", section:, focus: %>
+<li id="section_<%= section.id %>_item" class="editor-section" data-id="<%= section.id %>" data-position-url="<%= manage_section_position_path(section) %>">
+  <div class="editor-section__top">
+    <%= render "learning/manage/sections/heading", section:, focus: %>
+    <%= render "learning/manage/sections/move", item: "section_#{section.id}" %>
+  </div>
   <ol id="section_<%= section.id %>_lessons" class="editor-section__lessons">
-    <%= render partial: "learning/manage/lessons/lesson", collection: section.lessons, as: :lesson %>
+    <%= render partial: "learning/manage/lessons/lesson", collection: section.active_lessons, as: :lesson %>
   </ol>
+  <%# O CSS mostra só o aviso que vale. %>
   <p class="editor-section__none">Nenhuma aula ainda</p>
+  <p class="editor-section__hidden">Só aulas arquivadas: os alunos não veem este módulo</p>
   <%= render "learning/manage/lessons/add_link", section: %>
+  <div class="editor-section__archived">
+    <p id="section_<%= section.id %>_archived_label" class="label">Arquivadas</p>
+    <ul id="section_<%= section.id %>_archived" class="editor-section__lessons" aria-labelledby="section_<%= section.id %>_archived_label">
+      <%= render partial: "learning/manage/lessons/lesson", collection: section.archived_lessons, as: :lesson %>
+    </ul>
+  </div>
 </li>

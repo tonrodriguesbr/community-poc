@@ -2,9 +2,20 @@
 <%= turbo_frame_tag "lesson_#{lesson.id}", class: "editor-lesson__details" do %>
   <%= form_with url: manage_lesson_path(lesson), method: :patch, class: "editor-form", html: { novalidate: true } do %>
     <%= render "learning/manage/lessons/fields", lesson:, prefix: "lesson_#{lesson.id}", kinds: [ lesson.kind ] %>
-    <p class="editor-form__live">O curso está publicado: os alunos verão a mudança assim que você salvar.</p>
+    <p class="editor-form__live">Os alunos deste curso verão a mudança assim que você salvar.</p>
+    <% if lesson.swap_unconfirmed? %>
+      <%# O botão confirma o vídeo que a pessoa vê agora. Se ela mudar o link de novo, o servidor pergunta de novo. %>
+      <p class="notice" role="alert">
+        Nada foi salvo ainda. Trocar o vídeo volta ao início a posição de quem já começou esta aula, e isso não se desfaz.
+        Quem já a concluiu continua com ela concluída.
+      </p>
+    <% end %>
     <div class="editor-form__actions">
-      <%= render "ui/button", label: "Salvar aula", variant: :secondary %>
+      <% if lesson.swap_unconfirmed? %>
+        <%= render "ui/button", label: "Trocar o vídeo e salvar", variant: :secondary, name: "confirmed_video_id", value: lesson.external_video_id %>
+      <% else %>
+        <%= render "ui/button", label: "Salvar aula", variant: :secondary %>
+      <% end %>
       <%= render "ui/link_button", label: "Voltar", href: manage_course_path(lesson.course), variant: :text %>
     </div>
   <% end %>

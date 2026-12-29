@@ -238,11 +238,12 @@ flowchart TD
 - **Vídeo que termina logo depois de um salto:** com menos de 1 minuto assistido, não conclui a aula nem volta a posição ao início. A conta continua se a pessoa sair e voltar à aula no mesmo navegador.
 - **O navegador não deixou tocar:** depois de 3 segundos, a página pede um toque no vídeo, que abre no mesmo minuto.
 - **Selo Instrutor:** aparece ao lado do nome de quem ensina naquele curso, na pergunta e na resposta. Quem deixa de ensinar perde o selo, e o texto fica.
+- **Vídeo trocado depois da pergunta:** o minuto aparece com "do vídeo anterior", sem link. Se a página ainda toca o vídeo antigo, uma pergunta com minuto é recusada, e o texto fica: dá para tirar o minuto ou abrir a aula de novo.
 - **Editar a pergunta:** muda só o texto. A aula e o minuto ficam, porque as respostas falam daquele trecho.
 - **Texto apagado durante a edição:** o aviso aparece acima do campo, e o que a pessoa escreveu continua à vista. No espaço geral, também.
-- **Publicar o mesmo texto de novo:** na mesma aula e no mesmo minuto, abre a pergunta que já existe.
+- **Publicar o mesmo texto de novo:** na mesma aula e no mesmo minuto do mesmo vídeo, abre a pergunta que já existe.
 - **Sessão encerrada com a aula aberta:** o vídeo, a discussão e o texto ficam, com o aviso e o link para entrar em outra aba. Vale também ao concluir a aula.
-- **Aula removida com a página aberta:** "Concluir aula" e "Perguntar" dizem que ela não existe mais. A página e o texto ficam.
+- **Aula removida ou arquivada com a página aberta:** "Concluir aula" e "Perguntar" dizem que ela saiu do curso. A página e o texto ficam.
 - **Discussão fora do ar:** só o espaço dela mostra o aviso.
 
 ## 6. Ajudar outras pessoas (M3)
@@ -279,7 +280,7 @@ flowchart TD
 
 - **Pergunta aberta pelo fórum:** tem o mesmo endereço de qualquer conversa e tudo o que o espaço geral oferece, com um link para a aula e a lista do fórum ao lado. O minuto é um link que abre a aula naquele trecho.
 - **Fórum vazio ou tudo respondido:** o primeiro explica que as perguntas nascem nas aulas; o segundo aparece com o filtro "Sem resposta".
-- **Aula que não existe mais:** a pergunta continua no fórum, com "Aula removida" no lugar do link.
+- **Aula removida ou arquivada:** a pergunta continua no fórum, com "Aula removida" no lugar do link.
 - **Conversas na página do curso:** são duas. Primeiro as perguntas sem resposta e depois as outras, sempre da mais recente para a mais antiga. Se o fórum estiver vazio, aparece só o link para abri-lo.
 - **Aviso no catálogo:** "2 pessoas esperando ajuda no fórum" conta pessoas, não perguntas: quem tem duas perguntas sem resposta conta uma vez, e a própria pessoa não entra. Se não houver ninguém, o aviso não aparece.
 - **Comunidade fora do ar:** a página do curso e o catálogo aparecem sem os dois, e sem mensagem de erro.

@@ -52,7 +52,7 @@ flowchart TD
 
     F --> G["Adiciona módulo"] --> F
     F --> H["Adiciona aula a um módulo"] --> I(["Ver fluxo 3"])
-    F --> J["Arrasta para reordenar"]
+    F --> J["Arrasta, ou usa Subir e Descer"]
     J --> K["Salva a nova ordem"]
     K --> L{"Salvou?"}
     L -->|"sim"| F
@@ -78,6 +78,16 @@ A busca só encontra quem já tem conta, por parte do nome, sem diferenciar mai�
 
 No editor, cada formulário abre no próprio lugar, e uma ação troca só o que mudou: dá para adicionar um módulo no meio de uma aula sem perder o texto. Vale o mesmo cuidado com reenvio, falha e sessão. O título de um módulo tem até 120 letras. Com duas pessoas adicionando ao mesmo tempo, as duas coisas ficam.
 
+**Mudar a ordem** de um módulo ou de uma aula:
+
+- **Arrastar:** pela alça ao lado do título, com o mouse ou com o dedo. Fora dela, a página rola normalmente. Uma linha mostra onde o item vai ficar, e Esc desiste.
+- **"Subir" e "Descer":** uma posição por clique, também pelo teclado. O foco fica no botão, e o leitor de tela ouve a nova posição.
+- **Para onde:** a aula pode ir para outro módulo do mesmo curso, também um vazio. A primeira de um módulo sobe para o fim do de cima, e a última desce para o começo do de baixo. O módulo leva as aulas dele.
+- **Com um formulário aberto:** dá para mover também o item que está sendo editado, e o texto fica.
+- **Se não salvou:** por falha ou sessão encerrada, a lista volta à última ordem salva e avisa.
+- **Duas pessoas ao mesmo tempo:** valem as duas mudanças. Se o lugar escolhido não existe mais, porque outra pessoa removeu, arquivou ou moveu a aula de referência, nada é movido, e a lista mostra a ordem atual.
+- **Aulas arquivadas:** não se movem nem contam na numeração.
+
 ### Trocar os instrutores
 
 ```mermaid
@@ -101,6 +111,12 @@ flowchart TD
     class E,J,K fim
     class G erro
 ```
+
+- **Quem:** só o admin vê "Trocar instrutores" no editor. O instrutor vê os nomes; enviando o pedido direto, recebe "página não encontrada".
+- **Adicionar:** a busca é a mesma da criação do curso. Quem já ensina não é duplicado, e quem era aluno continua com a matrícula e o progresso.
+- **Retirar:** acontece na hora, sem confirmação, porque dá para adicionar de novo. Com uma página do curso aberta, o próximo envio da pessoa é recusado, e o que ela escrevia fica na tela.
+- **O próprio admin:** pode se adicionar e se retirar, e tem acesso ao curso nos dois casos.
+- **Dois admins ao mesmo tempo:** se cada um retira um dos dois últimos, um deles fica.
 
 ## 3. Criar uma aula (M4)
 
@@ -192,6 +208,13 @@ stateDiagram-v2
 
 Um curso que já teve alunos não volta para rascunho, então nunca chega ao estado em que pode ser apagado. O editor explica isso no lugar do link "Voltar para rascunho". Sem alunos, o link pede confirmação. Se alguém começa o curso no mesmo instante, só uma das duas coisas acontece.
 
+- **Arquivar:** o admin e os instrutores podem, com uma confirmação. O curso sai do catálogo e das sugestões e não aceita matrícula nova. Quem já é aluno continua com as aulas, o progresso, o fórum e "Continuar" em Sua semana; para os outros, a página do curso não existe mais.
+- **Alguém começa o curso no instante em que ele é arquivado:** ou a pessoa se matriculou antes e continua com ele, ou não se matriculou.
+- **Curso arquivado no editor:** dá para mudar tudo, com os mesmos avisos de um curso publicado, menos voltar para rascunho.
+- **Publicar de novo:** segue as regras da primeira vez, com a pergunta sobre módulos sem aulas. Os alunos e o progresso são os mesmos.
+- **Página desatualizada:** "Publicar" vale só para o estado que a página mostrava. Quem ainda vê "Rascunho" não traz de volta um curso que outra pessoa arquivou: nada muda, e a página mostra o estado atual.
+- **Apagar rascunho:** só o admin, e só sem alunos. A confirmação lista os módulos e as aulas que saem junto e avisa que as perguntas feitas nele deixam de aparecer. Se algo entrou ou saiu depois, nada é apagado, e ela volta com a lista atual. Quem estava com o editor aberto vê, no próximo envio, que o curso não existe mais, e o texto fica.
+
 ## 5. Mudar um curso que já tem alunos (M4)
 
 ```mermaid
@@ -202,7 +225,10 @@ flowchart TD
     B -->|"adiciona aula"| E["Entra como pendente"]
     E --> F(["Quem já concluiu o curso continua concluído"])
 
-    B -->|"troca o vídeo"| G["Zera a posição salva e arquiva as decisões"]
+    B -->|"troca o vídeo"| Q{"Algum aluno já começou a aula?"}
+    Q -->|"não"| C
+    Q -->|"sim"| R["Avisa que a posição volta ao início e pede a confirmação"]
+    R --> G["Zera a posição salva e arquiva as decisões"]
     G --> H(["Quem já concluiu a aula continua concluído"])
 
     B -->|"remove aula"| I{"Algum aluno tem progresso nela?"}
@@ -210,6 +236,7 @@ flowchart TD
     I -->|"sim"| L["Explica e oferece arquivar"]
     L --> M["Arquiva: sai do curso, histórico fica"]
     M --> N(["Progresso recalculado sem ela"])
+    N -->|"restaura"| P(["Volta ao fim do módulo, com o progresso de cada um"])
 
     B -->|"remove módulo"| O{"Todas as aulas podem ser apagadas?"}
     O -->|"sim"| J
@@ -218,24 +245,38 @@ flowchart TD
     classDef tela fill:#f3f1eb,stroke:#0f1114,color:#0f1114
     classDef sistema fill:#2747d6,stroke:#2747d6,color:#f3f1eb
     classDef fim fill:#c2a060,stroke:#0f1114,color:#0f1114
-    class J,L tela
+    class J,L,R tela
     class C,E,G,M sistema
-    class D,F,H,K,N fim
+    class D,F,H,K,N,P fim
 ```
 
-Na parte 1 do M4 ainda não dá para arquivar. Uma aula com progresso de algum aluno não sai nem troca de vídeo, e a tela explica por quê. O título, o texto e o nome do canal podem mudar. Sem progresso, a aula pode sair ou trocar de vídeo, também em um curso com alunos.
+Uma aula com progresso de algum aluno não é apagada: "Remover" explica por quê e oferece arquivar. Para trocar de vídeo, ela pede uma confirmação. O título, o texto, o nome do canal e a ordem podem mudar sem aviso. Uma aula movida, também para outro módulo, leva o progresso e as perguntas, e a próxima aula de cada aluno segue a ordem nova. Sem progresso, a aula pode sair ou trocar de vídeo direto, também em um curso com alunos.
 
-- **Confirmação:** diz o título e, em um módulo, as aulas que saem junto. Se alguém pôs ou tirou uma aula dele depois, nada é apagado, e a pergunta volta com a lista atual.
-- **Última aula de um curso publicado:** não pode sair.
-- **Aluno a quem só faltava a aula removida:** o curso dele passa a concluído. Quem já tinha concluído mantém a data.
+- **Confirmação:** diz o título e, em um módulo, as aulas que saem junto. Se alguém pôs ou tirou uma aula dele depois, nada é apagado nem arquivado, e a pergunta volta com a lista atual.
+- **Última aula de um curso publicado ou arquivado:** não pode sair nem ser arquivada.
+- **Aluno a quem só faltava a aula que saiu:** o curso dele passa a concluído. Quem já tinha concluído mantém a data.
+- **Aula arquivada:** fica no editor, abaixo das outras do módulo, em "Arquivadas", com "Restaurar". Para os alunos, sai de tudo: página do curso, lista, contagens, próxima aula e Sua semana. O endereço dela diz "Esta aula saiu do curso". As perguntas continuam no fórum, com "Aula removida", e aceitam respostas.
+- **Restaurar:** devolve a aula ao fim do módulo, com o progresso que cada um tinha. Quem concluiu o curso sem ela, enquanto ela estava fora, volta a ter o curso em andamento, também se fez todas as outras aulas. Quem a tinha feito, ou já tinha concluído o curso antes de ela sair, continua concluído.
+- **Remover um módulo em que alguém já começou uma aula:** as aulas dele são arquivadas, e o módulo fica no editor, sem os alunos o verem. Se nenhuma aula dele tem progresso, nem entre as arquivadas, ele pode ser removido.
 - **Duas pessoas na mesma aula:** vale o último envio. Se uma remove o que a outra edita, a outra vê o aviso e não perde o texto.
 - **Tipo da aula:** não muda depois de criada.
 
-Trocar o vídeo arquiva as decisões da aula (M5), porque os minutos deixam de fazer sentido. A tela avisa antes de salvar.
+Trocar o vídeo de uma aula que alguém já começou:
+
+- **Confirmação:** o primeiro envio não salva nada. O formulário fica, com o aviso e o botão "Trocar o vídeo e salvar". Vale só para o vídeo que o aviso mostrou: se o link muda de novo, ele volta.
+- **Posição:** a de todos volta ao início, e isso não se desfaz. Quem já concluiu a aula ou o curso continua com eles concluídos, e "Continuar" leva à mesma aula de antes.
+- **Página aberta com o vídeo antigo:** ele continua tocando, e chegar ao fim dele conclui a aula. A posição não é mais salva, e a página avisa "O vídeo desta aula mudou", com o link para abrir a aula em outra aba.
+- **Perguntas com minuto:** o minuto fica, com "do vídeo anterior" e sem link. Se o vídeo antigo voltar, o link volta.
+- **Decisões da aula (M5):** são arquivadas, porque os minutos deixam de fazer sentido.
 
 ## 6. Responder dúvidas dos alunos (M3)
 
-No M3, o instrutor chega ao fórum pela página do curso. A entrada pela Gestão de cursos, com a contagem, vem no M4.
+O instrutor chega ao fórum pela página do curso ou pela Gestão de cursos. Lá, cada curso publicado ou arquivado mostra quantas perguntas não têm nenhuma resposta, com o link para o fórum já filtrado por elas:
+
+- **O que conta:** toda pergunta sem resposta, também a da própria pessoa e a de uma aula que saiu do curso. Uma pergunta com resposta não aceita não conta.
+- **Nenhuma esperando:** aparece só "Abrir o fórum".
+- **Rascunho:** não mostra nada, porque ainda não tem alunos.
+- **Se a comunidade falhar:** a Gestão aparece inteira, sem a contagem.
 
 ```mermaid
 flowchart TD

@@ -1,0 +1,5 @@
+<%# locals: (course:, instructors:, admin:) -%>
+<%= turbo_frame_tag "course_team", class: "editor__details" do %>
+  <p>Com <span class="course__instructors"><%= instructors.map(&:name).to_sentence %></span></p>
+  <%= render "ui/link_button", label: "Trocar instrutores", href: manage_course_instructors_path(course), variant: :text if admin %>
+<% end %>

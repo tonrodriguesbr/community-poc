@@ -20,12 +20,11 @@ module Learning
 
       def remove
         require_frame @course
-        @obstacle = @course.removal_obstacle(@section.lessons)
       end
 
       def destroy
-        @obstacle = @course.remove_section(@section, confirmed: Array(params[:lesson_ids]))
-        render_blocks invalid: @obstacle != :removed
+        @result = @course.remove_section(@section, confirmed: Array(params[:lesson_ids]))
+        render_blocks invalid: @result != :removed
       end
 
       private

@@ -1,0 +1,7 @@
+<% if @result.in?([ :archived, :restored ]) %>
+  <%# O foco vai para a aula, no lugar novo dela. %>
+  <%= turbo_stream.replace "lesson_#{@lesson.id}", partial: "learning/manage/lessons/details", locals: { lesson: @lesson, focus: true } %>
+  <%= render "learning/manage/sections/refresh", course: @course %>
+<% else %>
+  <%= turbo_stream.replace "lesson_#{@lesson.id}", partial: "learning/manage/lessons/removal", locals: { lesson: @lesson, course: @course } %>
+<% end %>

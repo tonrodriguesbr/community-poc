@@ -14,6 +14,8 @@ module Community
     # O maior minuto que uma aula guarda: 24 horas, em segundos.
     LAST_SECOND = 24.hours.to_i
 
+    VIDEO_CHANGED = "O vídeo desta aula mudou. Tire o minuto ou abra a aula de novo"
+
     validates :topic, inclusion: { in: Identity.topics.map(&:key), message: "Escolha um assunto" }, if: :general?
     validates :video_second, allow_nil: true,
       numericality: { only_integer: true, in: 0..LAST_SECOND, message: "Marque o minuto de novo" }
@@ -44,16 +46,20 @@ module Community
 
     # O mesmo para uma pergunta de aula, onde o lugar é a aula e o minuto. O curso vem da aula, e não de
     # quem pede. video_second chega como texto: o que não é um número inteiro é recusado, e não corrigido.
-    def self.ask(user_id:, lesson_id:, body:, video_second: nil)
+    # external_video_id é o vídeo da página em que o minuto foi marcado, que pode não ser mais o da aula.
+    def self.ask(user_id:, lesson_id:, body:, video_second: nil, external_video_id: nil)
       lesson = Learning.lessons([ lesson_id ]).first or raise ActiveRecord::RecordNotFound
       NoAccess.check(user_id:, course_id: lesson.course_id)
 
-      asked = { user_id:, body:, lesson_id: lesson.id, course_id: lesson.course_id, video_second: video_second.presence&.to_s }
-      return create_or_find_by(asked) if lesson.video || asked[:video_second].nil?
+      asked = { user_id:, body:, lesson_id: lesson.id, course_id: lesson.course_id }
+      return create_or_find_by(asked.merge(video_second: nil, external_video_id: nil)) if video_second.blank?
+
+      asked.merge!(video_second: video_second.to_s, external_video_id: external_video_id.to_s)
+      return create_or_find_by(asked) if lesson.video && lesson.external_video_id == external_video_id
 
       new(asked).tap do |question|
         question.validate
-        question.errors.add(:video_second, "Esta aula não tem vídeo")
+        question.errors.add(:video_second, lesson.video ? VIDEO_CHANGED : "Esta aula não tem vídeo")
       end
     end
 
@@ -84,6 +90,9 @@ module Community
     def require_access(user_id)
       NoAccess.check(user_id:, course_id:) unless general?
     end
+
+    # Se o minuto é do vídeo que a aula tem agora. Quem ensina pode tê-lo trocado depois da pergunta.
+    def minute_in?(lesson) = external_video_id.present? && external_video_id == lesson.external_video_id
 
     # Só o texto de uma pergunta de aula muda. A aula e o minuto ficam: as respostas falam daquele trecho.
     def edit(user_id:, **changes) = super(user_id:, **(general? ? changes : changes.slice(:body)))

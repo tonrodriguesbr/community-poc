@@ -1,7 +1,13 @@
 <%# locals: (lesson:, focus: false) -%>
 <%= turbo_frame_tag "lesson_#{lesson.id}", class: "editor-lesson__details" do %>
-  <%= tag.h4 lesson.title, class: "editor-lesson__title", tabindex: -1, autofocus: focus %>
+  <%= tag.h4 lesson.title, id: "lesson_#{lesson.id}_title", class: "editor-lesson__title", tabindex: -1, autofocus: focus %>
   <p class="label"><%= t("learning.kinds.#{lesson.kind}") %></p>
-  <%= render "learning/manage/courses/item_actions", name: lesson.title,
-        edit: edit_manage_lesson_path(lesson), remove: remove_manage_lesson_path(lesson) %>
+  <% if lesson.archived? %>
+    <%= form_with url: manage_lesson_archiving_path(lesson), method: :delete do %>
+      <%= tag.button type: "submit", class: "button button--text" do %>Restaurar<span class="visually-hidden"> <%= lesson.title %></span><% end %>
+    <% end %>
+  <% else %>
+    <%= render "learning/manage/courses/item_actions", name: lesson.title,
+          edit: edit_manage_lesson_path(lesson), remove: remove_manage_lesson_path(lesson) %>
+  <% end %>
 <% end %>

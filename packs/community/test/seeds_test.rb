@@ -29,7 +29,9 @@ class Community::SeedsTest < ActiveSupport::TestCase
     assert_equal 3, questions.count { it.answers.empty? }
     assert_equal 3, questions.count(&:solved?)
     assert_equal 2, questions.count { |question| question.answers.any? { question.instructor?(it.user_id) } }
-    assert questions.all? { it.video_second.nil? || Learning.lessons([ it.lesson_id ]).first.video }
+    minutes = questions.select(&:video_second)
+    assert_equal 5, minutes.size
+    assert minutes.all? { it.minute_in?(Learning.lessons([ it.lesson_id ]).first) }
   end
 
   test "everything happens in the two weeks before this one, and no answer comes before what it answers" do

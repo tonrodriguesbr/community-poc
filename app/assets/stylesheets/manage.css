@@ -47,6 +47,7 @@
 }
 
 .editor__content {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
@@ -73,7 +74,9 @@
 /* Os avisos de lista vazia somem quando entra o primeiro item, sem depender de quem o colocou. */
 .editor__sections:not(:has(> li)),
 .editor__sections:has(> li) + .editor__none,
-.editor-section__lessons:has(> li) + .editor-section__none {
+.editor-section:has(.editor-lesson) > .editor-section__none,
+.editor-section:not(:has(> .editor-section__archived .editor-lesson)) > :is(.editor-section__hidden, .editor-section__archived),
+.editor-section:has(> .editor-section__lessons > li) > .editor-section__hidden {
   display: none;
 }
 
@@ -87,6 +90,12 @@
 
 .editor-section > turbo-frame:not([class]) {
   display: block;
+}
+
+.editor-section__top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px 16px;
 }
 
 .editor-section__heading,
@@ -118,7 +127,7 @@
 .editor-lesson {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  gap: 16px;
+  gap: 0 16px;
   align-items: baseline;
   padding: 12px 0;
   border-bottom: var(--border-dark);
@@ -130,9 +139,111 @@
   font: 400 12px/1.4 var(--font-mono);
 }
 
-/* Um formulário ou uma confirmação usa a largura toda, com o número acima. */
-.editor-lesson:has(.editor-form, .editor-confirmation) {
+/* Fora do curso, sem número. */
+.editor-section__archived {
+  display: grid;
   grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.editor-section__archived .editor-lesson {
+  grid-template-columns: minmax(0, 1fr);
+  counter-increment: none;
+}
+
+.editor-section__archived .editor-lesson::before {
+  display: none;
+}
+
+.editor-section__archived .editor-lesson__title {
+  color: var(--mist);
+}
+
+/* Mudar de lugar: ao lado do título ou, em tela estreita, abaixo dele. */
+.move {
+  display: flex;
+  align-items: center;
+  gap: 0 16px;
+}
+
+.editor-lesson > .move {
+  grid-column: 2;
+}
+
+/* Só a alça segura o dedo: no resto da linha, a página rola. */
+.move__handle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -14px;
+  color: var(--mist-2);
+  font: 400 16px/1 var(--font-mono);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.move__handle:hover {
+  color: var(--paper);
+}
+
+.is-dragging {
+  opacity: .5;
+}
+
+.is-dragging .move__handle {
+  cursor: grabbing;
+}
+
+.move__marker {
+  position: absolute;
+  z-index: 1;
+  height: 2px;
+  background: var(--blue-light);
+  pointer-events: none;
+}
+
+/* Não há para onde ir. O botão fica, para o foco não se perder em quem acabou de chegar à ponta. */
+.editor-section:first-child > .editor-section__top .move__up,
+.editor-section:last-child > .editor-section__top .move__down,
+.editor-section:first-child > ol > .editor-lesson:first-child .move__up,
+.editor-section:last-child > ol > .editor-lesson:last-child .move__down {
+  opacity: .4;
+}
+
+@media (min-width: 800px) {
+  .editor-section__top {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+
+  .editor-section__lessons > .editor-lesson:has(> .move) {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .editor-lesson > .move {
+    grid-column: 3;
+    align-self: start;
+  }
+
+  .move {
+    margin-top: -8px;
+  }
+}
+
+/* Um formulário ou uma confirmação usa a largura toda, com o número acima. */
+.editor-section__lessons > .editor-lesson:has(.editor-form, .editor-confirmation),
+.editor-section__top:has(.editor-form, .editor-confirmation) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.editor-lesson:has(.editor-form, .editor-confirmation) {
+  row-gap: 16px;
+}
+
+.editor-lesson:has(.editor-form, .editor-confirmation) > .move {
+  grid-column: 1;
 }
 
 .editor-lesson__title {
@@ -218,7 +329,8 @@
 }
 
 /* Muda junto com o estado do curso, sem tocar no formulário aberto. */
-.editor:not(:has([data-status="published"])) .editor-form__live {
+.editor:has([data-status="draft"]) .editor-form__live,
+.editor-section__archived .editor-form__live {
   display: none;
 }
 
@@ -289,6 +401,11 @@
   padding: 0;
   border-top: var(--border-dark);
   list-style: none;
+}
+
+.team {
+  display: grid;
+  gap: 12px;
 }
 
 .picker__people:not(:has(li)),

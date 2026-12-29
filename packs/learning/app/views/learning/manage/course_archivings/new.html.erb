@@ -1,0 +1,15 @@
+<%= turbo_frame_tag "course_publication", class: "publication" do %>
+  <%= tag.p t("learning.statuses.#{@course.status}"), class: "label", data: { status: @course.status } %>
+  <% if @course.published? %>
+    <%= form_with url: manage_course_archiving_path(@course), class: "editor-confirmation" do %>
+      <%= tag.p "Arquivar este curso?", class: "editor-confirmation__question", tabindex: -1, autofocus: true %>
+      <p>Ele sai do catálogo e não aceita novos alunos. Quem já está matriculado continua com as aulas, o progresso e o fórum. Dá para publicar de novo depois.</p>
+      <div class="editor-form__actions">
+        <%= render "ui/button", label: "Arquivar curso", variant: :secondary %>
+        <%= render "ui/link_button", label: "Manter publicado", href: manage_course_path(@course), variant: :text %>
+      </div>
+    <% end %>
+  <% else %>
+    <%= render "learning/manage/publications/actions", course: @course %>
+  <% end %>
+<% end %>

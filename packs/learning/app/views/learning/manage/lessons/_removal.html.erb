@@ -1,6 +1,13 @@
-<%# locals: (lesson:, course:, obstacle:) -%>
+<%# locals: (lesson:, course:) -%>
 <%= turbo_frame_tag "lesson_#{lesson.id}", class: "editor-lesson__details" do %>
-  <%= render "learning/manage/courses/removal", course:, obstacle:, url: manage_lesson_path(lesson),
-        label: "Remover aula", question: "Remover a aula “#{lesson.title}”?",
-        explanation: "A aula “#{lesson.title}” não pode ser removida" %>
+  <% obstacle = course.removal_obstacle([ lesson ]) %>
+  <% if obstacle == :started %>
+    <%= render "learning/manage/courses/archiving", course:, lessons: [ lesson ], url: manage_lesson_archiving_path(lesson), label: "Arquivar aula",
+          explanation: "A aula “#{lesson.title}” não pode ser apagada",
+          consequence: "Algum aluno já tem progresso nela, e perderia o que fez. Dá para arquivar: ela sai do curso para todos." %>
+  <% else %>
+    <%= render "learning/manage/courses/removal", course:, last: obstacle == :last_lesson, url: manage_lesson_path(lesson),
+          label: "Remover aula", question: "Remover a aula “#{lesson.title}”?",
+          explanation: "A aula “#{lesson.title}” não pode ser removida" %>
+  <% end %>
 <% end %>

@@ -1,0 +1,6 @@
+<% error = { last_instructor: "O curso precisa de pelo menos um instrutor. Adicione outro antes de retirar este.",
+      unknown: "Esta pessoa não tem conta" }[@result] %>
+<%= turbo_stream.replace "course_team_people", partial: "learning/manage/course_instructors/people",
+      locals: { course: @course, instructors: @instructors, error:, focus: @found.nil? } %>
+<%= turbo_stream.replace "found_#{@found.id}", partial: "learning/manage/course_instructors/found",
+      locals: { course: @course, profile: @found, focus: true } if @found %>

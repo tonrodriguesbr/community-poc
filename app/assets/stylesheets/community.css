@@ -329,6 +329,16 @@
   background: var(--ink-3);
 }
 
+/* De um vídeo que a aula não tem mais: sem link, e sem o dourado de ação. */
+.minute__old {
+  color: var(--mist);
+}
+
+.minute__old .minute__label {
+  border-color: var(--mist-2);
+  color: var(--mist);
+}
+
 .message {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

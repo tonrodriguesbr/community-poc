@@ -31,19 +31,40 @@ module Learning
     # As aulas dos cursos que a pessoa gere.
     scope :manageable_by, ->(user_id) { where(section_id: Section.manageable_by(user_id).select(:id)) }
 
+    scope :active, -> { where(archived_at: nil) }
+    scope :archived, -> { where.not(archived_at: nil) }
+
     # position não é única: trocar duas aulas de lugar repetiria o número por um instante.
     scope :in_course_order, -> {
       joins(:section).merge(Section.order(:position, :id)).order(:position, :id)
     }
 
-    # Corrige a aula. O tipo não muda, e só vale o conteúdo dele. A trava espera quem está gravando progresso
-    # nela neste instante.
-    def revise(title:, body: nil, link: nil, external_video_author: nil)
+    # Corrige a aula. O tipo não muda, e só vale o conteúdo dele. Se alguém já a começou, trocar o vídeo pede
+    # a confirmação daquele vídeo e volta ao início a posição de todos; o que foi concluído continua. A trava
+    # espera quem está gravando progresso nela neste instante.
+    def revise(title:, body: nil, link: nil, external_video_author: nil, confirmed_video_id: nil)
       with_lock do
         self.title = title
         text? ? self.body = body : assign_attributes(link:, external_video_author:)
-        save
+        @confirmed_video_id = confirmed_video_id
+        save.tap { |saved| LessonProgress.restart(self) if saved && saved_change_to_external_video_id? }
       end
+    end
+
+    # Se a aula não foi salva porque falta confirmar a troca do vídeo.
+    def swap_unconfirmed? = errors.of_kind?(:external_video_id, :unconfirmed_swap)
+
+    # Fora do curso, com o progresso e as perguntas guardados.
+    def archived? = archived_at.present?
+
+    # Se vem depois da outra na ordem do curso, também quando a outra está arquivada.
+    def after?(other) = (place <=> other.place).positive?
+
+    # Trava a aula para quem vai gravar progresso nela: vários ao mesmo tempo, mas nunca junto com quem a muda.
+    # Com erro se ela saiu do curso com a página do aluno aberta.
+    def lock_for_progress!
+      lock!("FOR SHARE")
+      raise ActiveRecord::RecordNotFound, "A aula saiu do curso enquanto o aluno estava nela" if archived?
     end
 
     # Se algum aluno já tem progresso nela.
@@ -56,7 +77,7 @@ module Learning
     # O texto da aula, em Markdown, como a tela o mostra.
     def html = Markdown.new(body).to_html
 
-    def summary = LessonSummary.new(id:, title:, course_id: section.course_id, video: video?)
+    def summary = LessonSummary.new(id:, title:, course_id: section.course_id, video: video?, external_video_id:)
 
     # O link do vídeo no formulário. Só o ID é guardado; com erro, volta o que a pessoa colou.
     def link = @link || (video_url if external_video_id)
@@ -68,13 +89,20 @@ module Learning
 
     def video_url = "https://www.youtube.com/watch?v=#{external_video_id}"
 
+    protected
+      def place = [ section.position, section_id, position, id ]
+
     private
       # O progresso é do conteúdo que o aluno viu: a posição de um vídeo não serve para outro.
       def keep_what_was_started
-        return unless (kind_changed? || external_video_id_changed?) && started?
-
-        field, name = kind_changed? ? [ :kind, "tipo" ] : [ :external_video_id, "vídeo" ]
-        errors.add(field, "Algum aluno já tem progresso nesta aula, e o #{name} não pode mais mudar")
+        if kind_changed?
+          errors.add(:kind, "Algum aluno já tem progresso nesta aula, e o tipo não pode mais mudar") if started?
+        elsif swaps_video? && external_video_id != @confirmed_video_id && started?
+          errors.add(:external_video_id, :unconfirmed_swap, message: "Algum aluno já começou esta aula com outro vídeo")
+        end
       end
+
+      # Um link não reconhecido já tem o próprio erro: não há o que confirmar.
+      def swaps_video? = video? && external_video_id_changed? && errors[:external_video_id].empty?
   end
 end

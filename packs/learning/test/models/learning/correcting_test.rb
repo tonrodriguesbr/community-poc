@@ -58,18 +58,68 @@ class Learning::CorrectingTest < ActiveSupport::TestCase
     assert_equal [ "Deles", "_G9wgHlFSQA" ], @first.reload.then { [ it.title, it.external_video_id ] }
   end
 
-  test "a lesson with progress keeps the video, and the rest can change" do
+  # Trocar o vídeo de uma aula que alguém já começou
+
+  test "without a confirmation of that very video, nothing changes" do
     study(@first)
 
-    assert_not @first.revise(title: "Novo", link: OTHER_VIDEO, external_video_author: "Canal")
-    assert_equal [ "Algum aluno já tem progresso nesta aula, e o vídeo não pode mais mudar" ], @first.errors[:external_video_id]
-    assert_equal OTHER_VIDEO, @first.link
+    [ nil, "", "dQw4w9WgXcQ", "abcdefghijk" ].each do |confirmed_video_id|
+      lesson = fresh(@first)
 
-    @first = fresh(@first)
+      assert_not swap(lesson, confirmed_video_id:), confirmed_video_id.inspect
+      assert_predicate lesson, :swap_unconfirmed?
+      assert_equal OTHER_VIDEO, lesson.link
+    end
+    assert_equal [ "Aula", "dQw4w9WgXcQ" ], @first.reload.then { [ it.title, it.external_video_id ] }
+    assert_equal 10, position_of(ANA, @first)
+  end
+
+  test "with the confirmation, everyone goes back to the start, and what was completed stays" do
+    ana, beto = study(@first), study(@first, user_id: BETO)
+    [ @first, @second, @third ].each { Learning::LessonProgress.complete(user_id: BETO, lesson: it) }
+    study(@second)
+    before = [ ana, beto ].map { it.reload.attributes }
+    dates = -> { Learning::LessonProgress.order(:id).pluck(:completed_at, :updated_at) }
+
+    assert_no_changes(dates) { assert swap(@first, confirmed_video_id: "_G9wgHlFSQA") }
+    assert_equal "_G9wgHlFSQA", @first.reload.external_video_id
+    assert_equal [ 0, 0, 10 ], [ position_of(ANA, @first), position_of(BETO, @first), position_of(ANA, @second) ]
+    assert_equal before, [ ana, beto ].map { it.reload.attributes }
+  end
+
+  test "the lesson to continue is the same after the swap, from its start" do
+    study(@second)
+    travel 1.minute
+    study(@first)
+
+    assert_no_changes(-> { Learning.continue_watching(ANA).lesson_id }) { swap(@first, confirmed_video_id: "_G9wgHlFSQA") }
+    assert_nil Learning.continue_watching(ANA).position_seconds
+  end
+
+  test "changing only the title or the channel, or a lesson nobody started, asks for nothing" do
+    study(@first)
+
     assert @first.revise(title: "Novo", link: "youtu.be/dQw4w9WgXcQ?t=9", external_video_author: "Outro canal")
     assert_equal [ "Novo", "dQw4w9WgXcQ", "Outro canal" ],
       @first.reload.then { [ it.title, it.external_video_id, it.external_video_author ] }
-    assert @second.revise(title: "Sem progresso", link: OTHER_VIDEO, external_video_author: "Canal")
+    assert_equal 10, position_of(ANA, @first)
+    assert swap(@second)
+  end
+
+  test "a link that is not recognized is only that, with nothing to confirm" do
+    study(@first)
+
+    assert_not @first.revise(title: "Novo", link: "https://vimeo.com/1", external_video_author: "Canal", confirmed_video_id: "")
+    assert_equal [ "Link não reconhecido" ], @first.errors[:external_video_id]
+    assert_not @first.swap_unconfirmed?
+  end
+
+  test "the kind does not change, with progress or without it" do
+    [ @first, @second ].each do |lesson|
+      study(lesson) if lesson == @first
+      lesson.revise(title: "Novo", body: "Texto", link: lesson.link, external_video_author: "Canal")
+      assert_equal [ "video", nil ], lesson.reload.then { [ it.kind, it.body ] }
+    end
   end
 
   test "sending the form of a new lesson again does not change what someone started" do
@@ -78,7 +128,9 @@ class Learning::CorrectingTest < ActiveSupport::TestCase
     study(lesson)
 
     assert_predicate section.add_lesson(token:, kind: "text", title: "Texto", body: "Texto").errors[:kind], :any?
-    assert_equal [ "video", "Vídeo" ], lesson.reload.then { [ it.kind, it.title ] }
+    other = section.add_lesson(token:, kind: "video", title: "Outro", link: "youtu.be/dQw4w9WgXcQ", external_video_author: "Canal")
+    assert_equal [ "Algum aluno já começou esta aula com outro vídeo" ], other.errors[:external_video_id]
+    assert_equal [ "video", "Vídeo", "_G9wgHlFSQA" ], lesson.reload.then { [ it.kind, it.title, it.external_video_id ] }
   end
 
   test "who removed it first wins over who edits" do
@@ -189,8 +241,14 @@ class Learning::CorrectingTest < ActiveSupport::TestCase
 
     def complete(user_id, lesson) = Learning::LessonProgress.complete(user_id:, lesson:)
 
-    def study(lesson)
-      lesson.enrollment_of(ANA) || enroll(ANA, @course)
-      Learning::LessonProgress.record_position(user_id: ANA, lesson:, seconds: 10, from: 0)
+    # Assiste até o segundo 10. Devolve a matrícula.
+    def study(lesson, user_id: ANA)
+      enrollment = lesson.enrollment_of(user_id) || enroll(user_id, @course)
+      Learning::LessonProgress.record_position(user_id:, lesson:, seconds: 10, from: 0, video_id: lesson.external_video_id)
+      enrollment
     end
+
+    def swap(lesson, **) = lesson.revise(title: "Novo", link: OTHER_VIDEO, external_video_author: "Canal", **)
+
+    def position_of(user_id, lesson) = Learning::LessonProgress.position_of(user_id:, lesson:)
 end

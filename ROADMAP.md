@@ -279,15 +279,15 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 ### M4. Gestão de cursos
 
 - [x] Papel de admin em `Identity`: cria cursos, escolhe os instrutores e acessa todos os cursos
-- [ ] Criar curso exige pelo menos um instrutor (feito); o admin pode trocar a equipe depois (parte 2)
+- [x] Criar curso exige pelo menos um instrutor; o admin pode trocar a equipe depois
 - [x] Cada instrutor acessa e edita só os cursos em que foi colocado
-- [ ] Editar (título, descrição e assunto) curso (feito) e arquivar (parte 2)
-- [ ] Criar, editar e remover (feito) e reordenar (parte 2) módulos e aulas na mesma tela
+- [x] Editar (título, descrição e assunto) e arquivar curso, publicar de novo e apagar um rascunho
+- [x] Criar, editar, remover e reordenar módulos e aulas na mesma tela
 - [x] Aula de vídeo: colar o link do YouTube e ver a prévia
 - [x] Aula de texto
 - [x] Rascunho e publicação; não dá para publicar um curso sem aulas
-- [ ] Aula que já tem progresso de alunos é arquivada, não apagada
-- [ ] A Gestão de cursos mostra quantas perguntas de cada curso estão sem resposta
+- [x] Aula que já tem progresso de alunos é arquivada, não apagada, e pode ser restaurada
+- [x] A Gestão de cursos mostra quantas perguntas de cada curso estão sem resposta
 
 **Pronto quando:** crio um curso com 2 módulos e 4 aulas pela tela, publico, e outra conta consegue fazer esse curso até o fim.
 
@@ -466,6 +466,18 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-28 | Remover a única aula que faltava a um aluno conclui o curso dele: sem isso, ele ficaria preso em um curso que já terminou |
 | 2026-12-28 | Duas pessoas editando a mesma aula: vale o último envio. A equipe é pequena, e avisar pediria controle de versão |
 | 2026-12-28 | O seed só cria os cursos em um banco sem nenhum curso. Completar o que falta desfaria o que alguém editou ou removeu pela tela |
+| 2026-12-28 | Uma aula arquivada pode ser restaurada, no fim do módulo dela: sem isso, um clique errado em um curso com alunos só se desfaria no console. Quem concluiu o curso sem ela, enquanto ela estava fora, volta a tê-lo em andamento, mesmo tendo feito todas as outras aulas |
+| 2026-12-28 | Um módulo com aulas já começadas não sai do editor: as aulas dele são arquivadas, e os alunos deixam de vê-lo. O histórico das aulas depende dele |
+| 2026-12-28 | Para os outros módulos, uma aula arquivada é como uma que não existe: `Learning.lessons` não a traz, e o fórum mostra "Aula removida", sem `Community` mudar |
+| 2026-12-28 | No editor, uma mudança em outro bloco atualiza a lista de módulos sem recriá-la: um formulário aberto fica como está, com o que foi escrito. Uma pergunta aberta fecha, porque pode falar de algo que mudou |
+| 2026-12-28 | Uma aula já começada pode trocar de vídeo, com uma confirmação que vale só para aquele vídeo: a posição de todos volta ao início, sem volta. Substitui a decisão que proibia a troca |
+| 2026-12-28 | Uma pergunta com minuto guarda de que vídeo ele é. Se a aula trocou de vídeo, o minuto aparece com "do vídeo anterior", sem link: apagá-lo perderia o que a pessoa marcou, e o link abriria o trecho errado |
+| 2026-12-28 | O vídeo entra no índice único da pergunta de aula: o mesmo texto no mesmo minuto de outro vídeo é outra pergunta |
+| 2026-12-28 | Mudar a ordem envia só o item e o que fica depois dele. Enviar a lista inteira apagaria o que outra pessoa mudou no mesmo instante |
+| 2026-12-28 | Arrastar é feito com os eventos de ponteiro do navegador, sem biblioteca: servem para mouse e dedo. "Subir" e "Descer" fazem o mesmo pelo teclado |
+| 2026-12-28 | Retirar um instrutor não pede confirmação: o acesso some na hora, e adicionar a pessoa de novo desfaz |
+| 2026-12-28 | "Publicar" envia o estado que a página mostrava. Sem isso, uma aba antiga com "Rascunho" traria de volta ao catálogo um curso que outra pessoa arquivou |
+| 2026-12-28 | Apagar um rascunho deixa as perguntas dele no banco, sem aparecer: `Learning` não conhece `Community`, e só quem ensina ou é admin pergunta em um rascunho |
 
 ## Em aberto
 

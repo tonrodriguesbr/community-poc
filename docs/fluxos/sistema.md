@@ -51,11 +51,11 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 | `Identity` | `admin?(user_id)` | Liberar a criação de cursos e o acesso a todos eles. Falso para nulo e para conta que não existe |
 | `Identity` | `search_profiles(term)` | Admin busca quem será instrutor: até 10 perfis, por parte do nome ou pelo e-mail inteiro. Vazio com menos de 2 letras (`SHORTEST_SEARCH`). Quem chama confere se é admin |
 | `Learning` | `courses(ids)` | Título de cada curso e se está publicado, em lote, para o link nos incidentes. Não garante a ordem e não traz cursos que não existem |
-| `Learning` | `lessons(ids)` | Título e curso de cada aula, e se ela tem vídeo, em lote. Não garante a ordem e não traz aulas que não existem |
+| `Learning` | `lessons(ids)` | Título e curso de cada aula, se ela tem vídeo e qual (`external_video_id`, nulo na de texto), em lote. Não garante a ordem e não traz aulas que não existem nem as arquivadas: para os outros módulos, uma aula arquivada é como uma que não existe |
 | `Learning` | `course_by_title(title)` | O curso com esse título, ou nulo. Usada só pelo seed, porque o ID de um curso muda de um banco para outro |
 | `Learning` | `course_accessible?(user_id:, course_id:)` | Regra única de acesso a aulas, decisões no vídeo, discussões e fórum: matriculados, instrutores do curso e admin. Não vale para o espaço geral, que só exige login |
 | `Learning` | `instructor_ids(course_id)` | Selo Instrutor nas respostas |
-| `Learning` | `lesson_by_title(title)` | A aula com esse título, ou nada. Só para o seed |
+| `Learning` | `lesson_by_title(title)` | A aula com esse título, ou nada. Também não acha uma arquivada. Só para o seed |
 | `Learning` | `minute(seconds)` | O segundo do vídeo como texto: `12:34` ou `1:02:30` |
 | `Learning` | `course_ids_of(user_id)` | Os cursos em que a pessoa é matriculada ou instrutora. O admin tem acesso a todos, mas aqui só vêm os dele: é o que monta as conversas de Sua semana |
 | `Learning` | `manages_courses?(user_id)` | Se a pessoa é admin ou ensina em algum curso, para o menu mostrar "Gestão" |
@@ -68,7 +68,11 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 
 `Learning` e `Community` não sabem que `Practice` existe. Se `weekly_incident` falhar, Sua semana aparece sem o bloco do incidente, e o erro vai para o log.
 
-**Travas em `Learning`:** quem muda o que um aluno pode estar fazendo trava as linhas nesta ordem: curso, matrículas em andamento, aulas. Concluir uma aula trava a matrícula e depois o progresso, na mesma ordem, para um não esperar pelo outro.
+**Travas em `Learning`:** quem muda o que um aluno pode estar fazendo trava as linhas nesta ordem: curso, matrículas em andamento, aulas. Concluir uma aula trava a matrícula, a aula e depois o progresso, na mesma ordem, para um não esperar pelo outro. A trava da aula, ao concluir ou salvar a posição, é compartilhada (`FOR SHARE`): os alunos não esperam uns pelos outros, só por quem arquiva a aula naquele instante. Remover, arquivar e restaurar uma aula seguem a ordem inteira. Matricular, publicar, arquivar o curso e apagar um rascunho travam o curso.
+
+**Rascunho apagado:** as perguntas feitas nele ficam em `community_questions`, sem aparecer em nenhuma tela: `Learning` não conhece `Community`, e o acesso a elas depende de um curso que não existe mais.
+
+**Ordem do curso:** quem muda a ordem envia o item e o que fica depois dele, e não a lista inteira. Com o curso travado, o servidor põe um antes do outro e numera a lista de novo, contando também as arquivadas, para nenhuma posição se repetir. Assim, duas mudanças ao mesmo tempo valem as duas. Se a referência não está mais naquele módulo, nada muda, e a resposta (422) traz a ordem atual.
 
 ## 3. Dados
 
@@ -131,7 +135,7 @@ erDiagram
         text body "só em texto; Markdown, como foi escrito"
         int position
         uuid submission_token "do formulário que a criou; opcional"
-        datetime archived_at "a partir da parte 2 do M4"
+        datetime archived_at "vazio na aula ativa"
     }
     learning_enrollments {
         bigint id PK
@@ -153,6 +157,7 @@ erDiagram
         bigint course_id "copiado da aula; vazio no espaço geral"
         string topic "só no espaço geral"
         int video_second "opcional, só com aula"
+        string external_video_id "de que vídeo é o minuto"
         text body "Markdown, como foi escrito"
         bigint accepted_answer_id FK "vazio até aceitar"
         datetime edited_at "vazio se nunca mudou"
@@ -260,15 +265,21 @@ Toda tabela tem `created_at` e `updated_at`, preenchidos pelo Rails. O diagrama 
 
 `learning_lessons.external_video_author` guarda o nome do canal, para a página da aula dar o crédito mesmo quando o player não carrega. Uma restrição `CHECK` exige o ID e o canal na aula de vídeo, e o texto na aula de texto.
 
+`learning_lessons.archived_at` tira a aula do curso sem apagar o progresso de ninguém. `Course#lessons` traz só as ativas; `Section#lessons` traz todas, porque remover um módulo leva também as arquivadas. Um módulo não tem estado: sem aula ativa, os alunos não o veem.
+
+Restaurar uma aula reabre as matrículas concluídas com ela já arquivada (`completed_at` depois de `archived_at`) por quem não a fez. Uma aula nova, posta e arquivada depois da conclusão, não reabre ninguém.
+
 `community_questions.accepted_answer_id` tem chave estrangeira, porque as duas tabelas são de `Community`. Se a resposta for apagada, o campo volta a ser nulo. Se a conversa for apagada, as respostas dela saem junto.
 
 `community_questions.course_id` repete um dado de `Learning` para dizer a qual fórum a pergunta pertence sem consultar cada aula. É seguro porque uma aula nunca muda de curso, só de módulo dentro dele.
 
 Uma linha de `community_questions` é uma pergunta de aula ou uma conversa do espaço geral. Uma restrição `CHECK` no banco garante que seja só uma das duas: ou tem `lesson_id` e `course_id`, sem `topic`; ou tem só `topic`, sem aula, curso nem minuto. A mesma tabela serve às duas porque respostas, resposta aceita e tempo real são iguais. Toda leitura ou mudança de uma pergunta de aula passa antes por `Learning.course_accessible?`, também para quem a escreveu.
 
+`community_questions.external_video_id` diz de que vídeo é o `video_second`, porque uma aula pode trocar de vídeo. O minuto só é link se for do vídeo que a aula tem agora. Nulo com minuto é um vídeo desconhecido, e o minuto aparece sem link. Uma restrição `CHECK` só o aceita com minuto.
+
 `topic` guarda a `key` de um assunto da lista de `Identity.topics`, conferido no model de cada módulo. A lista fica no código; vira tabela só se alguém precisar editá-la pela tela. O assunto do curso é escolhido no formulário dele.
 
-Ser instrutor é um vínculo em `learning_course_instructors`, não um papel em `identity_users`. A exigência de pelo menos um instrutor por curso é conferida em `Learning`, porque o banco não garante isso sozinho.
+Ser instrutor é um vínculo em `learning_course_instructors`, não um papel em `identity_users`. A exigência de pelo menos um instrutor por curso é conferida em `Learning`, porque o banco não garante isso sozinho. Quem retira um instrutor trava o curso antes de contar os que restam.
 
 Índices únicos que evitam duplicação:
 
@@ -281,7 +292,7 @@ Ser instrutor é um vínculo em `learning_course_instructors`, não um papel em 
 | `learning_enrollments` | `user_id`, `course_id` |
 | `learning_lesson_progresses` | `user_id`, `lesson_id` |
 | `community_questions` | `user_id`, `topic`, `md5(body)` |
-| `community_questions` | `user_id`, `lesson_id`, `video_second`, `md5(body)`, só onde há aula; duas sem minuto contam como iguais |
+| `community_questions` | `user_id`, `lesson_id`, `external_video_id`, `video_second`, `md5(body)`, só onde há aula; duas sem minuto contam como iguais |
 | `community_answers` | `question_id`, `user_id`, `md5(body)` |
 | `learning_decision_points` | `lesson_id`, `video_second`, só onde `archived_at` é nulo |
 | `learning_decision_answers` | `decision_point_id`, `user_id` |
@@ -311,8 +322,11 @@ sequenceDiagram
 
     loop A cada 10 s, ao pausar ou ao sair
         S->>Y: Pergunta o tempo atual
-        S->>L: Envia a posição e a última que a página conhecia
-        alt A página partiu de um ponto a mais de 30 s do que está salvo
+        S->>L: Envia a posição, a última que a página conhecia e o ID do vídeo
+        alt A aula tem outro vídeo agora
+            L-->>S: Recusa
+            S-->>A: Avisa que o vídeo mudou e para de enviar
+        else A página partiu de um ponto a mais de 30 s do que está salvo
             L-->>S: Recusa e devolve a posição salva
             S->>Y: Pula para ela
         else
@@ -329,6 +343,7 @@ sequenceDiagram
 Se o envio falhar, o vídeo continua e a próxima tentativa corrige. Concluir de novo não muda a data original.
 
 - **Aba esquecida:** a recusa impede que uma página aberta há dias apague o avanço feito em outro aparelho.
+- **Vídeo trocado com a aula aberta:** a recusa (412) vem antes da comparação das posições, para o vídeo antigo não pular para outro ponto. Quem troca o vídeo trava a aula, e nenhuma posição do antigo é gravada depois.
 - **Sessão encerrada com a aula aberta:** o vídeo continua e a página avisa que nada está sendo salvo, com o link para entrar em outra aba. Nem o fim do vídeo nem "Concluir aula" saem da página: a aula fica por concluir, e o botão funciona depois de entrar.
 - **Fim do vídeo:** conclui a aula e volta a posição para o início, onde ela abre da próxima vez. O botão conclui sem mexer na posição.
 - **Duas últimas aulas concluídas ao mesmo tempo:** a conclusão trava a matrícula, para uma enxergar a outra e o curso ficar concluído.
@@ -375,7 +390,7 @@ Os blocos do fórum só aparecem quando chegam com algo dentro. Eles se pedem so
 |---|---|---|
 | `_course_forum` | Página do curso | Duas conversas e o link para o fórum |
 | `_forum_waiting` | Catálogo, em cada curso a que a pessoa tem acesso | Quantas pessoas esperam ajuda |
-| `_forum_unanswered_count` | Gestão de cursos, a partir do M4 | Quantas perguntas estão sem resposta |
+| `_forum_unanswered_count` | Gestão de cursos, em cada curso publicado ou arquivado | Quantas perguntas estão sem resposta, com o link para o fórum filtrado; sem nenhuma, só o link para o fórum |
 
 Se `Community` falhar, o bloco não aparece, e o catálogo, a página do curso e a Gestão de cursos continuam funcionando.
 
@@ -397,7 +412,7 @@ No espaço geral, a página é de `Community`, sem Turbo Frame nem chamada a `co
 - **Cookies trocados com a página aberta:** com sessão válida, um envio recusado pelo código do formulário volta com um código novo, e a página envia de novo, sem perder o texto.
 - **Um só processo:** o adaptador é o `async`, em memória.
 
-Ao clicar em `12:34`, a discussão dispara o evento `video:seek` no navegador e o player de `Learning` escuta. O caminho contrário é `video:time`: o player o responde na hora, com `detail.seconds` e `detail.label`, e avisa por `video:availability` quando a resposta pode ter mudado. Sem vídeo, ninguém responde, e a página não oferece a marcação. No fórum do curso não há player, então a etiqueta é um link para a aula naquele minuto, com `?segundo=754`. `Community` pode apontar para uma rota de `Learning`, porque já depende dele.
+Ao clicar em `12:34`, a discussão dispara o evento `video:seek` no navegador, com `detail.seconds` e `detail.videoId`, e o player de `Learning` escuta. Se ele toca outro vídeo, avisa que o vídeo da aula mudou, sem pular. O caminho contrário é `video:time`: o player o responde na hora, com `detail.seconds`, `detail.label` e `detail.videoId`, que a pergunta envia junto com o minuto, e avisa por `video:availability` quando a resposta pode ter mudado. Sem vídeo, ninguém responde, e a página não oferece a marcação. No fórum do curso não há player, então a etiqueta é um link para a aula naquele minuto, com `?segundo=754`. `Community` pode apontar para uma rota de `Learning`, porque já depende dele.
 
 ## 6. Incidente da semana (M2)
 

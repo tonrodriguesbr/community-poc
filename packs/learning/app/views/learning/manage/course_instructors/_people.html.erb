@@ -1,0 +1,14 @@
+<%# locals: (course:, instructors:, error: nil, focus: false) -%>
+<%# A equipe de agora. Dá para adicionar de novo quem saiu, e por isso "Retirar" não pede confirmação. -%>
+<section id="course_team_people" class="team" aria-labelledby="course_team_title">
+  <%= tag.h2 "Instrutores", id: "course_team_title", class: "editor-section__title", tabindex: -1, autofocus: focus %>
+  <%= tag.p error, class: "field__error", role: "alert" if error %>
+  <ul class="picker__people">
+    <% instructors.each do |profile| %>
+      <li class="picker__person">
+        <%= render "learning/manage/instructors/person", profile: %>
+        <%= render "learning/manage/course_instructors/membership", course:, profile:, teaches: true %>
+      </li>
+    <% end %>
+  </ul>
+</section>

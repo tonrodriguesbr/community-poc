@@ -10,6 +10,9 @@ pt-BR:
     waiting:
       one: 1 pessoa esperando ajuda no fórum
       other: "%{count} pessoas esperando ajuda no fórum"
+    unanswered:
+      one: 1 pergunta sem resposta
+      other: "%{count} perguntas sem resposta"
     markdown_hint: "Até 5.000 caracteres, em Markdown. Para um bloco de código, escreva ``` em uma linha antes e em outra depois dele."
   activerecord:
     attributes:

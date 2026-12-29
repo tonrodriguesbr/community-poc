@@ -20,6 +20,16 @@ class Learning::LessonProgressTest < ActiveSupport::TestCase
     assert_equal 110, position
   end
 
+  test "refuses the position of a video that is not the one of the lesson" do
+    record(20, from: 0)
+
+    [ "_G9wgHlFSQA", "", nil, [ "dQw4w9WgXcQ" ] ].each do |video_id|
+      # Também de quem partiu de longe: com outro vídeo, não há para onde pular.
+      [ 20, 600 ].each { assert_equal :video_changed, record(30, from: it, video_id:), video_id.inspect }
+    end
+    assert_equal 20, position
+  end
+
   test "a lesson never watched opens at the start and has no record" do
     assert_equal 0, position
     assert_empty Learning::LessonProgress.all
@@ -157,8 +167,8 @@ class Learning::LessonProgressTest < ActiveSupport::TestCase
 
     def progress = Learning::LessonProgress.find_by(user_id: ANA, lesson: @lesson)
 
-    def record(seconds, from:, user_id: ANA, lesson: @lesson)
-      Learning::LessonProgress.record_position(user_id:, lesson:, seconds:, from:)
+    def record(seconds, from:, user_id: ANA, lesson: @lesson, video_id: lesson.external_video_id)
+      Learning::LessonProgress.record_position(user_id:, lesson:, seconds:, from:, video_id:)
     end
 
     def position(user_id: ANA) = Learning::LessonProgress.position_of(user_id:, lesson: @lesson)

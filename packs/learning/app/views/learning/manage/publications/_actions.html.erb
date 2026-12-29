@@ -1,16 +1,25 @@
 <%# locals: (course:) -%>
-<% if course.draft? %>
-  <%= form_with url: manage_course_publication_path(course) do %>
-    <%= render "ui/button", label: "Publicar" %>
-  <% end %>
-<% elsif course.published? %>
+<% unless course.draft? %>
   <%# Em outra aba: nesta pode haver uma aula sendo escrita. %>
   <p><%= link_to "Ver a página do curso", course_path(course), target: "_blank" %></p>
-  <% if course.unpublishable? %>
-    <%= render "ui/link_button", label: "Voltar para rascunho", href: remove_manage_course_publication_path(course), variant: :text %>
-  <% else %>
+<% end %>
+
+<% if course.published? %>
+  <% unless course.unpublishable? %>
     <p>Este curso já teve alunos e não volta mais para rascunho: eles perderiam o acesso.</p>
   <% end %>
+  <div class="item-actions">
+    <%= render "ui/link_button", label: "Voltar para rascunho", href: remove_manage_course_publication_path(course), variant: :text if course.unpublishable? %>
+    <%= render "ui/link_button", label: "Arquivar curso", href: new_manage_course_archiving_path(course), variant: :text %>
+  </div>
 <% else %>
-  <p>Um curso arquivado não volta a ser publicado por aqui.</p>
+  <% if course.archived? %>
+    <p>Fora do catálogo e sem novos alunos. Quem já está matriculado continua com as aulas, o progresso e o fórum.</p>
+  <% end %>
+  <%# Envia o estado que mostra: se ele mudou em outra aba, o servidor não publica. %>
+  <%= form_with url: manage_course_publication_path(course) do %>
+    <%= hidden_field_tag :status, course.status, id: nil %>
+    <%= render "ui/button", label: course.draft? ? "Publicar" : "Publicar de novo" %>
+  <% end %>
+  <%= render "ui/link_button", label: "Apagar rascunho", href: remove_manage_course_path(course), variant: :text if course.deletable_by?(current_profile.id) %>
 <% end %>

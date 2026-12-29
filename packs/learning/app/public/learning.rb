@@ -37,8 +37,9 @@ module Learning
   # Os cursos que existem, sem ordem garantida, também os que não estão publicados.
   def self.courses(ids) = Course.where(id: ids).map(&:summary)
 
-  # As aulas que existem, com o curso de cada uma, sem ordem garantida.
-  def self.lessons(ids) = Lesson.where(id: ids).includes(:section).map(&:summary)
+  # As aulas que existem, com o curso de cada uma, sem ordem garantida. Uma aula arquivada não vem, como se
+  # não existisse.
+  def self.lessons(ids) = Lesson.active.where(id: ids).includes(:section).map(&:summary)
 
   # Um segundo do vídeo, como no player: 12:34, ou 1:02:30 a partir de uma hora.
   def self.minute(seconds)
@@ -51,5 +52,5 @@ module Learning
   def self.course_by_title(title) = Course.find_by(title:)&.summary
 
   # O mesmo para uma aula.
-  def self.lesson_by_title(title) = Lesson.find_by(title:)&.summary
+  def self.lesson_by_title(title) = Lesson.active.find_by(title:)&.summary
 end

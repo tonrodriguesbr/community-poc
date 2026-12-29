@@ -1,6 +1,5 @@
 <% if @course.errors.any? %>
   <%= turbo_stream.replace "course_details", partial: "learning/manage/courses/edit_form", locals: { course: @course } %>
 <% else %>
-  <%= turbo_stream.replace "course_details", partial: "learning/manage/courses/details",
-        locals: { course: @course, instructors: @instructors, focus: true } %>
+  <%= turbo_stream.replace "course_details", partial: "learning/manage/courses/details", locals: { course: @course, focus: true } %>
 <% end %>

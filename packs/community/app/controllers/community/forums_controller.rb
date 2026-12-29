@@ -1,9 +1,9 @@
 module Community
   # As perguntas de todas as aulas de um curso, em um lugar só, e os blocos delas nas telas de Learning.
   class ForumsController < ApplicationController
-    BLOCKS = %i[ highlights waiting ]
+    BLOCKS = %i[ highlights waiting unanswered ]
 
-    # A página do curso e o catálogo pedem os blocos sozinhos, sem a pessoa fazer nada.
+    # A página do curso, o catálogo e a Gestão pedem os blocos sozinhos, sem a pessoa fazer nada.
     without_session_renewal only: BLOCKS
     prepend_before_action :keep_session_cookie, only: BLOCKS, if: :turbo_frame_request?
 
@@ -18,6 +18,11 @@ module Community
 
     def waiting
       @people = list.people_waiting(except: current_user_id)
+      open_forum
+    end
+
+    def unanswered
+      @count = list.unanswered_count
       open_forum
     end
 

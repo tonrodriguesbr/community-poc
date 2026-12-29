@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_180001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -35,11 +35,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_180001) do
     t.bigint "lesson_id"
     t.bigint "course_id"
     t.integer "video_second"
-    t.index "user_id, lesson_id, video_second, md5(body)", name: "index_community_questions_on_author_lesson_second_and_body", unique: true, where: "(lesson_id IS NOT NULL)", nulls_not_distinct: true
+    t.string "external_video_id"
+    t.index "user_id, lesson_id, external_video_id, video_second, md5(body)", name: "index_community_questions_on_author_place_and_body", unique: true, where: "(lesson_id IS NOT NULL)", nulls_not_distinct: true
     t.index "user_id, topic, md5(body)", name: "index_community_questions_on_author_topic_and_body", unique: true
     t.index ["accepted_answer_id"], name: "index_community_questions_on_accepted_answer_id"
     t.index ["course_id"], name: "index_community_questions_on_course_id"
     t.index ["lesson_id"], name: "index_community_questions_on_lesson_id"
+    t.check_constraint "external_video_id IS NULL OR video_second IS NOT NULL", name: "community_questions_video_of_minute"
     t.check_constraint "topic IS NOT NULL AND lesson_id IS NULL AND course_id IS NULL AND video_second IS NULL OR topic IS NULL AND lesson_id IS NOT NULL AND course_id IS NOT NULL AND (video_second IS NULL OR video_second >= 0 AND video_second <= 86400)", name: "community_questions_place"
   end
 
@@ -127,6 +129,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_180001) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.uuid "submission_token"
+    t.datetime "archived_at"
     t.index ["section_id"], name: "index_learning_lessons_on_section_id"
     t.index ["submission_token"], name: "index_learning_lessons_on_submission_token", unique: true
     t.check_constraint "kind::text = 'video'::text AND external_video_id IS NOT NULL AND external_video_author IS NOT NULL OR kind::text = 'text'::text AND body IS NOT NULL", name: "learning_lessons_content_matches_kind"

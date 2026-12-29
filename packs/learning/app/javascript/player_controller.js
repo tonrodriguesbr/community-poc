@@ -44,7 +44,7 @@ function clock(seconds) {
 // Toca o vídeo a partir do ponto salvo e envia a posição enquanto a pessoa assiste. O que gravar
 // é decisão do servidor. Uma falha no envio nunca chega ao player.
 export default class extends Controller {
-  static targets = [ "frame", "unavailable", "resumed", "return", "origin", "blocked", "blockedAt" ]
+  static targets = [ "frame", "unavailable", "resumed", "return", "origin", "blocked", "blockedAt", "changed" ]
   // Sem saveUrl, nada é enviado: quem ensina e não é matriculado só assiste.
   // saved é o ponto salvo. asked, só para quem vem de uma pergunta, é o trecho dela, onde o vídeo abre.
   static values = { videoId: String, saved: Number, asked: Number, saveUrl: String, completeUrl: String }
@@ -212,12 +212,19 @@ export default class extends Controller {
   tellTime({ detail }) {
     if (!this.ready || this.failed) return
 
+    detail.videoId = this.videoIdValue
     detail.seconds = this.moment
     detail.label = clock(detail.seconds)
   }
 
-  // Alguém na página pediu um trecho do vídeo.
-  seek({ detail: { seconds } }) {
+  // Alguém na página pediu um trecho do vídeo. Em uma página antiga, pode ser um trecho do vídeo novo.
+  seek({ detail: { seconds, videoId } }) {
+    if (videoId !== this.videoIdValue) {
+      this.showChanged()
+      this.changedTarget.scrollIntoView({ block: "center" })
+      return
+    }
+
     if (this.failed || !this.unavailableTarget.hidden) {
       this.unavailableTarget.scrollIntoView({ block: "center" })
       return
@@ -361,11 +368,11 @@ export default class extends Controller {
   }
 
   canSave(seconds) {
-    return this.hasSaveUrlValue && seconds !== undefined && seconds !== this.known
+    return this.hasSaveUrlValue && !this.outdated && seconds !== undefined && seconds !== this.known
   }
 
   sendPosition(seconds, from, signal) {
-    return this.request("PATCH", this.saveUrlValue, { position_seconds: seconds, from_seconds: from }, signal)
+    return this.request("PATCH", this.saveUrlValue, { position_seconds: seconds, from_seconds: from, video_id: this.videoIdValue }, signal)
   }
 
   sendEnd(signal) {
@@ -398,9 +405,19 @@ export default class extends Controller {
       this.hideMessages()
     } else if (response.status === 409) {
       this.catchUp((await response.json()).position_seconds)
+    } else if (response.status === 412) {
+      this.outdated = true
+      this.showChanged()
     } else if (this.isSignedOut(response)) {
       this.dispatch("signed-out")
     }
+  }
+
+  // Quem ensina trocou o vídeo com a página aberta. O antigo continua tocando aqui, e chegar ao fim dele conclui
+  // a aula, mas a posição não serve mais.
+  showChanged() {
+    this.hideMessages()
+    this.changedTarget.hidden = false
   }
 
   // Foi para a tela de entrar. Também é o caso se outra pessoa entrou neste navegador (403).

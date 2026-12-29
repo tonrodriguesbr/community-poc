@@ -23,8 +23,8 @@ export default class extends Controller {
   }
 
   // Quem leva o vídeo até lá é o player, que é de outro módulo.
-  seek({ params: { seconds } }) {
-    this.dispatch("seek", { prefix: "video", target: document, detail: { seconds } })
+  seek({ params: { seconds }, currentTarget }) {
+    this.dispatch("seek", { prefix: "video", target: document, detail: { seconds, videoId: currentTarget.dataset.video } })
   }
 
   // Sem resposta do servidor.

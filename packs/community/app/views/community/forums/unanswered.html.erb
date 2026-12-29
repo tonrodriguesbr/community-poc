@@ -1,0 +1,7 @@
+<%= turbo_frame_tag "forum_unanswered_#{params[:course_id]}" do %>
+  <% if @count.positive? %>
+    <p><%= link_to t("community.unanswered", count: @count), course_forum_path(list.course_id, sem_resposta: 1) %></p>
+  <% else %>
+    <p><%= link_to "Abrir o fórum", course_forum_path(list.course_id) %></p>
+  <% end %>
+<% end %>

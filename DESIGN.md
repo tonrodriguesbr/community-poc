@@ -131,12 +131,12 @@ O padrão a guardar: quanto maior o título, mais apertadas as letras; quanto me
 | Tela | Como usar |
 |---|---|
 | Menu | Links na barra, a partir de 800px. Abaixo disso, só as iniciais da pessoa e o botão "Menu", que abre um painel `ink-2` logo abaixo da barra |
-| Gestão de cursos | Cartões do catálogo, com o estado em rótulo mono acima do título. "Criar curso" é o único `gold`, e só o admin o vê |
-| Editor do curso | Um módulo por bloco com linha, com as aulas numeradas em mono, como o aluno as vê. O formulário abre sobre `ink-2`, no lugar do botão que o abriu, e os botões dele são secundários. O tipo da aula escolhido fica em bloco `blue`. A prévia do vídeo tem até 560px de largura. "Publicar" é o único `gold`; uma confirmação abre no mesmo lugar, sobre `ink-2`. "Editar" e "Remover" são links em `mist` abaixo de cada título |
-| Escolher instrutores | Pessoas em linhas de 1px, com o que fazem em `mist`; "Escolher" e "Tirar" são links em texto |
+| Gestão de cursos | Cartões do catálogo, com o estado em rótulo mono acima do título e, no fim, o link para o fórum com quantas perguntas esperam resposta. "Criar curso" é o único `gold`, e só o admin o vê |
+| Editor do curso | Um módulo por bloco com linha, com as aulas numeradas em mono, como o aluno as vê. O formulário abre sobre `ink-2`, no lugar do botão que o abriu, e os botões dele são secundários. O tipo da aula escolhido fica em bloco `blue`. A prévia do vídeo tem até 560px de largura. "Publicar" ou "Publicar de novo" é o único `gold`; "Arquivar curso", "Voltar para rascunho" e "Apagar rascunho" são links em texto; uma confirmação abre no mesmo lugar, sobre `ink-2`. "Editar" e "Remover" são links em `mist` abaixo de cada título. As aulas arquivadas ficam no fim do módulo, sob o rótulo mono `ARQUIVADAS`, com o título em `mist`, sem número, e "Restaurar". A alça de arrastar (`⋮⋮`, em `mist-2`, com 44px), "Subir" e "Descer" ficam à direita do título ou, em tela estreita, abaixo dele. Uma linha de 2px em `blue-light` mostra onde o item arrastado vai ficar |
+| Escolher instrutores | Pessoas em linhas de 1px, com o que fazem em `mist`; "Escolher" e "Tirar" são links em texto. No editor, a equipe abre sobre `ink-2`, com "Adicionar" e "Retirar", que valem na hora |
 | Lista de aulas | Linhas de 1px, número em mono; a aula atual em bloco `blue` |
 | Aula | Vídeo sobre `ink`; discussão abaixo dele, separada por linha, e lista de aulas ao lado. Em tela estreita, a lista vem depois da discussão. O único `gold` é o de concluir a aula |
-| Minuto do vídeo | Etiqueta mono com borda `gold`: `12:34`. Em uma lista, fica logo depois do título da aula |
+| Minuto do vídeo | Etiqueta mono com borda `gold`: `12:34`. Em uma lista, fica logo depois do título da aula. Se é de um vídeo que a aula não tem mais, a borda é `mist-2`, com "do vídeo anterior" ao lado, em `mist` |
 | Resposta aceita | Etiqueta `blue` com texto `paper` |
 | Selo Instrutor | Etiqueta mono com borda `mist-2`, ao lado do nome, só nas perguntas de aula |
 | Sua semana | Um bloco `gold` para a ação principal, com o botão em `ink`; o resto em cartões com linha. O aviso do primeiro acesso é uma linha de texto, sem `gold` |
