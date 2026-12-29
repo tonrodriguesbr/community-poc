@@ -2,9 +2,11 @@
 <% turbo_exempts_page_from_cache %>
 
 <div class="community">
-  <header class="community__header">
-    <h1>Comunidade</h1>
-    <p class="community__intro">Conversas entre todos os membros, sobre qualquer assunto do trabalho.</p>
+  <header class="community__header community__header--action">
+    <div class="community__heading">
+      <h1>Comunidade</h1>
+      <p class="community__intro">Conversas entre todos os membros, sobre qualquer assunto do trabalho.</p>
+    </div>
     <%= render "ui/link_button", label: "Começar uma conversa", href: new_question_path %>
   </header>
 
