@@ -335,3 +335,9 @@ A pausa deve ficar logo antes de o vídeo explicar a escolha. Duas decisões ati
 - **Minuto:** `12:34` ou, a partir de uma hora, `1:02:30`. Não pode ser `0:00`.
 - **Texto:** a pergunta tem até 300 letras, e cada opção, até 120. Opções em branco são ignoradas, e duas não podem ser iguais.
 - **Clique duplo em "Salvar decisão":** cria uma decisão só.
+- **Onde ficam:** em cada aula de vídeo do editor, "Decisões" diz quantas são e abre a lista abaixo da aula. Aula de texto ou arquivada não tem.
+- **Prévia:** "Usar o minuto atual" preenche o minuto com o ponto em que ela está. Se ela não carrega, o botão não aparece. Um minuto depois do fim do vídeo gera um aviso, e dá para salvar.
+- **Com respostas:** o formulário mostra a pergunta e as opções sem campos. Se a primeira resposta chega com ele aberto, nada é salvo, e a tela explica.
+- **Remover:** pede confirmação. Com respostas, diz quantas pessoas responderam e oferece arquivar. Uma decisão arquivada não volta, mas o minuto dela fica livre.
+- **O vídeo da aula mudou com o formulário aberto:** nada é salvo. O texto fica, com a prévia do vídeo novo, para conferir o minuto e salvar de novo.
+- **Duas pessoas na mesma decisão:** vale o último envio. Se uma a arquiva enquanto a outra edita, a outra vê o aviso, e nada muda.

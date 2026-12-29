@@ -1,23 +1,55 @@
-<%# locals: (decision:, prefix:) -%>
-<%# O que vale para a decisão inteira vem antes dos campos. -%>
-<% error = decision.errors[:base].first %>
-<%= tag.p error, class: "field__error", role: "alert", tabindex: -1, autofocus: true if error %>
+<%# locals: (decision:, video_id:, prefix:) -%>
+<%# O que vale para a decisão inteira vem antes dos campos. Com respostas, a pergunta e as opções ficam sem campos,
+    e só o minuto é enviado. -%>
+<% answered = decision.answered? %>
+<% if error = decision.errors[:base].first %>
+  <p class="field__error" role="alert" tabindex="-1" autofocus>
+    <%= error %>. Nada foi salvo.
+    <% if decision.errors.of_kind?(:base, :video_changed) %>
+      <%= decision.persisted? ? "Esta decisão é do vídeo anterior, e só volta com ele." : "Confira o minuto na prévia do novo e salve de novo." %>
+    <% end %>
+  </p>
+<% end %>
 
-<%= render "ui/field", name: "minute", id: "#{prefix}_minute", label: "Minuto", value: decision.minute, autocomplete: "off",
-      hint: "Como no vídeo: 12:34, ou 1:02:30. Escolha o ponto logo antes de ele explicar a resposta.",
-      autofocus: decision.errors.empty? || decision.errors.include?(:video_second), error: decision.errors[:video_second].first %>
+<%= tag.div class: "editor-form__video", data: { controller: "learning--preview", learning__preview_video_id_value: video_id } do %>
+  <div class="preview" hidden data-learning--preview-target="player"></div>
+  <div class="preview__messages" role="status">
+    <p hidden data-learning--preview-target="unplayable">Este vídeo não toca aqui. Dá para digitar o minuto.</p>
+    <p hidden data-learning--preview-target="unavailable">A prévia não carregou. Dá para digitar o minuto.</p>
+  </div>
 
-<%= render "ui/text_area", name: "question", id: "#{prefix}_question", label: "Pergunta", value: decision.question, rows: 3,
-      hint: "Até 300 letras.", error: decision.errors.full_messages_for(:question).first %>
+  <div data-learning--preview-target="minute" data-action="input->learning--preview#checkEnd">
+    <%= render "ui/field", name: "minute", id: "#{prefix}_minute", label: "Minuto", value: decision.minute, autocomplete: "off",
+          hint: "Como no vídeo: 12:34, ou 1:02:30. Escolha o ponto logo antes de ele explicar a resposta.",
+          autofocus: decision.errors.empty? || decision.errors.include?(:video_second), error: decision.errors[:video_second].first %>
+  </div>
+  <div class="editor-decision__use" hidden data-learning--preview-target="use">
+    <%= render "ui/button", label: "Usar o minuto atual", variant: :secondary, type: "button", data: { action: "learning--preview#useMinute" } %>
+  </div>
+  <div class="preview__messages" role="status">
+    <p hidden data-learning--preview-target="late">O vídeo termina em <span data-learning--preview-target="end"></span>. Depois disso, ele nunca para. Dá para salvar mesmo assim.</p>
+  </div>
+<% end %>
 
-<% options_error = decision.errors[:options].first || decision.errors[:"options.body"].first %>
-<%= tag.fieldset class: "editor-decision__fields", aria: { describedby: ("#{prefix}_options_error" if options_error) } do %>
-  <legend class="field__label">Opções</legend>
-  <p class="field__hint">De 2 a 4, com até 120 letras cada uma. Nenhuma aparece como a certa: quem responde é o vídeo.</p>
-  <%= tag.p options_error, id: "#{prefix}_options_error", class: "field__error" if options_error %>
-  <% texts = decision.typed_options %>
-  <% [ 4, texts.size ].max.times do |index| %>
-    <%= render "ui/field", name: "options[]", id: "#{prefix}_option_#{index + 1}", label: "Opção #{index + 1}", value: texts[index],
-          autocomplete: "off", autofocus: options_error.present? && index.zero? %>
+<% if answered %>
+  <div class="editor-decision__fixed">
+    <p><%= "Alguém já respondeu a esta decisão. " unless error %>Só o minuto pode mudar: a pergunta e as opções ficam como os alunos as leram.</p>
+    <p class="editor-decision__question"><%= decision.question %></p>
+    <%= render "learning/manage/decisions/options", decision: %>
+  </div>
+<% else %>
+  <%= render "ui/text_area", name: "question", id: "#{prefix}_question", label: "Pergunta", value: decision.question, rows: 3,
+        hint: "Até 300 letras.", error: decision.errors.full_messages_for(:question).first %>
+
+  <% options_error = decision.errors[:options].first || decision.errors[:"options.body"].first %>
+  <%= tag.fieldset class: "editor-decision__fields", aria: { describedby: ("#{prefix}_options_error" if options_error) } do %>
+    <legend class="field__label">Opções</legend>
+    <p class="field__hint">De 2 a 4, com até 120 letras cada uma. Nenhuma aparece como a certa: quem responde é o vídeo.</p>
+    <%= tag.p options_error, id: "#{prefix}_options_error", class: "field__error" if options_error %>
+    <% texts = decision.typed_options %>
+    <% [ 4, texts.size ].max.times do |index| %>
+      <%= render "ui/field", name: "options[]", id: "#{prefix}_option_#{index + 1}", label: "Opção #{index + 1}", value: texts[index],
+            autocomplete: "off", autofocus: options_error.present? && index.zero? %>
+    <% end %>
   <% end %>
 <% end %>

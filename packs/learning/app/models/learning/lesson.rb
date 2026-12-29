@@ -54,11 +54,11 @@ module Learning
     end
 
     # As decisões que valem agora, na ordem do vídeo.
-    def current_decisions = decision_points.includes(:options).select(&:applies?)
+    def current_decisions = decision_points.select(&:applies?)
 
     # Põe uma decisão no vídeo, ou atualiza a que este formulário já criou. video_id é o vídeo que a pessoa via: em
     # outro, o minuto não serve. Com erro, devolve a decisão sem gravar.
-    def add_decision(minute:, question:, options:, video_id:, token: nil)
+    def add_decision(minute:, video_id:, question: nil, options: nil, token: nil)
       with_lock do
         raise ActiveRecord::RecordNotFound if archived? || !video?
 
@@ -67,7 +67,7 @@ module Learning
           raise ActiveRecord::RecordNotFound unless decision.lesson_id == id
 
           decision.external_video_id ||= video_id.to_s
-          decision.write(minute:, question: question.to_s, options: Array(options))
+          decision.write(minute:, question:, options:)
         end
       end
     end

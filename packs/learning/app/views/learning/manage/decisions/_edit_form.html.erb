@@ -1,0 +1,11 @@
+<%# locals: (decision:, lesson:) -%>
+<%= turbo_frame_tag "decision_#{decision.id}", class: "editor-decision__details" do %>
+  <%= form_with url: manage_decision_path(decision), method: :patch, class: "editor-form", html: { novalidate: true } do %>
+    <%= render "learning/manage/decisions/fields", decision:, video_id: decision.external_video_id, prefix: "decision_#{decision.id}" %>
+    <p class="editor-form__live">Os alunos deste curso verão a mudança assim que você salvar.</p>
+    <div class="editor-form__actions">
+      <%= render "ui/button", label: "Salvar decisão", variant: :secondary %>
+      <%= render "ui/link_button", label: "Voltar", href: manage_lesson_decisions_path(lesson), variant: :text %>
+    </div>
+  <% end %>
+<% end %>

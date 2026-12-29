@@ -304,6 +304,12 @@
   font-size: 14px;
 }
 
+.editor-decision__fixed {
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+
 .editor-decision__fields {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

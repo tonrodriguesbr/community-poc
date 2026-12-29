@@ -108,7 +108,7 @@ community-poc/
     │   │   ├── views/learning/
     │   │   └── javascript/          # player, escolha em uma decisão, prévia
     │   │                            # do vídeo, escolha de instrutores, telas
-    │   │                            # em que se escreve, reordenação
+    │   │                            # em que se escreve, reordenação, minutos
     │   ├── config/
     │   │   ├── routes/learning.rb
     │   │   └── locales/
@@ -298,7 +298,7 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 - [x] O vídeo pausa nesse minuto; a pessoa escolhe ou pula
 - [x] Depois de escolher, ela vê como os outros se dividiram e o vídeo continua
 - [x] As decisões da aula ficam listadas abaixo do vídeo
-- [ ] Decisão que já tem respostas é arquivada, não apagada
+- [x] Decisão que já tem respostas é arquivada, não apagada
 
 **Pronto quando:** crio uma decisão pela tela, e o vídeo pausa no minuto certo para outra conta, que pode pular e seguir assistindo.
 
@@ -483,6 +483,7 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-29 | A decisão guarda de que vídeo é e só vale enquanto a aula tem aquele: ela some com a troca e volta, com as respostas, se o vídeo voltar. Substitui o arquivamento na troca, que perderia tudo de quem trocou por engano |
 | 2026-12-29 | Responder a uma decisão conta como começar a aula: sem isso, remover a aula apagaria as respostas |
 | 2026-12-29 | A resposta diz que pergunta e opções a página mostrava, e o servidor recusa se mudaram: um voto não pode ir para uma pergunta que a pessoa não leu |
+| 2026-12-29 | Uma decisão arquivada não volta: dá para criar outra no mesmo minuto |
 | 2026-12-29 | A pergunta de uma decisão tem até 300 letras, e cada opção, até 120: cabem na tela do celular sem rolar muito |
 
 ## Em aberto

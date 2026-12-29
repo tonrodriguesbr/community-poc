@@ -139,6 +139,101 @@ class Learning::DecisionPointTest < ActiveSupport::TestCase
     assert_equal [ 30, "Que índice você criaria?" ], decision.reload.then { [ it.video_second, it.question ] }
   end
 
+  # Editar, remover e arquivar
+
+  test "without answers, the minute, the question and the options may change" do
+    decision = add_decision(@lesson, options: %w[ Um Dois Três ])
+
+    assert decision.revise(minute: "1:02:30", question: "Outra?", options: %w[ Dois Quatro ])
+    assert_equal [ 3_750, "Outra?", %w[ Dois Quatro ] ], decision.reload.then { [ it.video_second, it.question, it.options.map(&:body) ] }
+    assert_equal 2, Learning::DecisionOption.count
+  end
+
+  test "a revision follows the rules of a new decision" do
+    add_decision(@lesson, minute: "1:00")
+    decision = add_decision(@lesson)
+
+    { { minute: "x" } => :video_second, { minute: "1:00" } => :video_second, { question: " " } => :question,
+      { options: %w[ Um ] } => :options, { options: %w[ Um um ] } => :options }.each do |change, field|
+      assert_not decision.revise(minute: "0:30", question: "Outra?", options: %w[ Um Dois ], **change), change.inspect
+      assert_includes decision.errors.attribute_names, field
+      assert_equal [ 30, "Que índice você criaria?", %w[ B-tree GIN ] ], decision.reload.then { [ it.video_second, it.question, it.options.map(&:body) ] }
+      decision = Learning::DecisionPoint.find(decision.id)
+    end
+    assert decision.revise(minute: "0:30", question: "A mesma, no mesmo minuto?", options: %w[ Um Dois ])
+  end
+
+  test "with answers, only the minute may change, and the answers stay" do
+    enroll(ANA, @course)
+    decision = add_decision(@lesson)
+    choose(ANA, decision, 1)
+
+    [ { question: "Outra?", options: %w[ B-tree GIN ] }, { question: "Que índice você criaria?", options: %w[ B-tree Hash ] } ].each do |text|
+      assert_not Learning::DecisionPoint.find(decision.id).revise(minute: "5:00", **text)
+    end
+    assert_equal 30, decision.reload.video_second
+
+    assert decision.revise(minute: "5:00")
+    assert_equal [ 300, "Que índice você criaria?", [ 0, 1 ] ], decision.reload.then { [ it.video_second, it.question, counts_for(ANA, it) ] }
+  end
+
+  test "a decision that was archived, or is of a video the lesson no longer has, is not revised" do
+    archived, of_old_video = add_decision(@lesson), add_decision(@other_lesson)
+    archived.update!(archived_at: Time.current)
+    @other_lesson.update_columns(external_video_id: OTHER_VIDEO)
+
+    { archived => :archived, of_old_video => :video_changed }.each do |decision, reason|
+      decision = Learning::DecisionPoint.find(decision.id)
+      assert_not decision.revise(minute: "5:00", question: "Outra?", options: %w[ Um Dois ])
+      assert decision.errors.of_kind?(:base, reason), reason.inspect
+      assert_equal [ 30, "Que índice você criaria?" ], decision.reload.then { [ it.video_second, it.question ] }
+    end
+  end
+
+  test "a decision is removed only while nobody has answered it" do
+    enroll(ANA, @course)
+    decision, answered = add_decision(@lesson), add_decision(@lesson, minute: "1:00")
+    choose(ANA, answered)
+
+    assert_equal [ :removed, :answered ], [ decision.remove, answered.remove ]
+    assert_equal [ answered ], Learning::DecisionPoint.all
+    assert_equal 2, Learning::DecisionOption.count
+    assert_equal 1, Learning::DecisionAnswer.count
+  end
+
+  test "a decision is archived only after someone has answered it, and the answers stay" do
+    enroll(ANA, @course)
+    decision, answered = add_decision(@lesson), add_decision(@lesson, minute: "1:00")
+    choose(ANA, answered)
+
+    assert_equal [ :not_answered, :archived, :archived ], [ decision.archive, answered.archive, answered.archive ]
+    assert_equal :archived, answered.remove
+    assert_equal [ decision ], @lesson.reload.current_decisions
+    assert_equal [ answered.id ], Learning::DecisionAnswer.pluck(:decision_point_id)
+    assert_empty add_decision(@lesson, minute: "1:00").errors
+  end
+
+  test "only the admin and who teaches the course reach its decisions" do
+    @admins << ADMIN
+    decision = add_decision(@lesson)
+    in_archived_lesson = add_decision(@other_lesson)
+    enroll(ANA, @course)
+    @other_lesson.update!(archived_at: Time.current)
+    create_course(instructors: [ OTHER_INSTRUCTOR ])
+    reached_by = ->(user_id) { Learning::DecisionPoint.manageable_by(user_id).to_a }
+
+    %w[ draft published archived ].each do |status|
+      @course.update!(status:)
+      [ INSTRUCTOR, ADMIN ].each { |user_id| assert_equal [ decision ], reached_by.(user_id), [ status, user_id ].inspect }
+      [ ANA, OTHER_INSTRUCTOR, nil ].each { |user_id| assert_empty reached_by.(user_id), [ status, user_id ].inspect }
+    end
+    assert_not_includes reached_by.(ADMIN), in_archived_lesson
+
+    @course.course_instructors.create!(user_id: OTHER_INSTRUCTOR)
+    @course.remove_instructor(INSTRUCTOR, by: ADMIN)
+    assert_empty reached_by.(INSTRUCTOR)
+  end
+
   # Responder
 
   test "an answer is kept once, and the first one stays" do

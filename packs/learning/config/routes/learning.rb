@@ -35,6 +35,10 @@ scope module: :learning, format: false, constraints: { id: /\d+/ } do
       resource :position, path: "posicao", controller: "lesson_positions", only: :update
       resources :decisions, path: "decisoes", path_names: { new: "nova" }, only: %i[ index new create ]
     end
+    resources :decisions, path: "decisoes", path_names: { edit: "editar" }, only: %i[ edit update destroy ] do
+      get :remove, path: "remover", on: :member
+      resource :archiving, path: "arquivamento", controller: "decision_archivings", only: :create
+    end
     resource :video, only: :show
     resources :instructors, path: "instrutores", only: :index
   end

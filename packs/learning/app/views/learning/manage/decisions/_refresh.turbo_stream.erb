@@ -4,3 +4,4 @@
 <% lesson.reload %>
 <%= turbo_stream.replace "lesson_#{lesson.id}_decision_list", method: :morph, partial: "learning/manage/decisions/list",
       formats: :html, locals: { lesson:, focus: } %>
+<%= turbo_stream.replace "lesson_#{lesson.id}_decisions_link", partial: "learning/manage/decisions/link", formats: :html, locals: { lesson: } %>

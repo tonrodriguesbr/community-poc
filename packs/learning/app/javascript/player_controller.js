@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
+import { clock } from "controllers/learning/minute"
 import { Passing } from "controllers/learning/passing"
 import { LOAD_LIMIT, loadApi } from "controllers/learning/youtube"
 
@@ -40,14 +41,6 @@ const watchedStore = {
       // Sem armazenamento, a regra vale só enquanto a página está aberta.
     }
   }
-}
-
-// Como no servidor: 12:34, ou 1:02:30 a partir de uma hora.
-function clock(seconds) {
-  const two = number => String(number).padStart(2, "0")
-  const hours = Math.floor(seconds / 3600)
-  const minutes = Math.floor(seconds / 60) % 60
-  return hours > 0 ? `${hours}:${two(minutes)}:${two(seconds % 60)}` : `${minutes}:${two(seconds % 60)}`
 }
 
 // Toca o vídeo a partir do ponto salvo e envia a posição enquanto a pessoa assiste. O que gravar

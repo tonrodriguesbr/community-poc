@@ -33,6 +33,9 @@ module Learning
 
     scope :active, -> { where(archived_at: nil) }
 
+    # As das aulas que a pessoa gere. Uma aula arquivada ou de texto não mostra decisões.
+    scope :manageable_by, ->(user_id) { where(lesson_id: Lesson.manageable_by(user_id).active.video.select(:id)) }
+
     # O segundo de um minuto digitado, ou nulo se não é um.
     def self.parse_minute(text)
       text = text.to_s.strip
@@ -63,6 +66,37 @@ module Learning
         @typed_options = options
         self.question = question
         offer(bodies)
+      end
+    end
+
+    # Corrige a decisão, com as regras de write. Devolve se foi salva.
+    def revise(**content)
+      locked do
+        write(**content)
+        save
+      end
+    end
+
+    # Apaga a decisão. Devolve :removed, :answered, se alguém já respondeu, ou :archived, se ela já saiu da aula.
+    def remove
+      locked do
+        next :archived if archived?
+        next :answered if answered?
+
+        destroy!
+        :removed
+      end
+    end
+
+    # Tira da aula uma decisão que alguém já respondeu, sem apagar as respostas. Devolve :archived, também se já
+    # estava, ou :not_answered, se ela pode ser removida.
+    def archive
+      locked do
+        next :archived if archived?
+        next :not_answered unless answered?
+
+        update!(archived_at: Time.current)
+        :archived
       end
     end
 
@@ -109,6 +143,14 @@ module Learning
     def fingerprint = Digest::SHA256.hexdigest([ question, options.map { [ it.id, it.body ] } ].to_json)
 
     private
+      # A aula antes da decisão, como quem responde. Com erro se outra pessoa já apagou uma das duas.
+      def locked
+        lesson.with_lock do
+          lock!
+          yield
+        end
+      end
+
       def watched_over_by?(user_id) = lesson.enrollment_of(user_id).nil? && lesson.course.looks_after?(user_id)
 
       # Aproveita as linhas que já existem, na ordem.

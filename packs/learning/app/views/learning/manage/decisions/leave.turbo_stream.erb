@@ -1,0 +1,7 @@
+<%# Removida ou arquivada, ou a pergunta que vale agora: alguém respondeu, ou ninguém respondeu ainda. %>
+<% if @result.in?(%i[ removed archived ]) %>
+  <%= turbo_stream.remove "decision_#{@decision.id}_item" %>
+  <%= render "learning/manage/decisions/refresh", lesson: @lesson %>
+<% else %>
+  <%= turbo_stream.replace "decision_#{@decision.id}", partial: "learning/manage/decisions/removal", locals: { decision: @decision, lesson: @lesson } %>
+<% end %>

@@ -23,6 +23,8 @@ module Learning
 
         def manageable_lessons = Lesson.manageable_by(current_user_id)
 
+        def manageable_decisions = DecisionPoint.manageable_by(current_user_id)
+
         # Quem ensina o curso, na ordem em que entrou na equipe.
         def instructors_of(course)
           Identity.profiles(course.instructor_ids).index_by(&:id).values_at(*course.instructor_ids).compact

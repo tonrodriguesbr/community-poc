@@ -400,6 +400,42 @@ class Learning::ConcurrencyTest < ActiveSupport::TestCase
     assert_empty Learning::DecisionAnswer.all
   end
 
+  test "an answer that arrives while the decision is revised or removed keeps the text and the decision" do
+    enroll(ANA, @course)
+    changes = {
+      ->(decision) { decision.revise(minute: "5:00", question: "Outra?", options: %w[ Um Dois ]) } => false,
+      ->(decision) { decision.remove } => :answered
+    }
+
+    changes.each do |change, refused|
+      decision = add_decision(@course.first_lesson)
+      result = while_uncommitted(-> { choose(ANA, decision) }) { change.(Learning::DecisionPoint.find(decision.id)) }
+
+      assert_equal [ :answered, refused ], result
+      assert_equal [ 30, "Que índice você criaria?" ], decision.reload.then { [ it.video_second, it.question ] }
+      decision.archive
+    end
+    assert_equal 2, Learning::DecisionAnswer.count
+  end
+
+  test "a decision removed or archived while someone answers it takes no answer" do
+    [ ANA, BETO ].each { enroll(it, @course) }
+    removed, archived = add_decision(@course.first_lesson), add_decision(@course.first_lesson, minute: "1:00")
+    choose(BETO, archived)
+
+    { removed => :remove, archived => :archive }.each do |decision, change|
+      page = Learning::DecisionPoint.find(decision.id)
+      option_id, seen = page.options.first.id, page.fingerprint
+      result = while_uncommitted(-> { Learning::DecisionPoint.find(decision.id).public_send(change) }) do
+        page.answer(user_id: ANA, option_id:, seen:)
+      rescue ActiveRecord::RecordNotFound
+        :not_found
+      end
+      assert_equal :not_found, result.last, change.inspect
+    end
+    assert_equal [ BETO ], Learning::DecisionAnswer.pluck(:user_id)
+  end
+
   test "a lesson removed or swapped while someone answers a decision in it records nothing" do
     enroll(ANA, @course)
     first, second = @course.lessons.to_a

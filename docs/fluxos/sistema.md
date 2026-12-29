@@ -498,5 +498,5 @@ sequenceDiagram
 - **Precisão:** o player é consultado algumas vezes por segundo só para isso. Salvar a posição continua a cada 10 s.
 - **A divisão não vai no HTML inicial** para quem ainda não respondeu.
 - **Texto que mudou:** a resposta leva um resumo da pergunta e das opções. Se o atual é outro, nada é gravado, e a pergunta atual volta.
-- **Travas:** responder trava a aula e a decisão, nesta ordem, contra quem as muda. Salvar uma decisão trava a aula antes.
+- **Travas:** responder trava a aula e a decisão, nesta ordem, contra quem as muda. Salvar, remover ou arquivar uma decisão trava as duas na mesma ordem: ou a resposta chega antes, e a decisão não é apagada nem muda de texto, ou ela é recusada.
 - **Falha:** se o envio falhar, a pessoa pode pular e seguir a aula.

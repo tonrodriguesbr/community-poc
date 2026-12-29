@@ -1,3 +1,4 @@
 <%# locals: (lesson:) -%>
+<% count = lesson.current_decisions.size %>
 <%= link_to manage_lesson_decisions_path(lesson), id: "lesson_#{lesson.id}_decisions_link", class: "button button--link button--text",
-      data: { turbo_frame: "lesson_#{lesson.id}_decisions" } do %>Decisões<span class="visually-hidden"> de <%= lesson.title %></span><% end %>
+      data: { turbo_frame: "lesson_#{lesson.id}_decisions" } do %>Decisões<%= " (#{count})" if count.positive? %><span class="visually-hidden"> de <%= lesson.title %></span><% end %>

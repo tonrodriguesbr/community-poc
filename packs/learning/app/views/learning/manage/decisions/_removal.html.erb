@@ -1,0 +1,24 @@
+<%# locals: (decision:, lesson:) -%>
+<%# Remover ou, se alguém já respondeu, por que não dá e o que fazer. -%>
+<% minute, people = Learning.minute(decision.video_second), decision.answers.count %>
+<%= turbo_frame_tag "decision_#{decision.id}", class: "editor-decision__details" do %>
+  <%= form_with url: (people.zero? ? manage_decision_path(decision) : manage_decision_archiving_path(decision)),
+        method: (people.zero? ? :delete : :post), class: "editor-confirmation" do %>
+    <% if people.zero? %>
+      <%= tag.p "Remover a decisão em #{minute}?", class: "editor-confirmation__question", tabindex: -1, autofocus: true %>
+      <p><%= decision.question %></p>
+      <p>Não dá para desfazer.</p>
+    <% else %>
+      <%= tag.p "A decisão em #{minute} não pode ser apagada", class: "editor-confirmation__question", tabindex: -1, autofocus: true %>
+      <p><%= decision.question %></p>
+      <p>
+        <%= people == 1 ? "1 pessoa já respondeu" : "#{people} pessoas já responderam" %>.
+        Dá para arquivar: a decisão sai da aula para todos, e as respostas ficam guardadas. Ela não volta.
+      </p>
+    <% end %>
+    <div class="editor-form__actions">
+      <%= render "ui/button", label: (people.zero? ? "Remover decisão" : "Arquivar decisão"), variant: :secondary %>
+      <%= render "ui/link_button", label: "Voltar", href: manage_lesson_decisions_path(lesson), variant: :text %>
+    </div>
+  <% end %>
+<% end %>
