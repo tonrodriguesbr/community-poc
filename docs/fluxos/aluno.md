@@ -31,7 +31,11 @@ flowchart TD
 
 A mensagem de login não diz qual dos dois campos está errado. Assim ninguém descobre por ali quem tem conta.
 
-Não há recuperação de senha por e-mail por enquanto. Quem esquece a senha pede ao responsável pelo app, que a redefine pelo terminal.
+Não há recuperação de senha por e-mail por enquanto. Quem esquece a senha pede ao responsável pelo app, que a troca por uma provisória, mostrada uma só vez. As sessões da conta são encerradas:
+
+```bash
+bin/rails identity:reset_password EMAIL=ana@exemplo.com
+```
 
 ### Primeiro acesso (M2)
 

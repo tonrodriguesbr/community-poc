@@ -6,7 +6,17 @@ O **admin** cria cursos, escolhe os instrutores e acessa todos os cursos. O **in
 
 Os fluxos 3 a 7 valem para os dois.
 
-O papel de admin é dado pelo console, com o [comando do README](../../README.md#dar-o-papel-de-admin), e vale a partir do próximo pedido da pessoa. Os incidentes vêm sempre do seed, sem tela de criação.
+Os incidentes vêm sempre do seed, sem tela de criação.
+
+## Dar o papel de admin
+
+Nenhuma tela dá esse papel. O responsável pelo app usa o terminal:
+
+```bash
+bin/rails runner 'Identity::User.find_by!(email: "ana@exemplo.com").update!(role: "admin")'
+```
+
+Para tirar, o mesmo comando com `"member"`. Vale a partir do próximo pedido da pessoa.
 
 ## 1. Entrar na gestão de cursos (M4)
 
