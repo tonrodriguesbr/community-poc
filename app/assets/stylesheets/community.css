@@ -320,6 +320,12 @@
   color: var(--mist);
 }
 
+/* Na conversa aberta, sobre o bloco azul, o cinza não teria contraste. */
+.questions__item:has([aria-current]) :is(.minute__old, .minute__old .minute__label) {
+  border-color: currentColor;
+  color: inherit;
+}
+
 .message {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
