@@ -1,56 +1,62 @@
 # Community POC
 
-Plataforma de comunidade e cursos em Rails, feita para aprender Rails, Hotwire e PostgreSQL. É um monólito modular: cada módulo fica em `packs/`, e o CI falha quando um usa outro sem declarar.
+Plataforma de comunidade e cursos para devs sêniores, feita para aprender Rails, Hotwire e PostgreSQL construindo algo real.
 
-Hoje está no marco M2: além de fazer os cursos, dá para investigar um incidente de produção e dar um diagnóstico, e o Início segue o que a pessoa contou no primeiro acesso. O que vem depois está no [ROADMAP](ROADMAP.md).
+**O problema:** um dev sênior tem pouco tempo e muita coisa disputando a atenção dele. Mais um feed infinito não ajuda.
 
-> Estudo independente, sem vínculo com a marca de referência visual citada no [DESIGN.md](DESIGN.md).
+**A hipótese:** ele volta toda semana se a plataforma o chamar por algo que valha a pena e caiba no tempo que tem.
+
+## O que dá para fazer
+
+- **Incidente da semana:** investigar um caso de produção, abrir as pistas na ordem que quiser, dar um diagnóstico e só então ver a causa real e o que os outros escolheram.
+- **Cursos:** assistir às aulas, retomar o vídeo do ponto em que parou e tomar decisões no meio dele.
+- **Comunidade:** perguntar em um minuto exato da aula ou conversar no espaço geral, com respostas em tempo real.
+- **Início:** continuar de onde parou e rever o que fez em cada dia dos últimos 12 meses.
+- **Gestão de cursos:** criar, montar e publicar um curso pela tela.
+
+## Como é feito
+
+Ruby 4.0, Rails 8.1, Hotwire e PostgreSQL, em um monólito modular: um app e um banco, com o código dividido em `packs/`. Cada módulo só usa os que estão abaixo dele no diagrama, e só pela API pública. O CI falha quando um usa o código de outro fora dessa regra.
+
+```mermaid
+flowchart TD
+    Community --> Learning
+    Practice --> Learning
+    Learning --> Identity
+    Identity --> Platform
+```
+
+| Módulo | Responsabilidade |
+|---|---|
+| `Community` | Perguntas, respostas, espaço geral e fórum de cada curso |
+| `Practice` | Incidente da semana |
+| `Learning` | Cursos, aulas, decisões no vídeo e progresso |
+| `Identity` | Conta, sessão, papel e interesses |
+| `Platform` | Classes base e componentes visuais, sem regra de negócio |
+
+Três escolhas que definem o projeto:
+
+- **Módulos em uma POC:** é mais estrutura do que o tamanho pede. O objetivo é aprender o padrão.
+- **Sem pontos, ranking ou sequência de dias:** premiam presença e tempo livre. O que traz a pessoa de volta é o próprio problema.
+- **Falha isolada:** se a comunidade ou o incidente falhar, as aulas continuam funcionando.
+
+Pagamento, chat, app mobile e hospedagem própria de vídeo ficaram [fora do escopo](ROADMAP.md#fora-do-escopo). As outras escolhas, com os motivos, estão em [Decisões](ROADMAP.md#decisões).
 
 ## Rodar na sua máquina
 
-Você precisa do [Mise](https://mise.jdx.dev), [ativado no terminal](https://mise.jdx.dev/getting-started.html), e do Docker.
+Você precisa do Docker e do [Mise](https://mise.jdx.dev), [ativado no terminal](https://mise.jdx.dev/getting-started.html). Ainda não há versão publicada.
 
 ```bash
 mise install          # Ruby
 docker compose up -d  # PostgreSQL, na porta 5434
-bin/setup             # gems, banco e servidor
+bin/setup             # gems, banco com dados de demonstração e servidor
 ```
 
-Um banco novo já nasce com dois cursos com três decisões nos vídeos, três incidentes e doze conversas de demonstração. Para colocá-los em um banco que já existia: `bin/rails db:seed`. Os dois cursos só entram se não houver nenhum: o que foi editado pela Gestão fica como está.
+Abra <http://localhost:3000> e crie uma conta. Para ver a Gestão de cursos, dê a ela o [papel de admin](docs/fluxos/admin.md#dar-o-papel-de-admin).
 
-O incidente mais novo sai na segunda-feira da semana em que o seed roda, e as conversas, nas duas semanas anteriores. Rodar de novo não move as datas. Para uma demonstração com o incidente desta semana, recrie o banco com `bin/setup --reset`, que **apaga os dados locais**.
+Nas próximas vezes, `docker compose up -d` e `bin/dev` bastam. `bin/setup --reset` recria o banco com o incidente na semana atual e **apaga os dados locais**.
 
-O app abre em <http://localhost:3000>. Nas próximas vezes, `docker compose up -d` e `bin/dev` bastam.
-
-## Verificar
-
-```bash
-bin/ci
-```
-
-Roda estilo, segurança, as fronteiras entre os módulos e os testes. É o mesmo comando do GitHub Actions. Só os testes: `bin/test-packs`.
-
-## Redefinir uma senha
-
-Ainda não há recuperação por e-mail. O responsável pelo app troca a senha por uma provisória, mostrada uma só vez, e as sessões da conta são encerradas:
-
-```bash
-bin/rails identity:reset_password EMAIL=ana@exemplo.com
-```
-
-## Dar o papel de admin
-
-O admin cria cursos, escolhe quem ensina e acessa todos eles. Nenhuma tela dá esse papel:
-
-```bash
-bin/rails runner 'Identity::User.find_by!(email: "ana@exemplo.com").update!(role: "admin")'
-```
-
-Para tirar, o mesmo comando com `"member"`. Vale a partir do próximo pedido da pessoa.
-
-## Produção
-
-Ainda não há deploy. Os segredos vêm só do ambiente: `SECRET_KEY_BASE` e `DATABASE_URL`.
+Antes de enviar uma mudança, rode `bin/ci`, o mesmo comando do GitHub Actions: estilo, segurança, fronteiras entre os módulos e testes. Só os testes: `bin/test-packs`.
 
 ## Documentos
 
@@ -58,4 +64,6 @@ Ainda não há deploy. Os segredos vêm só do ambiente: `SECRET_KEY_BASE` e `DA
 - [docs/fluxos](docs/fluxos/README.md): comportamento, permissões e casos de borda
 - [DESIGN.md](DESIGN.md): cores, tipografia e formas
 
-As fontes Geist e Geist Mono são distribuídas sob a [SIL Open Font License](public/fonts/OFL.txt).
+---
+
+Estudo independente, sem vínculo com a marca de referência visual citada no [DESIGN.md](DESIGN.md). As fontes Geist e Geist Mono são distribuídas sob a [SIL Open Font License](public/fonts/OFL.txt).
