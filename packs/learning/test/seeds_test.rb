@@ -17,7 +17,8 @@ class Learning::SeedsTest < ActiveSupport::TestCase
     second.enrollments.first.destroy!
     assert_no_changes(-> { everything }) { seed }
 
-    [ Learning::Enrollment, Learning::Lesson, Learning::Section, Learning::CourseInstructor ].each(&:delete_all)
+    [ Learning::DecisionAnswer, Learning::DecisionOption, Learning::DecisionPoint, Learning::LessonProgress, Learning::Enrollment,
+      Learning::Lesson, Learning::Section, Learning::CourseInstructor ].each(&:delete_all)
     Learning::Course.where.not(id: first).delete_all
     first.draft!
     assert_no_changes(-> { everything }) { seed }
@@ -29,6 +30,20 @@ class Learning::SeedsTest < ActiveSupport::TestCase
       assert_equal [ count, count ], [ members.size, members.uniq.size ]
       assert_empty members - fictitious
       assert_empty members & course.instructor_ids
+    end
+  end
+
+  test "creates a decision in three lessons of the two courses, and at least two options of each have answers" do
+    decisions = Learning::DecisionPoint.order(:id).to_a
+    assert_equal 3, decisions.map(&:lesson_id).uniq.size
+    assert_equal Learning::Course.ids.sort, decisions.map { it.lesson.course.id }.uniq.sort
+
+    decisions.each do |decision|
+      assert decision.valid? && decision.applies?
+      assert_operator decision.answers.distinct.count(:decision_option_id), :>=, 2
+      people = decision.answers.pluck(:user_id)
+      assert_empty people - decision.lesson.course.enrollments.pluck(:user_id)
+      assert_empty people - fictitious
     end
   end
 
@@ -46,7 +61,8 @@ class Learning::SeedsTest < ActiveSupport::TestCase
     def seed = %w[ identity learning ].each { load Rails.root.join("packs/#{it}/db/seeds.rb") }
 
     def everything
-      [ Learning::Course, Learning::CourseInstructor, Learning::Section, Learning::Lesson, Learning::Enrollment ]
+      [ Learning::Course, Learning::CourseInstructor, Learning::Section, Learning::Lesson, Learning::Enrollment,
+        Learning::DecisionPoint, Learning::DecisionOption, Learning::DecisionAnswer, Learning::LessonProgress ]
         .map { it.order(:id).map(&:attributes) }
     end
 

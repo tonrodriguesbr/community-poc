@@ -483,6 +483,7 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-29 | A decisão guarda de que vídeo é e só vale enquanto a aula tem aquele: ela some com a troca e volta, com as respostas, se o vídeo voltar. Substitui o arquivamento na troca, que perderia tudo de quem trocou por engano |
 | 2026-12-29 | Responder a uma decisão conta como começar a aula: sem isso, remover a aula apagaria as respostas |
 | 2026-12-29 | A resposta diz que pergunta e opções a página mostrava, e o servidor recusa se mudaram: um voto não pode ir para uma pergunta que a pessoa não leu |
+| 2026-12-29 | O seed cria 3 decisões, uma no curso de PostgreSQL e duas no de Rails, com respostas das contas fictícias. Só um dos 8 vídeos tem capítulos publicados pelo autor, então o minuto de cada uma foi conferido no que é dito nele: fica segundos antes de o vídeo tratar do assunto. As três aulas já nascem começadas: podem ser arquivadas, não apagadas |
 | 2026-12-29 | Uma decisão arquivada não volta: dá para criar outra no mesmo minuto |
 | 2026-12-29 | A pergunta de uma decisão tem até 300 letras, e cada opção, até 120: cabem na tela do celular sem rolar muito |
 

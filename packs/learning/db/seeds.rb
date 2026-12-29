@@ -39,6 +39,29 @@ courses = [
   }
 ]
 
+# As decisões nos vídeos, pelo título da aula. Cada minuto fica segundos antes de o vídeo tratar do assunto,
+# conferido no que é dito nele. choices tem a opção de cada pessoa, a partir de 0.
+decisions = {
+  "O que há de novo no planejador do Postgres 18" => {
+    minute: "6:32",
+    question: "Uma consulta junta a tabela de pedidos com ela mesma, pela chave primária. O que o Postgres 18 faz com essa junção?",
+    options: [ "Executa, como está escrita", "Elimina, e lê a tabela uma vez só", "Depende do tamanho da tabela" ],
+    choices: { "bruna.membro" => 1, "caio.membro" => 0, "dalva.membro" => 1, "gil.membro" => 2 }
+  },
+  "Solid Queue por dentro" => {
+    minute: "7:23",
+    question: "Vários workers buscam jobs na mesma tabela do banco. Que problema aparece primeiro?",
+    options: [ "O disco não acompanha as gravações", "Um worker espera o lock do outro", "As conexões com o banco acabam" ],
+    choices: { "caio.membro" => 1, "elias.membro" => 2, "fernanda.membro" => 1 }
+  },
+  "Do Resque ao Solid Queue" => {
+    minute: "13:30",
+    question: "Como você passaria os jobs do Resque para o Solid Queue, sem parar o app nem perder nenhum?",
+    options: [ "Uma fila por vez, com os dois rodando", "Tudo em um deploy, com as filas vazias", "Gravando cada job nos dois, por um tempo" ],
+    choices: { "caio.membro" => 2, "elias.membro" => 0, "igor.membro" => 0 }
+  }
+}
+
 Learning::Course.transaction do
   courses.each do |data|
     course = Learning::Course.new(data.slice(:title, :topic, :description).merge(status: "published"))
@@ -54,5 +77,14 @@ Learning::Course.transaction do
     end
 
     data[:members].each { course.enrollments.create!(user_id: Identity.profile_by_email(it).id) }
+
+    course.lessons.where(title: decisions.keys).each do |lesson|
+      minute, question, options, choices = decisions[lesson.title].values_at(:minute, :question, :options, :choices)
+      decision = lesson.add_decision(minute:, question:, options:, video_id: lesson.external_video_id)
+      choices.each do |login, index|
+        decision.answer(user_id: Identity.profile_by_email("#{login}@example.com").id, option_id: decision.options[index].id,
+          seen: decision.fingerprint)
+      end
+    end
   end
 end if Learning::Course.none?
