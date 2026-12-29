@@ -101,7 +101,7 @@ flowchart TD
     class L,M,N,O fim
 ```
 
-A tela começa com "Olá novamente, " e o primeiro nome da pessoa, ou só "Olá, " para quem ainda não tem curso em andamento, e a data de hoje. Depois vêm dois blocos, continuar e incidente, e uma linha com o aviso do primeiro acesso para quem não terminou. As conversas vêm depois: em tela estreita, ao rolar.
+A tela começa com "Olá novamente, " e o primeiro nome da pessoa, ou só "Olá, " para quem não tem curso em andamento nem contribuições, e a data de hoje. Depois vêm dois blocos, continuar e incidente, e uma linha com o aviso do primeiro acesso para quem não terminou. O mapa das contribuições e as conversas vêm depois: em tela estreita, ao rolar.
 
 As conversas são escolhidas nesta ordem, até completar três:
 
@@ -126,6 +126,27 @@ O incidente mostrado é o desta semana, mesmo que a pessoa já tenha concluído.
 - **Continuar:** com vários cursos em andamento, aparece só o de atividade mais recente, seja matrícula, posição salva ou aula concluída. O minuto aparece quando há um salvo. "Aula 2 de 4" é o lugar da aula entre as ativas do curso, com um segmento por aula ou, com mais de 12, uma barra só.
 - **Incidente:** diz quantas pistas a pessoa abriu e se falta o diagnóstico.
 - **Conversas:** cada uma mostra quantas respostas tem.
+
+### Mapa de contribuições
+
+Um quadradinho por dia, da segunda-feira de 52 semanas atrás até hoje, em colunas de segunda a domingo, com o total do período. O tom vem do número do dia: nenhuma, 1, 2 ou 3, 4, 5 ou mais. É só da própria pessoa e mostra o que ela já fez: não há sequência, meta, pontos nem comparação.
+
+| Conta | Em que dia | Quantas vezes |
+|---|---|---|
+| Aula concluída | O da primeira conclusão | Uma, mesmo que a pessoa a conclua de novo |
+| Decisão no vídeo respondida | O da resposta | Uma por decisão. Pular não conta |
+
+Assistir a uma parte de uma aula não conta, e o app não guarda em que dias isso aconteceu.
+
+Ao clicar em um dia, um popover mostra a data e os itens daquele dia, agrupados por tipo, cada um com o link para voltar a ele. Com mais de 3 itens de um tipo, aparecem 3 e "Mostrar mais N".
+
+- **Página aberta há tempo:** o dia é sempre lido de novo ao abrir. Se mudou, o quadradinho e o total se corrigem.
+- **Aula arquivada depois:** o item e a contagem ficam, com "(aula arquivada)" e sem link.
+- **Decisão arquivada, ou de um vídeo que a aula não tem mais:** o item fica só com o título da aula, sem o minuto.
+- **Dia sem nada:** "Nenhuma contribuição neste dia."
+- **Nenhuma contribuição no período:** acima do mapa, "Seu histórico começa aqui: cada aula, conversa e incidente marca o dia."
+- **Falha ao abrir um dia:** "Não foi possível carregar este dia. Tente de novo."
+- **Dia que ainda não chegou, ou que não existe:** 404.
 - **No celular:** cada título ocupa até 2 linhas, para os botões dos dois blocos aparecerem sem rolar em 375x667. O leitor de tela lê o título inteiro.
 - **Sugestões:** até 2 cursos, sem os que a pessoa já faz, concluiu ou ensina. Se não sobrar nenhum, aparece o link para o catálogo.
 - **Destaque:** um só bloco dourado, sempre o primeiro: o de continuar. Sem curso em andamento, ou para quem tem menos de 1 hora, é o do incidente ainda não concluído.

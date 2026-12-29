@@ -1,0 +1,7 @@
+<%# locals: (item:) -%>
+<% title = [ item.title, item.minute ].compact.join(", em ") %>
+<% if item.archived %>
+  <%= title %> (aula arquivada)
+<% else %>
+  <%= link_to title, lesson_path(item.lesson_id, segundo: item.video_second) %>
+<% end %>

@@ -30,6 +30,16 @@ Referência: https://expert.techleads.club, medida em 2026-12-23 no CSS e nos es
 | `blue-mist` | `#E6E9FB` | Texto secundário sobre azul |
 | `red` | `#E5181E` | Uma única seção de urgência |
 
+O mapa de contribuições tem uma escala própria, de cinco tons. Não vêm do site: são o dourado misturado ao fundo, e só valem nele.
+
+| Token | Hex | Contribuições no dia |
+|---|---|---|
+| `map-0` | `#1D2127` | Nenhuma |
+| `map-1` | `#4A4029` | 1 |
+| `map-2` | `#745F3B` | 2 ou 3 |
+| `map-3` | `#9C814E` | 4 |
+| `map-4` | `#D9B876` | 5 ou mais |
+
 Seleção de texto: `ink` sobre `gold`.
 
 ### Proposta de papéis
@@ -141,6 +151,7 @@ O padrão a guardar: quanto maior o título, mais apertadas as letras; quanto me
 | Selo Instrutor | Etiqueta mono com borda `mist-2`, ao lado do nome, só nas perguntas de aula |
 | Início | A saudação com o primeiro nome e, abaixo, a data em `mist`. Dois blocos colados, 8 para 5: à esquerda, o da ação principal em `gold`, com o título em 40px (28px em tela estreita) e o botão em `ink`; à direita, com linha. Em tela estreita, um sobre o outro, com cada título em até 2 linhas. O aviso do primeiro acesso é uma linha de texto, sem `gold` |
 | Lugar da aula no curso | Um segmento de 6px por aula, com 4px entre eles: cheio nas concluídas, contornado na atual. Com mais de 12 aulas, uma barra contínua. Em `gold` sobre `ink` ou em `ink` sobre `gold`; os que faltam, em `line-dark` ou no próprio `gold` com 30% de `ink` |
+| Mapa de contribuições | Entre os dois blocos e as conversas. Um quadradinho reto por dia, na escala `map-0` a `map-4`, em colunas de segunda a domingo; em tela estreita, 20px com 4px de espaço, e a rolagem lateral é só dele. O dia aberto tem contorno `paper`; o foco, `gold`, como no resto do app. O popover tem 320px, fundo `ink-2` e linha `mist-2`, 8px abaixo do dia e sem sair do mapa na horizontal: a data, cada tipo em `paper` e os itens como links em `mist` |
 | Conversas no Início | Depois dos blocos, em colunas coladas com linha de 1px, sem `gold`: o motivo em `mist`, o começo do texto em até 2 linhas e, em mono, a origem e quantas respostas há |
 | Pessoa em uma conversa | Quadrado com as iniciais em mono e borda de 1px, nome em destaque e o que ela faz em `mist` |
 | Comunidade e fórum do curso | Lista à esquerda, com a conversa aberta em bloco `blue`; a conversa à direita sobre `ink-2`. Em tela estreita, a conversa vem antes da lista |
@@ -183,6 +194,11 @@ Fonte única dos valores no código. Copiar para o CSS do app no M0.
   --blue-mist: #e6e9fb;
   --red: #e5181e;
   --error: #ff3b40;
+  --map-0: #1d2127;
+  --map-1: #4a4029;
+  --map-2: #745f3b;
+  --map-3: #9c814e;
+  --map-4: #d9b876;
 
   --font-sans: "Geist", system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, monospace;

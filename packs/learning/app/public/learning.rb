@@ -37,6 +37,13 @@ module Learning
     Course.suggested_to(user_id, topics: Identity.preferences(user_id).learning_topics).map(&:summary)
   end
 
+  # Quantas aulas a pessoa concluiu e quantas decisões respondeu em cada dia do intervalo: { Date => Integer },
+  # só com os dias em que há algo.
+  def self.activity_counts(user_id:, days:) = ActivityLog.new(user_id:, days:).counts
+
+  # O que a contagem de um dia soma, em Learning::Activity.
+  def self.activities(user_id:, day:) = ActivityLog.new(user_id:, days: day..day).to_a
+
   # Os cursos que existem, sem ordem garantida, também os que não estão publicados.
   def self.courses(ids) = Course.where(id: ids).map(&:summary)
 

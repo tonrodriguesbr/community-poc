@@ -61,6 +61,8 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 | `Learning` | `manages_courses?(user_id)` | Se a pessoa é admin ou ensina em algum curso, para o menu mostrar "Gestão" |
 | `Learning` | `continue_watching(user_id)` | Início: a aula onde a pessoa parou, o segundo salvo, o lugar da aula no curso e quais estão concluídas, no curso em andamento com a atividade mais recente. As arquivadas não contam. Nulo se não houver |
 | `Learning` | `suggested_courses(user_id)` | Início: até 2 cursos publicados, primeiro os dos assuntos que a pessoa quer aprender e, em cada grupo, na ordem do catálogo. Sem os que ela já fez, faz ou ensina |
+| `Learning` | `activity_counts(user_id:, days:)` | Mapa do Início: `{ Date => Integer }` com as aulas concluídas e as decisões respondidas em cada dia de um intervalo de datas, no fuso do app. Só traz os dias em que há algo |
+| `Learning` | `activities(user_id:, day:)` | O que a contagem de um dia soma, um `Learning::Activity` por item: o tipo (`:completed_lesson` ou `:answered_decision`), o ID e o título da aula, se ela foi arquivada e o segundo da decisão, nulo se ela não vale mais. A frase é da tela |
 | `Community` | `relevant_questions(user_id:, limit: 3)` | Início: conversas dos cursos da pessoa e do espaço geral. Cada `Community::RelevantQuestion` traz o ID, o começo do texto, o curso ou assunto, quantas respostas tem e o motivo (`:answered_you`, `:current_lesson`, `:can_help`, `:wants_to_learn`, `:unanswered` ou `:recent`); a frase é da tela |
 | `Practice` | `weekly_incident(user_id)` | Início: incidente a mostrar, se é o desta semana, em que ponto a pessoa está, quantas pistas ela abriu, quantas existem e se ele vem antes dos cursos (`comes_first`), para quem tem menos de 1 hora e não o concluiu. Nunca a causa real nem a explicação. Nulo se não houver |
 
@@ -73,6 +75,8 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 **Rascunho apagado:** as perguntas feitas nele ficam em `community_questions`, sem aparecer em nenhuma tela: `Learning` não conhece `Community`, e o acesso a elas depende de um curso que não existe mais.
 
 **Ordem do curso:** quem muda a ordem envia o item e o que fica depois dele, e não a lista inteira. Com o curso travado, o servidor põe um antes do outro e numera a lista de novo, contando também as arquivadas, para nenhuma posição se repetir. Assim, duas mudanças ao mesmo tempo valem as duas. Se a referência não está mais naquele módulo, nada muda, e a resposta (422) traz a ordem atual.
+
+**Mapa do Início:** não há tabela de histórico. Cada módulo conta pelas datas que já grava, e a contagem e a lista de um dia saem das mesmas consultas, para nunca divergirem. A aplicação chama cada módulo em separado, com `isolated`: uma falha tira só a parte dele e vai para o log. `HeatMap`, em `Platform`, soma as contagens e divide em semanas, meses e tons, sem saber o que elas contam.
 
 ## 3. Dados
 

@@ -1,0 +1,36 @@
+<% content_for :title, LongDate.new(@day.date) %>
+<% kinds = {
+     completed_lesson: [ "Concluiu 1 aula", "Concluiu %d aulas" ],
+     answered_decision: [ "Respondeu a 1 decisão no vídeo", "Respondeu a %d decisões no vídeo" ]
+   } %>
+<% shown = 3 %>
+
+<h1><%= LongDate.new(@day.date) %></h1>
+
+<%= turbo_frame_tag "contributions", target: "_top" do %>
+  <% if @complete %>
+    <%# O dia como ele está agora: a página pode ter ficado velha, e o mapa se corrige com isto. %>
+    <template data-heat-map-target="square"><%= render "weeks/square", day: @day %></template>
+  <% end %>
+
+  <div class="contributions">
+    <% if @complete && @contributions.empty? %>
+      <p>Nenhuma contribuição neste dia.</p>
+    <% end %>
+
+    <% kinds.each do |kind, (one, many)| %>
+      <% next unless items = @contributions[kind] %>
+      <section class="contributions__group">
+        <h3><%= items.one? ? one : format(many, items.size) %></h3>
+        <ul>
+          <% items.each_with_index do |item, index| %>
+            <%= tag.li(hidden: index >= shown) { render "weeks/contribution", item: } %>
+          <% end %>
+        </ul>
+        <% if items.size > shown %>
+          <%= render "ui/button", label: "Mostrar mais #{items.size - shown}", variant: :text, type: "button", data: { action: "heat-map#more" } %>
+        <% end %>
+      </section>
+    <% end %>
+  </div>
+<% end %>

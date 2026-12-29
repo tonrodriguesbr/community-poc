@@ -48,6 +48,7 @@ community-poc/
 ├── packwerk.yml
 ├── app/                             # composição, sem regra de negócio
 │   ├── controllers/
+│   │   ├── contributions_controller.rb # um dia do mapa do Início
 │   │   └── weeks_controller.rb      # Início
 │   ├── channels/application_cable/
 │   └── views/
@@ -69,7 +70,8 @@ community-poc/
     │   ├── app/
     │   │   ├── controllers/application_controller.rb
     │   │   ├── models/              # application_record, markdown,
-    │   │   │                        # long_date (o dia por extenso)
+    │   │   │                        # long_date (o dia por extenso),
+    │   │   │                        # heat_map (dias, meses e tons do mapa)
     │   │   ├── jobs/application_job.rb
     │   │   └── views/ui/            # botão, etiqueta, barra de progresso,
     │   │                            # divisão das escolhas
@@ -103,7 +105,8 @@ community-poc/
     │   │   │                        # submitted_once (reenvio sem duplicar),
     │   │   │                        # typed_text (limpa o que foi digitado),
     │   │   │                        # decision_point, decision_option,
-    │   │   │                        # decision_answer
+    │   │   │                        # decision_answer, activity_log (o que
+    │   │   │                        # conta no mapa do Início)
     │   │   ├── controllers/learning/
     │   │   │   └── manage/          # área do admin e dos instrutores
     │   │   ├── views/learning/
@@ -309,7 +312,7 @@ Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo 
 Entra entre o M5 e o M6. "Sua semana" passa a se chamar "Início".
 
 - [x] A pessoa é recebida pelo nome e continua a aula ou o incidente com um clique, sabendo em que ponto está
-- [ ] Um mapa com os dias dos últimos 12 meses em que ela concluiu aulas e respondeu a decisões; ao clicar em um, o que fez nele
+- [x] Um mapa com os dias dos últimos 12 meses em que ela concluiu aulas e respondeu a decisões; ao clicar em um, o que fez nele
 - [ ] Conversas e incidentes no mapa
 - [ ] O mapa funciona no celular e pelo teclado
 
@@ -501,6 +504,8 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-29 | A pergunta de uma decisão tem até 300 letras, e cada opção, até 120: cabem na tela do celular sem rolar muito |
 | 2026-12-29 | "Sua semana" passa a se chamar "Início", e recebe a pessoa pelo nome. As decisões anteriores usam o nome antigo; no código, `WeeksController` e `weeks/` continuam |
 | 2026-12-29 | Um mapa dos dias em que a pessoa contribuiu entra no Início, entre o M5 e o M6. Ele mostra o que ela já fez, só para ela, e não cobra presença: sem sequência, meta, pontos ou comparação, que continuam fora do escopo |
+| 2026-12-29 | O mapa lê as datas que cada módulo já grava, em vez de uma tabela de histórico: o que foi apagado some sozinho, e nada precisa ser preenchido para trás |
+| 2026-12-29 | Só a aula concluída conta no mapa. Os dias em que a pessoa viu parte de uma aula não são guardados: contar cada dia de vídeo aproxima o mapa de premiar presença |
 
 ## Em aberto
 
