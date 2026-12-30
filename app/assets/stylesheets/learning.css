@@ -635,6 +635,16 @@
   gap: 4px 16px;
 }
 
+/* Sem o ✓, o título da aula vai até o fim da linha. */
+.lesson .lesson-list__lesson:not(:has(.lesson-list__done)) {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+/* Alinhado com o texto em volta: a borda não aparece. */
+.lesson .button--text {
+  border-width: 0;
+}
+
 /* Abaixo do vídeo pequeno: 24px do alto da tela, 200px de vídeo e 12px de distância. */
 .small-video {
   position: fixed;
@@ -658,6 +668,12 @@
 @media (max-width: 999px) {
   .page:has(> .lesson) {
     padding-top: 32px;
+  }
+
+  /* 16:9 em pixels inteiros, para o texto abaixo não cair entre dois. */
+  .player-place {
+    aspect-ratio: auto;
+    height: round(down, 56.25vw, 1px);
   }
 
   .lesson__aside {
@@ -777,7 +793,7 @@
   .lesson--small .player,
   .small-video {
     right: var(--page-edge);
-    width: 315px;
+    width: 316px;
   }
 
   .lesson--small .player {

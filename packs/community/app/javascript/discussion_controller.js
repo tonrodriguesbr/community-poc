@@ -45,10 +45,13 @@ export default class extends Controller {
   }
 
   formTargetConnected(form) {
-    const { draft } = this
+    const draft = this.draft === this.published ? undefined : this.draft
     this.draft = undefined
 
     if (draft && draft !== form && form.hidden) {
+      // O Stimulus não observa uma troca feita aqui dentro e não avisa quando este formulário sair. Por isso, ele
+      // continua guardado.
+      this.draft = draft
       this.unused = form
       form.replaceWith(draft)
     }
