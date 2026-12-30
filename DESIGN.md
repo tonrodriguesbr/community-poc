@@ -148,6 +148,7 @@ O padrão a guardar: quanto maior o título, mais apertadas as letras; quanto me
 | Escolher instrutores | Pessoas em linhas de 1px, com o que fazem em `mist`; "Escolher" e "Tirar" são links em texto. No editor, a equipe abre sobre `ink-2`, com "Adicionar" e "Retirar", que valem na hora |
 | Lista de aulas | Linhas de 1px, número em mono; a aula atual em bloco `blue` |
 | Aula | Vídeo sobre `ink`; discussão abaixo dele, separada por linha, e lista de aulas ao lado. Em tela estreita, a lista vem depois da discussão. O único `gold` é o de concluir a aula |
+| Discussão da aula | O título com o total de perguntas em rótulo mono ao lado, e "Fazer uma pergunta", secundário, à direita; em tela estreita, abaixo, na largura toda. O formulário abre sobre `ink-2` acima da lista, no lugar do botão, com "Perguntar" secundário e "Cancelar" em texto. Em tela estreita, os botões da discussão têm 48px, e os em texto, 44px |
 | Minuto do vídeo | Etiqueta mono com borda `gold`: `12:34`. Em uma lista, fica logo depois do título da aula. Se é de um vídeo que a aula não tem mais, a borda é `mist-2`, com "do vídeo anterior" ao lado, em `mist` |
 | Resposta aceita | Etiqueta `blue` com texto `paper` |
 | Selo Instrutor | Etiqueta mono com borda `mist-2`, ao lado do nome, só nas perguntas de aula |

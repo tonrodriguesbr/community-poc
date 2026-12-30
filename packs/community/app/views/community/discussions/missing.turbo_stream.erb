@@ -1,3 +1,3 @@
 <%= turbo_stream.update lesson_list_block_id do %>
-  <%= tag.p "Esta aula saiu do curso.", class: "notice", tabindex: -1, autofocus: true %>
+  <%= tag.p "Esta aula saiu do curso.", class: "notice", tabindex: -1, autofocus: true, data: { community__discussion_target: "closed" } %>
 <% end %>

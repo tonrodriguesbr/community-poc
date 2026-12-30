@@ -279,8 +279,10 @@ flowchart TD
 
 - **Quem participa:** quem tem acesso ao curso. Uma pergunta de aula não aparece para mais ninguém, nem no espaço geral.
 - **Onde fica:** abaixo do vídeo. A pergunta abre no mesmo lugar da lista, e o vídeo continua.
+- **Primeiro as perguntas:** a lista vem antes do formulário, com o total ao lado do título. "Fazer uma pergunta" abre o formulário acima da lista. O total muda junto com a lista e, com uma pergunta aberta, se acerta na volta.
+- **Texto não publicado:** "Cancelar" fecha o formulário e guarda o texto e o minuto. Abrir uma pergunta também: na volta à lista, o formulário está como a pessoa o deixou. Recarregar ou sair da aula apaga o texto.
 - **Tudo o mais é como no [espaço geral](#9-conversar-no-espaço-geral-m3):** texto, ordem, tempo real, resposta aceita, editar e apagar.
-- **Marcar o minuto:** um botão pega o segundo em que o vídeo está, com "Tirar" para desfazer. O vídeo continua, e o minuto marcado não muda. Depois do fim, vale 2 segundos antes dele. Sem vídeo, o botão não aparece.
+- **Marcar o minuto:** um botão pega o segundo em que o vídeo está, com "Tirar" para desfazer, no lugar do botão. O vídeo continua, e o minuto marcado não muda. Depois do fim, vale 2 segundos antes dele. Sem vídeo, o botão não aparece.
 - **Clicar em `12:34`:** o vídeo toca daquele ponto e fica à vista. Vale como avançar à mão: a posição passa a ser salva dali.
 - **Voltar para onde estava:** abaixo do vídeo aparece "Você estava em 40:00", com "Voltar para lá", enquanto a página está aberta. Quem sai sem voltar retoma do trecho que viu. Um salto de menos de 30 segundos não mostra o atalho.
 - **Vídeo que termina logo depois de um salto:** com menos de 1 minuto assistido, não conclui a aula nem volta a posição ao início. A conta continua se a pessoa sair e voltar à aula no mesmo navegador.
@@ -292,6 +294,7 @@ flowchart TD
 - **Publicar o mesmo texto de novo:** na mesma aula e no mesmo minuto do mesmo vídeo, abre a pergunta que já existe.
 - **Sessão encerrada com a aula aberta:** o vídeo, a discussão e o texto ficam, com o aviso e o link para entrar em outra aba. Vale também ao concluir a aula.
 - **Aula removida ou arquivada com a página aberta:** "Concluir aula" e "Perguntar" dizem que ela saiu do curso. A página e o texto ficam.
+- **Acesso perdido com a discussão aberta:** o aviso entra no lugar das perguntas, sem o total. O texto do formulário fica à vista e, depois de fechado, "Fazer uma pergunta" não aparece mais.
 - **Discussão fora do ar:** só o espaço dela mostra o aviso.
 
 ## 6. Ajudar outras pessoas (M3)

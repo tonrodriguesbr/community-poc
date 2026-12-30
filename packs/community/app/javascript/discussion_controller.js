@@ -6,7 +6,7 @@ const LOAD_LIMIT = 10_000 // ms
 // fica, com o que a pessoa escreveu. O bloco de dentro, que se atualiza sozinho, falha sem aviso: ele
 // tenta de novo na próxima mudança.
 export default class extends Controller {
-  static targets = [ "frame", "unavailable", "removed", "arrival" ]
+  static targets = [ "frame", "unavailable", "removed", "arrival", "total", "count", "opener", "form", "closed" ]
   static values = { url: String }
 
   connect() {
@@ -18,8 +18,70 @@ export default class extends Controller {
     clearTimeout(this.loading)
   }
 
-  answer({ target, detail }) {
-    if (this.isOurs(target) && detail.fetchResponse.response.ok) this.hideNotices()
+  answer(event) {
+    const { target, detail: { fetchResponse: { response } } } = event
+    if (!this.isOurs(target) || !response.ok) return
+
+    this.hideNotices()
+    // Sem sessão, a resposta é a tela de entrar, e quem cuida dela é a página, logo depois daqui.
+    if (this.hasFormTarget && target === this.formTarget) queueMicrotask(() => { if (!event.defaultPrevented) this.published = target })
+  }
+
+  // O formulário de perguntar. Ele sai da página quando a pessoa abre uma pergunta, e volta com a lista, como
+  // estava: aberto ou fechado, com o texto e o minuto. Publicado, recusado ou recarregado, vale o do servidor.
+
+  openForm() {
+    this.formTarget.hidden = false
+    this.showHeader()
+    this.formTarget.elements.body.focus()
+  }
+
+  closeForm() {
+    this.formTarget.hidden = true
+    this.showHeader()
+    if (this.openerTarget.hidden) this.titleElement.focus()
+    else this.openerTarget.focus()
+  }
+
+  formTargetConnected(form) {
+    const { draft } = this
+    this.draft = undefined
+
+    if (draft && draft !== form && form.hidden) {
+      this.unused = form
+      form.replaceWith(draft)
+    }
+    this.showHeader()
+  }
+
+  formTargetDisconnected(form) {
+    if (form !== this.unused && form !== this.published) this.draft = form
+    this.showHeader()
+  }
+
+  countTargetConnected() {
+    this.showHeader()
+  }
+
+  countTargetDisconnected() {
+    this.showHeader()
+  }
+
+  closedTargetConnected() {
+    this.showHeader()
+  }
+
+  closedTargetDisconnected() {
+    this.showHeader()
+  }
+
+  // O total e o botão, ao lado do título. O total muda com a lista e, com uma pergunta aberta, fica o último.
+  showHeader() {
+    if (this.hasCountTarget) this.totalTarget.textContent = this.countTarget.textContent
+    else if (this.hasFormTarget) this.totalTarget.textContent = ""
+
+    this.totalTarget.hidden = this.hasClosedTarget || this.totalTarget.textContent === ""
+    this.openerTarget.hidden = this.hasClosedTarget || !this.hasFormTarget || !this.formTarget.hidden
   }
 
   // Quem leva o vídeo até lá é o player, que é de outro módulo.
@@ -55,12 +117,17 @@ export default class extends Controller {
   }
 
   focusOnArrival() {
-    const place = this.hasArrivalTarget ? this.arrivalTarget : this.element.querySelector("h2")
+    const place = this.hasArrivalTarget ? this.arrivalTarget : this.titleElement
     place.focus()
+  }
+
+  get titleElement() {
+    return this.element.querySelector("h2")
   }
 
   show(notice) {
     clearTimeout(this.loading)
+    this.published = undefined
     this.hideNotices()
     notice.hidden = false
     // Só a mensagem de carregando: o que a discussão já mostrou fica.

@@ -175,6 +175,24 @@ class Community::LessonQuestionTest < ActiveSupport::TestCase
 
   # Listas
 
+  test "counts every question of the lesson, on any page and with any filter" do
+    questions = Array.new(21) { ask(body: "pergunta #{it}") }
+    ask(lesson_id: OTHER_LESSON)
+    publish
+    reply(questions.first)
+
+    assert_equal [ 21, 21, 21 ], [ list, list(page: "2"), list(unanswered: "1") ].map(&:total)
+
+    questions.first.remove(user_id: ANA)
+    assert_equal 20, list.total
+  end
+
+  test "a lesson without questions counts none" do
+    ask(lesson_id: OTHER_LESSON)
+
+    assert_equal 0, list.total
+  end
+
   test "the general space never brings a question of a lesson" do
     general = Array.new(20) { publish(body: "geral #{it}") }
     5.times { ask(body: "aula #{it}") }

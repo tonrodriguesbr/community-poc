@@ -196,6 +196,7 @@ Um LMS não tem fim natural, então o limite é este: **um admin cria o curso e 
 | M4 | Gestão de cursos | Essencial | G | Formulários, validações, autorização, reordenação com Stimulus |
 | M5 | Decisão no vídeo | Essencial | M | Stimulus controlando o player, regras de quem pode ver o quê |
 | Início | Retomar e contribuições | Essencial | M | Consultas por dia no fuso da pessoa, falha isolada por módulo, teclado e popover com Stimulus |
+| Página da aula | Assistir, perguntar e responder sem perder o vídeo | Essencial | M | Um só player que muda de tamanho, eventos no navegador entre módulos, estado que sobrevive à troca de um Turbo Frame |
 | M6 | Deploy e apresentação | Essencial | M | Deploy e configuração de produção |
 
 Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo apertar, o corte vem do fim: primeiro o M5, depois o M4.
@@ -319,6 +320,18 @@ Entra entre o M5 e o M6. "Sua semana" passa a se chamar "Início".
 - [x] O mapa funciona no celular e pelo teclado
 
 **Pronto quando:** abro o Início, continuo de onde parei com um clique e, em um dia do mapa, leio o que fiz e volto a cada item. Se `Community` ou `Practice` falhar, a página abre e diz que falta uma parte.
+
+### Página da aula: assistir, perguntar e responder
+
+Entra entre o M5 e o M6.
+
+- [x] As perguntas vêm antes do formulário, que só abre para quem vai perguntar
+- [ ] No computador, o vídeo fica pequeno ao lado de quem lê e responde
+- [ ] Perguntar a partir do vídeo, com o minuto marcado, e voltar à pergunta depois de ver um trecho
+- [ ] Esconder a lista de aulas para aumentar o vídeo
+- [ ] Os textos da discussão seguem as medidas do `DESIGN.md`
+
+**Pronto quando:** leio, pergunto e respondo com o vídeo à vista no computador e, no celular, volto à pergunta com um toque. Se `Community` falhar, o vídeo, o progresso e a conclusão continuam.
 
 ### M6. Deploy e apresentação
 
@@ -512,6 +525,8 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-29 | A página Cursos destaca um curso e mostra os outros em cartões com capa. A descrição e as aulas ficam na página do curso: na lista, elas faziam os cursos parecerem iguais. O destaque segue as regras do Início, para as duas telas não sugerirem cursos diferentes |
 | 2026-12-29 | A capa de um curso é um desenho do assunto dele, feito no código, e não uma imagem enviada: todo curso criado pela Gestão já nasce com uma, sem armazenamento de arquivos. Em troca, dois cursos do mesmo assunto têm a mesma capa |
 | 2026-12-30 | Uma conversa aberta ocupa a página inteira, sem a lista ao lado: com as duas juntas, era difícil saber o que era do post. O campo de resposta vem antes das respostas, para não ser preciso rolar até o fim. Elas continuam da mais antiga para a mais nova, porque uma costuma continuar a anterior |
+| 2026-12-30 | A página da aula muda entre o M5 e o M6: quem assistia perdia o vídeo de vista para participar da discussão |
+| 2026-12-30 | Na aula, as perguntas vêm antes do formulário, que abre por um botão. O texto não publicado fica na página enquanto ela estiver aberta, também ao cancelar ou abrir outra pergunta |
 
 ## Em aberto
 

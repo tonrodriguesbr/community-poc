@@ -192,9 +192,34 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
-  margin-top: 8px;
   padding-top: 32px;
   border-top: var(--border-dark);
+}
+
+.discussion__header,
+.discussion__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.discussion__heading {
+  align-items: baseline;
+  gap: 6px 16px;
+}
+
+/* Em tela estreita, o botão ocupa a linha de baixo. */
+.discussion__ask {
+  flex-basis: 100%;
+}
+
+.discussion .button--secondary {
+  height: 48px;
+}
+
+.asking .button--text {
+  height: 44px;
 }
 
 .discussion__title {
@@ -408,6 +433,7 @@
   display: flex;
   align-items: center;
   gap: 16px;
+  font-size: 14px;
 }
 
 /* De um vídeo que a aula não tem mais: sem link, e sem o dourado de ação. */
@@ -469,7 +495,40 @@
   gap: 16px;
 }
 
+/* O formulário de perguntar, no lugar do botão que o abriu. */
+.asking {
+  gap: 20px;
+  padding: 20px 16px;
+  border: var(--border-dark);
+  background: var(--ink-2);
+}
+
+.asking[hidden] {
+  display: none;
+}
+
+.asking .writing__actions {
+  gap: 20px;
+}
+
 @media (min-width: 800px) {
+  .discussion__ask {
+    flex-basis: auto;
+    margin-left: auto;
+  }
+
+  .discussion .button--secondary {
+    height: 40px;
+  }
+
+  .asking .button--text {
+    height: 32px;
+  }
+
+  .asking {
+    padding: 24px;
+  }
+
   .conversation__question {
     padding: 32px;
   }

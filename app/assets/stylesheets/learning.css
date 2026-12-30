@@ -523,7 +523,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 20px;
-  margin-top: 8px;
   padding-top: 32px;
   border-top: var(--border-dark);
 }
@@ -541,8 +540,9 @@
   list-style: none;
 }
 
-.decisions__item {
-  padding-block: 24px;
+.decisions__item + .decisions__item {
+  margin-top: 24px;
+  padding-top: 24px;
   border-top: var(--border-dark);
 }
 
