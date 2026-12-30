@@ -1,0 +1,28 @@
+<%# locals: (question:, authors:) -%>
+<%# O que a pessoa publicou, em um bloco só dele, para não se confundir com uma resposta. -%>
+<article class="conversation__question">
+  <%= content_tag in_lesson? ? :h3 : :h1, class: "visually-hidden" do %>
+    <%= question.general? ? "Conversa sobre #{question.topic_name}" : "Pergunta" %>
+  <% end %>
+  <%= render "community/questions/message", message: question, question:, author: authors[question.user_id] %>
+
+  <% about = capture do %>
+    <% if question.general? %>
+      <span class="label"><%= question.topic_name %><%= " · resolvida" if question.solved? %></span>
+    <% else %>
+      <%= render "community/questions/minute", question: %>
+      <% unless in_lesson? %>
+        <span>Na aula: <%= render "community/questions/lesson", question:, linked: true %></span>
+      <% end %>
+      <% if question.solved? %><span class="label">Resolvida</span><% end %>
+    <% end %>
+  <% end %>
+  <% if about.present? %><div class="conversation__about"><%= about %></div><% end %>
+
+  <% if question.written_by?(current_profile.id) %>
+    <div class="controls">
+      <%= render "ui/link_button", label: "Editar", href: edit_question_path(question, list_params), variant: :text %>
+      <%= render "ui/link_button", label: "Apagar", href: delete_question_path(question, list_params), variant: :text %>
+    </div>
+  <% end %>
+</article>

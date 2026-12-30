@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { cable } from "@hotwired/turbo-rails"
 
 // Atualiza a conversa aberta, ou a lista de perguntas da aula, quando algo muda nela. O canal só avisa: quem
-// traz o conteúdo é um pedido comum, com a sessão deste navegador. Só o bloco dele é trocado, e o
+// traz o conteúdo é um pedido comum, com a sessão deste navegador. Só os blocos dele são trocados, e o
 // formulário fica fora.
 export default class extends Controller {
   static targets = [ "frame", "form" ]
@@ -33,8 +33,10 @@ export default class extends Controller {
     if (!this.element.isConnected) return
 
     // Só o reload mantém o que não mudou: definir o endereço, sozinho, trocaria o bloco inteiro.
-    this.frameTarget.src ??= this.urlValue
-    this.frameTarget.reload()
+    this.frameTargets.forEach((frame) => {
+      frame.src ??= this.urlValue
+      frame.reload()
+    })
   }
 
   // O servidor respondeu com um erro. Sem isto, o Turbo trocaria o que está à vista por "Content missing".

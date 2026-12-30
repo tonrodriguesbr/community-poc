@@ -1,3 +1,2 @@
-<%= turbo_frame_tag turbo_frame_request_id do %>
-  <%= render "community/questions/refused" %>
-<% end %>
+<%# O bloco das respostas fica vazio: o aviso já está no da conversa. %>
+<%= turbo_frame_tag(turbo_frame_request_id) { render "community/questions/refused" unless turbo_frame_request_id == answers_block_id } %>

@@ -1,9 +1,4 @@
 <%# locals: (question:, authors:) -%>
-<%# morph troca só o que mudou, e o foco fica onde está. O endereço de onde o bloco se atualiza fica no
-    JavaScript: com um src aqui, o Turbo o pediria de novo ao abrir a página. Os links e botões daqui valem
-    para a página inteira ou, na aula, para o bloco da discussão. -%>
-<%= turbo_frame_tag conversation_block_id(question), refresh: "morph",
-      target: in_lesson? ? Community::ApplicationController::LESSON_FRAME : "_top",
-      class: "conversation__block", data: { community__conversation_target: "frame" } do %>
-  <%= render "community/questions/conversation", question:, authors: %>
+<%= render layout: "community/questions/block", locals: { id: conversation_block_id(question) } do %>
+  <%= render "community/questions/question", question:, authors: %>
 <% end %>

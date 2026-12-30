@@ -15,7 +15,7 @@ module Community
     rescue_from NoAccess, with: :refuse_access
 
     helper_method :list, :list_params, :list_path, :in_lesson?, :lesson_of, :course,
-      :conversation_block_id, :lesson_list_block_id
+      :conversation_block_id, :answers_block_id, :lesson_list_block_id
 
     private
       def in_lesson? = turbo_frame_request_id.to_s.start_with?(LESSON_FRAME)
@@ -28,6 +28,9 @@ module Community
       def conversation_block_id(question = @question || Question.new(id: params[:question_id] || params[:id]))
         in_lesson? ? "#{LESSON_FRAME}_#{question.block_id}" : question.block_id
       end
+
+      # As respostas ficam em outro bloco: o formulário vem entre elas e a conversa.
+      def answers_block_id(...) = "#{conversation_block_id(...)}_answers"
 
       def lesson_list_block_id = "#{LESSON_FRAME}_questions"
 
@@ -79,10 +82,8 @@ module Community
       # O curso do fórum em que a pessoa está.
       def course = @course ||= Learning.courses([ list.course_id ]).first
 
-      # O que a página de @question mostra: a lista, que na aula não aparece junto, e quem escreveu cada texto.
-      def set_page
-        set_authors(@question, *@question.answers, *(list.questions unless in_lesson?))
-      end
+      # O que a página de @question mostra: quem escreveu cada texto.
+      def set_page = set_authors(@question, *@question.answers)
 
       # A lista a que a conversa pertence: a do espaço geral ou a do fórum do curso.
       def list

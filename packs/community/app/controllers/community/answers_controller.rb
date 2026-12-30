@@ -9,11 +9,11 @@ module Community
     before_action :set_question
     before_action :set_own_answer, only: %i[ edit update delete destroy ]
 
-    # Só o bloco com a conversa e as respostas. Aberto direto, leva à página inteira.
+    # Só os blocos com a conversa e as respostas. Aberto direto, leva à página inteira.
     def index
       return redirect_to question_path(@question, list_params) unless turbo_frame_request?
 
-      set_authors(@question, *@question.answers)
+      set_page
     end
 
     def create

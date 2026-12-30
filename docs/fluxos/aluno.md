@@ -330,7 +330,7 @@ flowchart TD
 
 "Sem resposta" é a pergunta que ainda não recebeu nenhuma resposta, no filtro e nas contagens. Com a primeira resposta ela sai dali, mesmo que nenhuma tenha sido aceita.
 
-- **Pergunta aberta pelo fórum:** tem o mesmo endereço de qualquer conversa e tudo o que o espaço geral oferece, com um link para a aula e a lista do fórum ao lado. O minuto é um link que abre a aula naquele trecho.
+- **Pergunta aberta pelo fórum:** tem o mesmo endereço de qualquer conversa e tudo o que o espaço geral oferece, com um link para a aula e outro para voltar ao fórum. O minuto é um link que abre a aula naquele trecho.
 - **Fórum vazio ou tudo respondido:** o primeiro explica que as perguntas nascem nas aulas; o segundo aparece com o filtro "Sem resposta".
 - **Aula removida ou arquivada:** a pergunta continua no fórum, com "Aula removida" no lugar do link.
 - **Conversas na página do curso:** são duas. Primeiro as perguntas sem resposta e depois as outras, sempre da mais recente para a mais antiga. Se o fórum estiver vazio, aparece só o link para abri-lo.
@@ -474,7 +474,7 @@ flowchart TD
 - **Ordem:** pela última resposta ou, sem nenhuma, pelo começo da conversa. No mesmo instante, a mais nova vem primeiro.
 - **Texto:** até 5.000 caracteres, em Markdown: código, negrito, itálico, listas, citação e links `http` ou `https`, que abrem em outra aba. Título vira negrito, imagem vira o texto alternativo e HTML aparece como texto. Com mais de 20 níveis de citação ou lista, o texto aparece como foi escrito.
 - **Publicar o mesmo texto de novo:** no mesmo assunto, abre a conversa que já existe; na mesma conversa, mostra a resposta que já existe.
-- **Respostas:** da mais antiga para a mais nova. As dos outros chegam sem recarregar a página nem mexer no que a pessoa está escrevendo.
+- **Respostas:** da mais antiga para a mais nova. As dos outros chegam sem recarregar a página nem mexer no que a pessoa está escrevendo. O campo para responder vem antes delas, logo depois da conversa, e quem responde é levado à própria resposta, no fim da lista.
 - **Resposta aceita:** só quem começou a conversa marca, troca e desfaz, e pode ser a própria resposta. Ela ganha a etiqueta "Resposta aceita" sem mudar de lugar, a lista mostra que a conversa foi resolvida, e a ordem da lista não muda.
 - **Editar:** só quem escreveu, a qualquer momento. O texto ganha a marca "Editada", que não aparece se nada mudou. Mudar o assunto leva a conversa para o outro filtro, sem mudar a ordem da lista. Um texto igual a outro que a pessoa já publicou no mesmo lugar é recusado.
 - **Apagar:** só quem escreveu, depois de confirmar em uma página que mostra o texto. Apagar uma conversa apaga também as respostas, de qualquer pessoa: fora de contexto elas não servem, e a página diz quantas são. Não dá para desfazer.
@@ -485,4 +485,5 @@ flowchart TD
 - **Sem selo Instrutor:** o selo vale dentro do curso. Aqui a pessoa aparece com o que contou no primeiro acesso.
 - **Filtros:** por assunto e "Sem resposta", que se combinam. "Sem resposta" é a conversa que ninguém respondeu, nem quem a começou.
 - **Sem rolagem infinita:** 20 conversas por página.
-- **A lista fica onde estava:** abrir uma conversa, responder ou aceitar uma resposta mantém os filtros e a página. Se a conversa aberta deixa de caber no filtro, ela continua aberta e sai da lista.
+- **Conversa aberta:** a página mostra só ela, sem a lista e os filtros.
+- **A lista fica onde estava:** abrir uma conversa, responder ou aceitar uma resposta mantém os filtros e a página para quando a pessoa voltar. Se a conversa aberta deixa de caber no filtro, ela continua aberta e não aparece mais na lista.

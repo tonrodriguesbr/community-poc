@@ -511,6 +511,7 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-29 | No mapa, uma conversa respondida e um incidente contam uma vez por dia: responder em várias mensagens ou abrir as pistas uma a uma não rende mais |
 | 2026-12-29 | A página Cursos destaca um curso e mostra os outros em cartões com capa. A descrição e as aulas ficam na página do curso: na lista, elas faziam os cursos parecerem iguais. O destaque segue as regras do Início, para as duas telas não sugerirem cursos diferentes |
 | 2026-12-29 | A capa de um curso é um desenho do assunto dele, feito no código, e não uma imagem enviada: todo curso criado pela Gestão já nasce com uma, sem armazenamento de arquivos. Em troca, dois cursos do mesmo assunto têm a mesma capa |
+| 2026-12-30 | Uma conversa aberta ocupa a página inteira, sem a lista ao lado: com as duas juntas, era difícil saber o que era do post. O campo de resposta vem antes das respostas, para não ser preciso rolar até o fim. Elas continuam da mais antiga para a mais nova, porque uma costuma continuar a anterior |
 
 ## Em aberto
 

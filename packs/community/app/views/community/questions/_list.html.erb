@@ -1,9 +1,9 @@
-<%# locals: (list:, authors:, current: nil) -%>
+<%# locals: (list:, authors:) -%>
 <% if list.questions.empty? %>
   <%= render "community/questions/empty", list: %>
 <% else %>
   <ol class="questions">
-    <%= render partial: "community/questions/item", collection: list.questions, as: :question, locals: { authors:, current: } %>
+    <%= render partial: "community/questions/item", collection: list.questions, as: :question, locals: { authors: } %>
   </ol>
   <% turbo_frame = lesson_list_block_id if in_lesson? %>
   <% if list.previous_page || list.next_page %>

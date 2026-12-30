@@ -1,32 +1,15 @@
 <% content_for :title, @question.excerpt.truncate(60, separator: " ", omission: "…") %>
 <% turbo_exempts_page_from_cache %>
 
-<%# A conversa vem antes da lista, como em tela estreita. Em tela larga, a lista fica à esquerda. %>
-<div class="community community--open">
-  <%= tag.article class: "conversation", data: {
-        controller: "identity--session", identity__session_login_path_value: login_path,
-        action: "turbo:before-fetch-response->identity--session#check" } do %>
-    <%= render layout: "community/questions/live", locals: {
-          stream: @question, url: question_answers_path(@question, list_params) } do %>
-      <%= render "community/questions/frame", question: @question, authors: @authors %>
-      <%= render "community/answers/form", question: @question, answer: @answer %>
+<%= tag.div class: "conversation", data: {
+      controller: "identity--session", identity__session_login_path_value: login_path,
+      action: "turbo:before-fetch-response->identity--session#check" } do %>
+  <%# Fora do que se atualiza: continua ali se a conversa for apagada. Volta à lista como ela estava. %>
+  <p>
+    <%= link_to list_path, class: "conversation__back" do %>
+      <span aria-hidden="true">←</span> <%= @question.general? ? "Comunidade" : "Fórum do curso" %>
     <% end %>
-    <%= render "community/questions/session_notice" %>
-  <% end %>
-
-  <section class="community__list" aria-labelledby="community_title">
-    <header class="community__header">
-      <% if @question.general? %>
-        <h2 id="community_title" class="community__title"><%= link_to "Comunidade", list_path %></h2>
-        <%= render "ui/link_button", label: "Começar uma conversa", href: new_question_path, variant: :secondary %>
-      <% else %>
-        <%= link_to course.title, course_path(course.id) %>
-        <h2 id="community_title" class="community__title"><%= link_to "Fórum do curso", list_path %></h2>
-      <% end %>
-    </header>
-    <%= render "community/questions/filters", list: %>
-    <div id="questions">
-      <%= render "community/questions/list", list:, authors: @authors, current: @question %>
-    </div>
-  </section>
-</div>
+  </p>
+  <%= render "community/questions/conversation", question: @question, authors: @authors, answer: @answer %>
+  <%= render "community/questions/session_notice" %>
+<% end %>

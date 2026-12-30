@@ -1,37 +1,10 @@
-<%# locals: (question:, authors:, focus: nil, toggled: nil) -%>
-<%# A conversa com as respostas: a parte da página que se atualiza sozinha. Nenhum campo de texto entra
-    aqui, porque a troca apagaria o que a pessoa está escrevendo. O foco vai para a resposta focus ou
-    para o botão da resposta toggled. -%>
-<% if question.general? %>
-  <h1 class="conversation__title">Conversa sobre <%= question.topic_name %></h1>
-<% else %>
-  <div class="conversation__top">
-    <%= content_tag in_lesson? ? :h3 : :h1, "Pergunta", class: "conversation__title" %>
-    <%= render "community/questions/minute", question: %>
-  </div>
-  <% unless in_lesson? %>
-    <p>Na aula: <%= render "community/questions/lesson", question:, linked: true %></p>
-  <% end %>
+<%# locals: (question:, authors:, answer: nil) -%>
+<%# Uma conversa aberta, na página dela ou na aula. O que a pessoa escreve fica entre os dois blocos que se
+    atualizam sozinhos, e fora deles: a troca apagaria o texto. answer é a resposta recusada. -%>
+<%= render layout: "community/questions/live", locals: {
+      stream: question, url: question_answers_path(question, list_params) } do %>
+  <%= yield %>
+  <%= render "community/questions/frame", question:, authors: %>
+  <%= render "community/answers/form", question:, answer: %>
+  <%= render "community/answers/frame", question:, authors: %>
 <% end %>
-<%= render "community/questions/message", message: question, question:, author: authors[question.user_id] %>
-<% if question.written_by?(current_profile.id) %>
-  <div class="controls">
-    <%= render "ui/link_button", label: "Editar", href: edit_question_path(question, list_params), variant: :text %>
-    <%= render "ui/link_button", label: "Apagar", href: delete_question_path(question, list_params), variant: :text %>
-  </div>
-<% end %>
-
-<section class="conversation__answers" aria-labelledby="answers_title">
-  <%= content_tag in_lesson? ? :h4 : :h2, id: "answers_title", class: "conversation__heading" do %>
-    <%= question.answers.empty? ? "Ninguém respondeu ainda" : t("community.answers", count: question.answers.size) %>
-  <% end %>
-  <%# O leitor de tela anuncia só o que entra na lista. %>
-  <ol id="answers" class="answers" aria-live="polite">
-    <% question.answers.each do |answer| %>
-      <%= tag.li id: answer.dom_id, class: "answers__item", tabindex: -1, autofocus: answer == focus do %>
-        <%= render "community/questions/message", message: answer, question:, author: authors[answer.user_id] %>
-        <%= render "community/answers/controls", question:, answer:, focus: answer == toggled %>
-      <% end %>
-    <% end %>
-  </ol>
-</section>
