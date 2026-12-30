@@ -535,6 +535,7 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-30 | Em tela estreita, o vídeo pausa quando um botão da página leva a pessoa dele para a discussão: tocando fora da tela, ele poderia concluir a aula sem ninguém assistir |
 | 2026-12-30 | "Esconder aulas" fica em um cookie, e não no banco: é uma preferência de tela. O servidor o lê, para a aula já abrir sem a lista |
 | 2026-12-30 | Com as aulas escondidas, o conteúdo tem a largura do vídeo, e ele não fica pequeno ao rolar a página: o vídeo pequeno precisaria de uma coluna livre, e o conteúdo parecia cortado ao lado dela |
+| 2026-12-30 | A conversa aberta usa a largura da página, como a lista de onde a pessoa vem, e não mais uma coluna de 760px. O texto continua com até 72 caracteres por linha, para não cansar a leitura |
 
 ## Em aberto
 

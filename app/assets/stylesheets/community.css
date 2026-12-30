@@ -253,8 +253,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
-  max-width: 760px;
-  margin-inline: auto;
 }
 
 .conversation__back {
@@ -301,11 +299,6 @@
   gap: 20px;
   font-size: 19px;
   line-height: 1.5;
-}
-
-/* Com letra maior, a largura do bloco já fica abaixo de 72 letras por linha. */
-.conversation .conversation__question .markdown > :not(pre) {
-  max-width: none;
 }
 
 .conversation .conversation__question .markdown :is(code, pre) {
