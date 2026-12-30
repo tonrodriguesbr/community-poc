@@ -3,8 +3,12 @@
   <h2 class="incident__heading">Pistas</h2>
   <ol class="clues">
     <% clues.each do |clue| %>
-      <%= render "practice/incidents/clue", clue:, order: result&.opening_order&.fetch(clue.id, nil),
-            opened: result&.comparison&.then { "#{it.openings[clue.id]} de #{it.total}" } %>
+      <% if clue.released? %>
+        <%= render "practice/incidents/clue", clue:, order: result&.opening_order&.fetch(clue.id, nil),
+              opened: result&.comparison&.then { "#{it.openings[clue.id]} de #{it.total}" } %>
+      <% else %>
+        <li class="clue"><p class="clue__title clue__upcoming">Sai na <%= l clue.released_on, format: "%A" %></p></li>
+      <% end %>
     <% end %>
   </ol>
 </section>

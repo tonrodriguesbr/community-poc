@@ -2,7 +2,7 @@
 <% turbo_exempts_page_from_cache %>
 
 <% if @investigation.diagnosed? %>
-  <%= render "practice/incidents/result", investigation: @investigation %>
+  <%= render "practice/incidents/result", investigation: @investigation, evidence: @evidence %>
 <% else %>
-  <%= render "practice/incidents/case", investigation: @investigation, cause_id: @cause_id %>
+  <%= render "practice/incidents/case", investigation: @investigation, cause_id: @cause_id, evidence: @evidence %>
 <% end %>

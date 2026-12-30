@@ -1,0 +1,6 @@
+<%# locals: (evidence:) -%>
+<%# A pista e a causa que a evidência liga. -%>
+<div class="confirmation__cause">
+  <p><span class="label"><%= t("practice.clue_kinds.#{evidence.clue.kind}") %></span> · <%= evidence.clue.title %></p>
+  <p><%= evidence.cause.description %></p>
+</div>

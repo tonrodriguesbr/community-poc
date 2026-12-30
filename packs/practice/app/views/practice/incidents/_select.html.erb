@@ -1,0 +1,11 @@
+<%# locals: (name:, id:, label:, prompt:, error: nil, autofocus: false) -%>
+<%# Uma escolha em lista. As opções vêm no bloco. -%>
+<div class="field">
+  <%= label_tag id, label, class: "field__label" %>
+  <%= tag.select name:, id:, autofocus:, class: [ "field__input", "field__input--error": error ],
+        aria: { invalid: (true if error), describedby: ("#{id}_note" if error) } do %>
+    <option value=""><%= prompt %></option>
+    <%= yield %>
+  <% end %>
+  <%= tag.p error, id: "#{id}_note", class: "field__error" if error %>
+</div>

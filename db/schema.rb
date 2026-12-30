@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -52,7 +52,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id", "topic", "kind"], name: "index_identity_interests_on_user_id_and_topic_and_kind", unique: true
-    t.check_constraint "kind::text = ANY (ARRAY['learn'::character varying, 'help'::character varying]::text[])", name: "identity_interests_kind_known"
+    t.check_constraint "kind::text = ANY (ARRAY['learn'::character varying::text, 'help'::character varying::text])", name: "identity_interests_kind_known"
   end
 
   create_table "identity_sessions", force: :cascade do |t|
@@ -74,8 +74,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
     t.datetime "onboarding_closed_at"
     t.string "role", default: "member", null: false
     t.index ["email"], name: "index_identity_users_on_email", unique: true
-    t.check_constraint "role::text = ANY (ARRAY['member'::character varying, 'admin'::character varying]::text[])", name: "identity_users_role_known"
-    t.check_constraint "weekly_time::text = ANY (ARRAY['under_1h'::character varying, 'from_1h_to_3h'::character varying, 'over_3h'::character varying]::text[])", name: "identity_users_weekly_time_known"
+    t.check_constraint "role::text = ANY (ARRAY['member'::character varying::text, 'admin'::character varying::text])", name: "identity_users_role_known"
+    t.check_constraint "weekly_time::text = ANY (ARRAY['under_1h'::character varying::text, 'from_1h_to_3h'::character varying::text, 'over_3h'::character varying::text])", name: "identity_users_weekly_time_known"
   end
 
   create_table "learning_course_instructors", force: :cascade do |t|
@@ -207,7 +207,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
     t.integer "position", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["incident_id"], name: "index_practice_clues_on_incident_id"
+    t.index ["incident_id", "position"], name: "index_practice_clues_on_incident_id_and_position", unique: true
+    t.check_constraint "\"position\" >= 1 AND \"position\" <= 5", name: "practice_clues_position_is_a_weekday"
+  end
+
+  create_table "practice_evidences", force: :cascade do |t|
+    t.bigint "investigation_id", null: false
+    t.bigint "clue_id", null: false
+    t.bigint "cause_id", null: false
+    t.string "stance", null: false
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["cause_id"], name: "index_practice_evidences_on_cause_id"
+    t.index ["clue_id"], name: "index_practice_evidences_on_clue_id"
+    t.index ["investigation_id", "clue_id", "cause_id"], name: "idx_on_investigation_id_clue_id_cause_id_a583248146", unique: true
+    t.check_constraint "stance::text = ANY (ARRAY['points_to'::character varying, 'rules_out'::character varying]::text[])", name: "practice_evidences_known_stance"
   end
 
   create_table "practice_incidents", force: :cascade do |t|
@@ -229,9 +244,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
     t.datetime "diagnosed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "first_cause_id"
+    t.datetime "result_seen_at"
     t.index ["cause_id"], name: "index_practice_investigations_on_cause_id"
+    t.index ["first_cause_id"], name: "index_practice_investigations_on_first_cause_id"
     t.index ["incident_id", "user_id"], name: "index_practice_investigations_on_incident_id_and_user_id", unique: true
     t.check_constraint "(cause_id IS NULL) = (diagnosed_at IS NULL)", name: "practice_investigations_diagnosis_complete"
+    t.check_constraint "(first_cause_id IS NULL) = (cause_id IS NULL)", name: "practice_investigations_first_cause_kept"
   end
 
   add_foreign_key "community_answers", "community_questions", column: "question_id", on_delete: :cascade
@@ -251,6 +270,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
   add_foreign_key "practice_clue_openings", "practice_clues", column: "clue_id"
   add_foreign_key "practice_clue_openings", "practice_investigations", column: "investigation_id"
   add_foreign_key "practice_clues", "practice_incidents", column: "incident_id"
+  add_foreign_key "practice_evidences", "practice_causes", column: "cause_id"
+  add_foreign_key "practice_evidences", "practice_clues", column: "clue_id"
+  add_foreign_key "practice_evidences", "practice_investigations", column: "investigation_id"
   add_foreign_key "practice_investigations", "practice_causes", column: "cause_id"
+  add_foreign_key "practice_investigations", "practice_causes", column: "first_cause_id"
   add_foreign_key "practice_investigations", "practice_incidents", column: "incident_id"
 end

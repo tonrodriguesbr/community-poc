@@ -9,6 +9,7 @@ class WeeksController < ApplicationController
     @continue = Learning.continue_watching(current_user_id)
     @suggestions = @continue ? [] : Learning.suggested_courses(current_user_id)
     @incident = isolated("Practice.weekly_incident") { Practice.weekly_incident(current_user_id) }
+    @revealed = isolated("Practice.revealed_incident") { Practice.revealed_incident(current_user_id) }
     @conversations = isolated("Community.relevant_questions") { Community.relevant_questions(user_id: current_user_id) } || []
     @pending_step = Identity.preferences(current_user_id).pending_step
     @map = contributions_map

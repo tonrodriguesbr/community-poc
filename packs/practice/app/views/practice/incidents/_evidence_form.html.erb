@@ -1,0 +1,30 @@
+<%# locals: (investigation:, evidence: nil) -%>
+<%# Liga uma pista aberta a uma causa. evidence é a recusada, com o que a pessoa preencheu. -%>
+<% clues = investigation.clues.select(&:released?) %>
+<% errors = evidence&.errors || {} %>
+<div id="evidence_form" class="evidence-form">
+  <h3 class="board__title">Ligar uma pista a uma causa</h3>
+  <% if clues.none?(&:open?) %>
+    <p class="incident__note">Abra uma pista para ligá-la a uma causa.</p>
+  <% else %>
+    <%= form_with url: incident_evidences_path(investigation.incident_id), class: "evidence-form__fields", html: { novalidate: true },
+          data: { practice__evidence_target: "form" } do %>
+      <%= render "ui/notice", message: errors[:base].first if errors[:base].present? %>
+      <%= render layout: "practice/incidents/select", locals: { name: "clue_id", id: "evidence_clue", label: "Pista",
+            prompt: "Escolha uma pista", error: errors[:clue]&.first, autofocus: errors[:clue].present? } do %>
+        <% clues.each do |clue| %>
+          <%= render "practice/incidents/clue_option", clue:, selected: clue.id == evidence&.clue_id %>
+        <% end %>
+      <% end %>
+      <%= render layout: "practice/incidents/select", locals: { name: "cause_id", id: "evidence_cause", label: "Causa",
+            prompt: "Escolha uma causa", error: errors[:cause]&.first, autofocus: errors[:clue].blank? && errors[:cause].present? } do %>
+        <% investigation.options.each do |option| %>
+          <%= tag.option option.description, value: option.id, selected: option.id == evidence&.cause_id %>
+        <% end %>
+      <% end %>
+      <%= render "practice/evidences/statement", stance: evidence&.stance, body: evidence&.body, errors: %>
+      <p class="notice" role="alert" hidden data-practice--evidence-target="failed">Não foi possível publicar. Tente de novo.</p>
+      <%= render "ui/button", label: "Publicar evidência", variant: :secondary %>
+    <% end %>
+  <% end %>
+</div>

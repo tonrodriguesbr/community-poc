@@ -1,4 +1,4 @@
-<%# locals: (label:, href:, variant: :primary) -%>
+<%# locals: (label:, href:, variant: :primary, data: {}) -%>
 <%# Para ir a uma página. O que muda algum dado é um formulário com ui/button.
     :ink é para dentro de um bloco dourado. -%>
-<%= link_to label, href, class: [ "button", "button--link", "button--#{variant}" ] %>
+<%= link_to label, href, data:, class: [ "button", "button--link", "button--#{variant}" ] %>

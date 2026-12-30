@@ -1,0 +1,10 @@
+<%# Só as causas: as pistas abertas e a evidência que a pessoa escreve continuam como estão. %>
+<%= turbo_stream.replace "answer" do %>
+  <%= render "practice/incidents/answer", investigation: @investigation, focus: true %>
+<% end %>
+<%# A página ainda mostrava o quadro fechado. %>
+<% if params[:board] == "closed" %>
+  <%= turbo_stream.replace "board" do %>
+    <%= render "practice/incidents/board", investigation: @investigation %>
+  <% end %>
+<% end %>

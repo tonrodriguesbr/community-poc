@@ -1,25 +1,25 @@
-<%# locals: (investigation:, cause_id: nil) -%>
-<% error = investigation.errors[:cause].first %>
-<%# Com erro, o foco vai para as causas. Sem isto, o Turbo voltaria ao topo, longe da mensagem. %>
-<% content_for :head, turbo_refresh_scroll_tag(:preserve) if error %>
-<div class="incident">
+<%# locals: (investigation:, cause_id: nil, evidence: nil) -%>
+<%# Com erro, o foco vai para o campo dele. Sem isto, o Turbo voltaria ao topo, longe da mensagem. %>
+<% content_for :head, turbo_refresh_scroll_tag(:preserve) if investigation.errors.any? || evidence %>
+<%# A sessão que acaba ou uma falha do servidor não levam a pessoa daqui: ela pode estar escrevendo. %>
+<%= tag.div class: "incident", data: {
+      controller: "identity--session practice--evidence", identity__session_login_path_value: login_path,
+      action: "turbo:before-fetch-response->identity--session#check turbo:before-fetch-response->practice--evidence#check
+               turbo:fetch-request-error->practice--evidence#fail turbo:submit-start->practice--evidence#lock
+               turbo:submit-end->practice--evidence#unlock".squish } do %>
   <div class="incident__content">
     <%= render "practice/incidents/intro", investigation: %>
     <%= render "practice/incidents/clues", clues: investigation.clues %>
   </div>
 
-  <%# Só leva à página de confirmação: nada é gravado daqui. %>
-  <%= form_with url: new_incident_diagnosis_path(investigation.incident_id), method: :get, class: "diagnosis" do %>
-    <%= tag.fieldset class: "causes", aria: { describedby: ("cause_error" if error) } do %>
-      <legend class="incident__heading">O que causou o problema?</legend>
-      <%= tag.p error, id: "cause_error", class: "field__error causes__error", role: "alert" if error %>
-      <% investigation.options.each_with_index do |option, index| %>
-        <label class="causes__option">
-          <%= radio_button_tag :cause_id, option.id, option.id.to_s == cause_id.to_s, autofocus: error.present? && index.zero? %>
-          <span><%= option.description %></span>
-        </label>
-      <% end %>
-    <% end %>
-    <%= render "ui/button", label: "Dar o diagnóstico" %>
-  <% end %>
-</div>
+  <%= render "practice/incidents/answer", investigation:, cause_id: %>
+
+  <div class="incident__board">
+    <%= render "practice/incidents/board", investigation:, evidence: %>
+  </div>
+
+  <p class="notice session-notice" role="alert" hidden data-identity--session-target="notice">
+    Sua sessão acabou. <%= link_to "Entre de novo", login_path, target: "_blank" %> para continuar a investigação.
+  </p>
+  <p class="notice session-notice" role="alert" hidden data-practice--evidence-target="unavailable">Não foi possível concluir. Tente de novo.</p>
+<% end %>

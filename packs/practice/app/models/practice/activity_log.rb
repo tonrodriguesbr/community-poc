@@ -1,6 +1,6 @@
 module Practice
   # Os incidentes em que uma pessoa trabalhou em alguns dias, no fuso do app: cada um conta uma vez por dia
-  # em que ela abriu uma pista ou deu o diagnóstico. A contagem e a lista saem das mesmas entradas.
+  # em que ela abriu uma pista, publicou uma evidência ou respondeu: o primeiro palpite ou o diagnóstico. A contagem e a lista saem das mesmas entradas.
   class ActivityLog
     Entry = Data.define(:kind, :incident_id, :date)
 
@@ -20,11 +20,11 @@ module Practice
     end
 
     private
-      # No dia do diagnóstico, as pistas fazem parte dele.
+      # No dia do primeiro palpite ou do diagnóstico, as pistas fazem parte dele. Trocar o palpite não conta.
       def entries
         @entries ||= begin
           diagnosed = entries_of(:diagnosed_incident, investigations.where(diagnosed_at: @period).order(:diagnosed_at).pluck(:incident_id, :diagnosed_at))
-          investigated = entries_of(:investigated_incident, openings.order(:created_at, :id).pluck("practice_investigations.incident_id", :created_at))
+          investigated = entries_of(:investigated_incident, (rows_of(ClueOpening) + rows_of(Evidence)).sort_by(&:last))
 
           investigated.reject { it.with(kind: :diagnosed_incident).in?(diagnosed) } + diagnosed
         end
@@ -32,7 +32,11 @@ module Practice
 
       def entries_of(kind, rows) = rows.map { |id, at| Entry.new(kind:, incident_id: id, date: at.to_date) }.uniq
 
-      def openings = ClueOpening.joins(:investigation).merge(investigations).where(created_at: @period)
+      # De pistas abertas ou de evidências: o incidente e quando.
+      def rows_of(model)
+        model.joins(:investigation).merge(investigations).where(created_at: @period)
+          .order(:created_at, :id).pluck("practice_investigations.incident_id", :created_at)
+      end
 
       def investigations = Investigation.where(user_id: @user_id, incident: Incident.published)
   end

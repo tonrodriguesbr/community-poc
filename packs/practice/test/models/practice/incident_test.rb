@@ -18,8 +18,23 @@ class Practice::IncidentTest < ActiveSupport::TestCase
     end
   end
 
-  test "requires a clue, and every clue complete" do
-    assert_refused :clues, build_incident(clues: 0)
+  test "has exactly 5 clues, one for each day from monday to friday" do
+    assert build_incident(clues: [ 5, 4, 3, 2, 1 ]).valid?
+
+    [ [], 1..4, 1..6, [ 1, 2, 3, 4, 4 ], [ 1, 1, 2, 3, 4, 5 ], 0..4, 2..6, [ 1, 2, 3, 4, nil ] ].each do |clues|
+      assert_refused :clues, build_incident(clues:)
+    end
+  end
+
+  test "the database refuses a repeated clue position, or one out of the 5 days, that skips the model" do
+    clue = create_incident.clues.first
+
+    [ [ 2, ActiveRecord::RecordNotUnique ], [ 6, ActiveRecord::CheckViolation ], [ 0, ActiveRecord::CheckViolation ] ].each do |position, error|
+      assert_raises(error) { ApplicationRecord.transaction(requires_new: true) { clue.update_column(:position, position) } }
+    end
+  end
+
+  test "requires every clue complete" do
     assert_refused :clues, build_incident.tap { it.clues.first.body = " " }
     assert_refused :clues, build_incident.tap { it.clues.first.kind = "video" }
   end

@@ -140,6 +140,17 @@
   background: var(--ink);
 }
 
+.week__revealed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 20px;
+  border: var(--border-dark);
+  background: var(--ink-2);
+}
+
 .week__reminder {
   display: flex;
   align-items: center;
@@ -240,6 +251,11 @@
 
   .week {
     gap: 20px;
+  }
+
+  .week__block {
+    gap: 16px;
+    padding: 16px 20px;
   }
 
   .week__header h1 {

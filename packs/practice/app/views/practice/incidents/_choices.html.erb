@@ -4,7 +4,7 @@
 <section>
   <h2 class="incident__heading"><%= comparison ? "Como as pessoas diagnosticaram" : "Causas possíveis" %></h2>
   <% unless comparison %>
-    <p class="incident__alone">Você é a primeira pessoa a concluir. Ainda não há com quem comparar.</p>
+    <p class="incident__note">Ainda há poucas pessoas para comparar.</p>
   <% end %>
   <ul class="causes">
     <% options.each do |option| %>
@@ -12,4 +12,13 @@
             note: ("Causa real" if option == result.actual_cause), count: comparison&.choices&.[](option.id), total: comparison&.total %>
     <% end %>
   </ul>
+  <% if changes = result.mind_changes %>
+    <p class="incident__note">
+      <% if changes.changed.zero? %>
+        Ninguém mudou de palpite.
+      <% else %>
+        <%= changes.changed %> das <%= changes.total %> pessoas que deram palpite na semana <%= changes.changed == 1 ? "mudou" : "mudaram" %> de ideia.
+      <% end %>
+    </p>
+  <% end %>
 </section>

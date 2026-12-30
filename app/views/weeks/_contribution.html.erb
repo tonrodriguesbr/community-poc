@@ -10,5 +10,5 @@
 <% when :answered_question, :asked_question %>
   <%= link_to item.excerpt, question_path(item.question_id), class: "contributions__excerpt" %>
 <% when :investigated_incident, :diagnosed_incident %>
-  <%= link_to item.title, incident_path(item.incident_id) %>
+  <%= link_to item.title, incident_path(item.incident_id), data: { turbo_prefetch: false } %>
 <% end %>
