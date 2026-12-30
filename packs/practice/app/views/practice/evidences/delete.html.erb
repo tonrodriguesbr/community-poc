@@ -1,0 +1,19 @@
+<% content_for :title, "Apagar evidência" %>
+<% turbo_exempts_page_from_cache %>
+
+<div class="confirmation">
+  <header class="incident__intro">
+    <p><%= @investigation.title %></p>
+    <h1>Apagar esta evidência?</h1>
+  </header>
+
+  <%= render "practice/evidences/link", evidence: @evidence %>
+  <p class="evidence__body"><%= @evidence.body %></p>
+  <p>Ela sai do quadro para todos. Não dá para desfazer.</p>
+
+  <%= form_with url: evidence_path(@evidence), method: :delete, class: "confirmation__actions" do %>
+    <%= render "ui/button", label: "Apagar de vez" %>
+    <%= render "ui/link_button", label: "Voltar", variant: :secondary,
+          href: incident_path(@investigation.incident_id, anchor: "evidence_#{@evidence.id}"), data: { turbo_prefetch: false } %>
+  <% end %>
+</div>

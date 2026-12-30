@@ -34,7 +34,8 @@ module Practice
     Group = Data.define(:cause, :entries)
 
     # author é o Identity::Profile de quem escreveu, ou nil se a conta não existe mais. O palpite dele não vem.
-    Entry = Data.define(:id, :stance, :body, :clue_kind, :clue_title, :author)
+    # editable e removable: o que a pessoa que vê o quadro pode fazer com ela.
+    Entry = Data.define(:id, :stance, :body, :clue_kind, :clue_title, :author, :editable, :removable)
 
     # Com menos gente, as contagens e os nomes do quadro revelariam o palpite de alguém.
     MIN_GROUP = 5
@@ -107,7 +108,7 @@ module Practice
     # não grava nada.
     def self.publish_evidence(incident_id, user_id:, **evidence)
       investigation = of(user_id:, incident_id:)
-      raise NotGuessed unless investigation.answered?
+      raise NoAccess unless investigation.answered?
 
       investigation.with_lock { Evidence.publish(investigation, **evidence) }
     end
@@ -233,8 +234,9 @@ module Practice
       def opening_order = clue_openings.order(:created_at, :id).pluck(:clue_id).each.with_index(1).to_h
 
       def entry_for(evidence, author)
+        own = evidence.investigation.user_id == user_id
         Entry.new(id: evidence.id, stance: evidence.stance, body: evidence.body, clue_kind: evidence.clue.kind,
-          clue_title: evidence.clue.title, author:)
+          clue_title: evidence.clue.title, author:, editable: own && !week_over?, removable: own)
       end
 
       # A própria pessoa conta. Quem abriu pistas e não respondeu, não.

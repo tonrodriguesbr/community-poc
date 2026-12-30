@@ -39,6 +39,27 @@ module Practice
     def self.pick(records, id) = records.find { it.id.to_s == id.to_s }
     private_class_method :pick
 
+    # Troca o que a pista diz e a frase, até domingo. A pista e a causa não mudam: para isso, a pessoa apaga e
+    # publica outra. Com erro, devolve false, não grava e mantém o que foi preenchido.
+    def edit(user_id:, stance:, body:)
+      require_author(user_id)
+
+      locked do
+        assign_attributes(stance:, body:)
+        !refuse_late && save
+      end
+    end
+
+    # Apaga do banco, sem volta, também depois da semana.
+    def remove(user_id:)
+      require_author(user_id)
+      locked { destroy! }
+    end
+
+    def require_author(user_id)
+      raise NoAccess unless investigation.user_id == user_id
+    end
+
     # Depois da semana, ninguém escreve nem edita. Devolve se recusou.
     def refuse_late
       return false unless investigation.week_over?
@@ -53,5 +74,14 @@ module Practice
 
       investigation.evidences.where(clue:, cause:).where.not(id:).first
     end
+
+    private
+      # A mesma trava de quem publica. Se alguém apagou antes, a evidência não existe mais.
+      def locked
+        investigation.with_lock do
+          reload
+          yield
+        end
+      end
   end
 end

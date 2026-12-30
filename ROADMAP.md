@@ -131,7 +131,7 @@ community-poc/
     │                                # pergunta e os blocos do fórum
     └── practice/                    # mesma forma: incident, clue, cause,
                                      # investigation, clue_opening, evidence (o
-                                     # quadro de evidências), not_guessed,
+                                     # quadro de evidências), no_access,
                                      # activity_log. Em javascript/, a tela em
                                      # que se escreve uma evidência
 ```

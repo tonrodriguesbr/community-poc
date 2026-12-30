@@ -297,6 +297,12 @@ label.causes__option:has(:checked) {
   line-height: 1.55;
 }
 
+.evidence__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
 .evidence__author strong {
   color: var(--paper);
   font-weight: 600;
@@ -360,6 +366,10 @@ label.causes__option:has(:checked) {
   background: var(--ink-2);
   color: var(--paper);
   font-size: 17px;
+}
+
+.confirmation__cause > p + p {
+  margin-top: 8px;
 }
 
 .confirmation__actions {

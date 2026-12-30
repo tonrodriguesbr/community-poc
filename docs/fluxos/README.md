@@ -109,6 +109,7 @@ Os papéis valem por curso: em um curso onde não é instrutora nem matriculada,
 | Ver o resultado do incidente | Só depois da semana dele e da própria resposta | Só depois da semana dele e da própria resposta | Só depois da semana dele e da própria resposta | Só depois da semana dele e da própria resposta |
 | Ler o quadro de evidências de um incidente | Só com conta, depois da própria resposta | Só depois da própria resposta | Só depois da própria resposta | Só depois da própria resposta |
 | Publicar uma evidência | Só com conta, depois do palpite e até domingo | Só depois do palpite e até domingo | Só depois do palpite e até domingo | Só depois do palpite e até domingo |
+| Editar a própria evidência, até domingo, ou apagá-la, sempre | Só com conta | Só a que escreveu | Só a que escreveu | Só a que escreveu |
 | Aceitar resposta | Só na própria conversa do espaço geral | Só na própria pergunta | Só na própria pergunta | Só na própria pergunta |
 | Editar ou apagar uma conversa, pergunta ou resposta | Só o que escreveu no espaço geral | Só o que escreveu | Só o que escreveu | Só o que escreveu |
 | Ver o curso em rascunho | Não | Não | Sim | Sim |

@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// A página do incidente enquanto a pessoa escreve uma evidência. Se o servidor falha ou não responde, tudo fica
+// Uma página em que a pessoa escreve ou edita uma evidência. Se o servidor falha ou não responde, tudo fica
 // como está, com um aviso: o Turbo trocaria a página pela de erro, e a frase iria junto. O fim da sessão é de
 // identity--session, que olha cada resposta antes.
 export default class extends Controller {
@@ -27,7 +27,7 @@ export default class extends Controller {
   // O que fosse digitado entre o envio e a resposta sumiria quando o formulário fosse trocado. O aviso do envio
   // anterior sai.
   lock({ target }) {
-    for (const notice of [ ...this.failedTargets, this.unavailableTarget ]) notice.hidden = true
+    for (const notice of [ ...this.failedTargets, ...this.unavailableTargets ]) notice.hidden = true
     if (this.isEvidence(target)) target.elements.body.readOnly = true
   }
 

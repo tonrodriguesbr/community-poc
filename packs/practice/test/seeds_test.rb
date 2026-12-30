@@ -17,11 +17,7 @@ class Practice::SeedsTest < ActiveSupport::TestCase
   end
 
   test "on a sunday, the newest is the one of the monday before" do
-    Practice::ClueOpening.delete_all
-    Practice::Investigation.delete_all
-    Practice::Incident.destroy_all
-    travel_to Time.zone.local(2027, 1, 3, 23, 59)
-    seed
+    seed_again_at Time.zone.local(2027, 1, 3, 23, 59)
 
     assert_equal Date.new(2026, 12, 28), Practice::Incident.maximum(:published_on)
   end
@@ -37,6 +33,7 @@ class Practice::SeedsTest < ActiveSupport::TestCase
   test "nothing is recorded in the future, nor a clue opened before its day" do
     assert_operator Practice::Investigation.maximum(:diagnosed_at), :<=, Time.current
     assert_operator Practice::ClueOpening.maximum(:created_at), :<=, Time.current
+    assert_operator Practice::Evidence.maximum(:created_at), :<=, Time.current
 
     Practice::ClueOpening.includes(clue: :incident).find_each { assert_operator it.created_at.to_date, :>=, it.clue.released_on }
   end
@@ -61,6 +58,37 @@ class Practice::SeedsTest < ActiveSupport::TestCase
     Practice::Incident.find_each { assert_operator it.investigations.answered.count, :>=, 5 }
   end
 
+  test "each past incident has guesses of its week, some changed, and a board with both sides" do
+    Practice::Incident.newest_first.offset(1).each do |incident|
+      guesses = incident.investigations.where(diagnosed_at: ...incident.closes_at)
+      sides = evidences_of(incident).group_by(&:cause).transform_values { |list| list.map(&:stance).uniq.size }
+
+      assert_operator guesses.count, :>=, 6
+      assert_operator guesses.where("cause_id <> first_cause_id").count, :>=, 2
+      assert_equal 2, sides[incident.actual_cause]
+      assert_operator sides.except(incident.actual_cause).values.count(2), :>=, 1
+    end
+  end
+
+  test "each evidence is of a clue its author had opened, after their guess and within the week" do
+    Practice::Evidence.includes(:investigation).find_each do |evidence|
+      opening = evidence.investigation.clue_openings.find_by!(clue: evidence.clue)
+
+      assert_operator evidence.created_at, :>=, opening.created_at
+      assert_operator evidence.created_at, :>=, evidence.investigation.diagnosed_at
+      assert_operator evidence.created_at, :<, evidence.investigation.incident.closes_at
+    end
+  end
+
+  test "on a monday, the incident of the week already has guesses, and evidences only of the first clue" do
+    seed_again_at Time.zone.local(2026, 12, 28, 0, 5)
+    incident = Practice::Incident.newest_first.first
+
+    assert_operator incident.investigations.answered.count, :>=, 3
+    assert_equal [ 1 ], evidences_of(incident).map { it.clue.position }.uniq
+    assert_operator Practice::Evidence.maximum(:created_at), :<=, Time.current
+  end
+
   test "running again, this week or later, changes nothing" do
     person = 1_000_000
     incident = Practice::Incident.order(:published_on).first
@@ -78,8 +106,18 @@ class Practice::SeedsTest < ActiveSupport::TestCase
   private
     def seed = load(Rails.root.join("db/seeds.rb"))
 
+    # Como em um banco novo, em outro momento.
+    def seed_again_at(time)
+      [ Practice::Evidence, Practice::ClueOpening, Practice::Investigation ].each(&:delete_all)
+      Practice::Incident.destroy_all
+      travel_to time
+      seed
+    end
+
+    def evidences_of(incident) = Practice::Evidence.where(investigation: incident.investigations).to_a
+
     def snapshot
-      [ Practice::Incident, Practice::Clue, Practice::Cause, Practice::Investigation, Practice::ClueOpening ]
+      [ Practice::Incident, Practice::Clue, Practice::Cause, Practice::Investigation, Practice::ClueOpening, Practice::Evidence ]
         .map { |model| model.order(:id).map(&:attributes) }
     end
 end

@@ -1,0 +1,19 @@
+<%# locals: (stance:, body:, errors:) -%>
+<%# O que a pista diz sobre a causa, e por quê: os campos de publicar e de editar. O foco vai para o primeiro
+    campo com erro da tela, que pode vir antes destes. -%>
+<% first_error = %i[ clue cause stance body ].find { errors[it].present? } %>
+<% stance_error = errors[:stance]&.first %>
+<%= tag.fieldset class: "stances", aria: { describedby: ("evidence_stance_note" if stance_error) } do %>
+  <legend class="field__label">O que a pista diz sobre a causa</legend>
+  <div class="stances__options">
+    <% Practice::Evidence.stances.each_key.with_index do |option, index| %>
+      <label class="causes__option">
+        <%= radio_button_tag :stance, option, stance == option, id: "evidence_#{option}", autofocus: first_error == :stance && index.zero? %>
+        <span><%= t("practice.stances.#{option}") %></span>
+      </label>
+    <% end %>
+  </div>
+  <%= tag.p stance_error, id: "evidence_stance_note", class: "field__error" if stance_error %>
+<% end %>
+<%= render "ui/text_area", name: "body", id: "evidence_body", label: "Por quê, em uma frase", value: body, rows: 3,
+      hint: "Até #{Practice::Evidence::MAX_LENGTH} letras.", error: errors[:body]&.first, autofocus: first_error == :body %>

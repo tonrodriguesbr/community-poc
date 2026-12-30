@@ -1,8 +1,9 @@
 <%# locals: (investigation:, evidence: nil) -%>
 <%# O quadro só abre para quem já respondeu: antes disso, nem quantas evidências há sai do servidor. Depois da
     semana, só leitura. evidence é a que foi recusada, para o texto continuar na tela. -%>
-<section id="board" class="board">
-  <h2 class="incident__heading">Quadro de evidências</h2>
+<%= tag.section id: "board", class: "board",
+      data: ({ controller: "practice--arrival", practice__arrival_target_value: flash[:focus] } if flash[:focus]) do %>
+  <h2 id="board_heading" class="incident__heading" tabindex="-1">Quadro de evidências</h2>
   <% if investigation.answered? %>
     <div class="<%= class_names("board__body", "board__body--writing": investigation.guessed? || evidence) %>">
       <% if investigation.guessed? || evidence %>
@@ -13,4 +14,4 @@
   <% else %>
     <p class="incident__note">O quadro abre depois do seu <%= investigation.week_over? ? "diagnóstico" : "palpite" %>, para você pensar antes de ler os outros.</p>
   <% end %>
-</section>
+<% end %>

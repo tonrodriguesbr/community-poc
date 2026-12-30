@@ -2,7 +2,6 @@
 <%# Liga uma pista aberta a uma causa. evidence é a recusada, com o que a pessoa preencheu. -%>
 <% clues = investigation.clues.select(&:released?) %>
 <% errors = evidence&.errors || {} %>
-<% first_error = %i[ clue cause stance body ].find { errors[it].present? } %>
 <div id="evidence_form" class="evidence-form">
   <h3 class="board__title">Ligar uma pista a uma causa</h3>
   <% if clues.none?(&:open?) %>
@@ -12,32 +11,18 @@
           data: { practice__evidence_target: "form" } do %>
       <%= render "ui/notice", message: errors[:base].first if errors[:base].present? %>
       <%= render layout: "practice/incidents/select", locals: { name: "clue_id", id: "evidence_clue", label: "Pista",
-            prompt: "Escolha uma pista", error: errors[:clue]&.first, autofocus: first_error == :clue } do %>
+            prompt: "Escolha uma pista", error: errors[:clue]&.first, autofocus: errors[:clue].present? } do %>
         <% clues.each do |clue| %>
           <%= render "practice/incidents/clue_option", clue:, selected: clue.id == evidence&.clue_id %>
         <% end %>
       <% end %>
       <%= render layout: "practice/incidents/select", locals: { name: "cause_id", id: "evidence_cause", label: "Causa",
-            prompt: "Escolha uma causa", error: errors[:cause]&.first, autofocus: first_error == :cause } do %>
+            prompt: "Escolha uma causa", error: errors[:cause]&.first, autofocus: errors[:clue].blank? && errors[:cause].present? } do %>
         <% investigation.options.each do |option| %>
           <%= tag.option option.description, value: option.id, selected: option.id == evidence&.cause_id %>
         <% end %>
       <% end %>
-      <% stance_error = errors[:stance]&.first %>
-      <%= tag.fieldset class: "stances", aria: { describedby: ("evidence_stance_note" if stance_error) } do %>
-        <legend class="field__label">O que a pista diz sobre a causa</legend>
-        <div class="stances__options">
-          <% Practice::Evidence.stances.each_key.with_index do |stance, index| %>
-            <label class="causes__option">
-              <%= radio_button_tag :stance, stance, evidence&.stance == stance, id: "evidence_#{stance}", autofocus: first_error == :stance && index.zero? %>
-              <span><%= t("practice.stances.#{stance}") %></span>
-            </label>
-          <% end %>
-        </div>
-        <%= tag.p stance_error, id: "evidence_stance_note", class: "field__error" if stance_error %>
-      <% end %>
-      <%= render "ui/text_area", name: "body", id: "evidence_body", label: "Por quê, em uma frase", value: evidence&.body, rows: 3,
-            hint: "Até #{Practice::Evidence::MAX_LENGTH} letras.", error: errors[:body]&.first, autofocus: first_error == :body %>
+      <%= render "practice/evidences/statement", stance: evidence&.stance, body: evidence&.body, errors: %>
       <p class="notice" role="alert" hidden data-practice--evidence-target="failed">Não foi possível publicar. Tente de novo.</p>
       <%= render "ui/button", label: "Publicar evidência", variant: :secondary %>
     <% end %>

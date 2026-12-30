@@ -67,7 +67,7 @@ class Practice::ActivityLogTest < ActiveSupport::TestCase
     assert_equal({ MONDAY => 1, TUESDAY => 1, MONDAY + 2 => 1 }, counts)
     assert_equal %i[ diagnosed_incident investigated_incident investigated_incident ], (MONDAY..MONDAY + 2).flat_map { list(it) }.map(&:kind)
 
-    evidence.destroy!
+    evidence.remove(user_id: ANA)
 
     assert_equal({ MONDAY => 1, TUESDAY => 1 }, counts)
   end

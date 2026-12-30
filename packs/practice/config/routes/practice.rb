@@ -7,7 +7,10 @@ scope module: :practice, format: false, constraints: { id: /\d+/ } do
     resources :evidences, path: "evidencias", only: :create
   end
 
-  # A pista já sabe de qual incidente é.
+  # A evidência e a pista já sabem de qual incidente são.
+  resources :evidences, path: "evidencias", path_names: { edit: "editar" }, only: %i[ edit update destroy ] do
+    get :delete, path: "apagar", on: :member
+  end
   resources :clues, path: "pistas", only: [] do
     resource :opening, path: "abertura", only: :create
   end

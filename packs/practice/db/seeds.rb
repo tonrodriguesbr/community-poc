@@ -7,6 +7,10 @@
 # Em investigations, o que cada membro fictício de Identity fez em cada dia, contado a partir da segunda-feira
 # do incidente: as pistas que abriu e, se deu ou trocou o palpite, a causa. Depois do sétimo dia, a causa é um
 # diagnóstico. Os números são as posições nas listas dele.
+#
+# Em evidences, o que cada um publicou no quadro: quem, o dia, a pista, a causa, o que a pista diz sobre ela e a
+# frase. A pessoa já abriu a pista e já deu um palpite, nesse dia ou antes.
+#
 # Só entra o que já teria acontecido quando o seed roda.
 incidents = [
   {
@@ -97,7 +101,23 @@ incidents = [
       "fernanda" => { 3 => [ [ 1, 3 ], 2 ] },
       "gil" => { 1 => [ [ 1 ], 3 ], 2 => [ [ 2 ] ], 4 => [ [ 4 ], 1 ] },
       "helena" => { 1 => [ [ 1 ] ], 2 => [ [ 2 ] ] }
-    }
+    },
+    evidences: [
+      [ "bruna", 1, 1, 1, "points_to", "Só a etapa do cupom subiu, de 4 para 1190 ms. Tem cara de consulta lendo linhas demais." ],
+      [ "caio", 1, 1, 5, "rules_out", "O gateway ficou perto de 460 ms antes e depois das 14h." ],
+      [ "dalva", 1, 1, 2, "points_to", "Só a etapa que lê a tabela de cupons ficou lenta. Parece alguém esperando por ela." ],
+      [ "gil", 1, 1, 3, "points_to", "A lentidão começou junto com o tráfego da campanha." ],
+      [ "dalva", 2, 2, 2, "rules_out", "Ninguém esperava por trava, nem às 14:05, quando o cupom já levava 1190 ms." ],
+      [ "elias", 2, 2, 3, "points_to", "As 40 conexões do pool estão em uso, e já há fila." ],
+      [ "gil", 2, 2, 3, "rules_out", "Às 14:05 não havia fila, e o cupom já estava lento. A fila veio depois." ],
+      [ "bruna", 3, 3, 2, "rules_out", "O commit saiu às 13:58, e a lentidão só começou às 14:02." ],
+      [ "dalva", 3, 3, 4, "points_to", "A carga pôs 1,8 milhão de linhas na tabela minutos antes. As estatísticas podem não ter acompanhado." ],
+      [ "fernanda", 3, 3, 2, "points_to", "Foram 17 minutos de carga, com um commit só no fim." ],
+      [ "bruna", 4, 4, 4, "points_to", "O plano esperava 1 linha e descartou 1800000. A estimativa está velha." ],
+      [ "caio", 4, 4, 1, "rules_out", "Há um índice em uso. O problema é que ele escolheu o da campanha e descartou 1,8 milhão de linhas." ],
+      [ "gil", 4, 4, 1, "points_to", "Ele filtra o cliente linha por linha. Um índice com as duas colunas resolveria." ],
+      [ "dalva", 5, 5, 4, "points_to", "O autovacuum está desligado nesta tabela, então nada roda o ANALYZE sozinho." ]
+    ]
   },
   {
     title: "41 clientes foram cobrados duas vezes",
@@ -177,7 +197,19 @@ incidents = [
       "gil" => { 1 => [ [ 1 ], 4 ] },
       "helena" => { 4 => [ [ 4 ], 5 ] },
       "igor" => { 10 => [ [ 3, 1, 5 ], 2 ] }
-    }
+    },
+    evidences: [
+      [ "bruna", 1, 1, 4, "points_to", "Duas notificações de sucesso para o mesmo pedido, com 243 ms entre uma e outra." ],
+      [ "gil", 1, 1, 1, "rules_out", "Há um só POST /orders. Dois cliques teriam criado dois pedidos." ],
+      [ "fernanda", 2, 2, 2, "rules_out", "A chave existe para o caso de o gateway demorar. A nova tentativa não deveria cobrar de novo." ],
+      [ "caio", 3, 3, 2, "points_to", "O job desistiu aos 10 s e rodou de novo 3 s depois. A segunda execução também cobrou." ],
+      [ "dalva", 3, 2, 2, "points_to", "O p99 passou de 12 s. O app desiste antes de o gateway responder." ],
+      [ "dalva", 3, 3, 3, "rules_out", "A segunda execução começou depois que a primeira já tinha desistido. Não foi ao mesmo tempo." ],
+      [ "elias", 3, 3, 3, "points_to", "Duas execuções, em workers diferentes, com o mesmo job_id." ],
+      [ "bruna", 4, 4, 5, "rules_out", "As chaves são diferentes. Para o gateway, são duas cobranças, e ele respeitou as duas." ],
+      [ "helena", 4, 4, 5, "points_to", "Duas cobranças aprovadas do mesmo pedido, as duas com chave." ],
+      [ "fernanda", 5, 5, 2, "points_to", "A chave nasce dentro do perform, com SecureRandom.uuid. Cada execução cria outra." ]
+    ]
   },
   {
     title: "O disco do banco foi de 40% a 91% em quatro dias",
@@ -259,7 +291,18 @@ incidents = [
       "gil" => { 2 => [ [ 1, 2 ], 4 ], 3 => [ [ 3 ] ], 5 => [ [ 5 ], 1 ] },
       "helena" => { 1 => [ [ 1 ], 3 ] },
       "igor" => { 1 => [ [ 1 ], 2 ], 2 => [ [ 2 ] ], 5 => [ [ 5 ], 1 ] }
-    }
+    },
+    evidences: [
+      [ "helena", 1, 1, 3, "points_to", "Todo dia, às 6h, o mesmo relatório escreve um arquivo temporário no disco." ],
+      [ "bruna", 2, 2, 5, "rules_out", "O diretório base, onde ficam os dados, foi só de 288 para 289 GB." ],
+      [ "caio", 2, 2, 4, "points_to", "Só o pg_wal cresce, cerca de 94 GB por dia. O WAL não está saindo dali." ],
+      [ "dalva", 2, 1, 3, "rules_out", "São 6 MB por dia. O disco cresce perto de 94 GB por dia." ],
+      [ "igor", 2, 2, 2, "rules_out", "Uma tabela inchada cresceria em base, que quase não mudou." ],
+      [ "dalva", 3, 3, 1, "rules_out", "O WAL está sendo arquivado sem falha. Se algo o segurasse, eu esperava ver isso aqui." ],
+      [ "gil", 3, 3, 4, "rules_out", "failed_count é zero, e o último arquivamento acabou de acontecer." ],
+      [ "bruna", 4, 4, 1, "points_to", "A réplica saiu na segunda, o dia em que o disco começou a subir, e nada diz que o slot dela saiu junto." ],
+      [ "igor", 5, 5, 1, "points_to", "reports_replica está com active = f e segura 376 GB de WAL." ]
+    ]
   }
 ]
 
@@ -306,6 +349,16 @@ Practice::Incident.transaction do
         at = investigation.diagnosed_at || moment.(day, person, clues.size)
         investigation.update!(cause:, first_cause: investigation.first_cause || cause, diagnosed_at: at,
           result_seen_at: (at if at >= incident.closes_at))
+      end
+
+      name = data[:investigations].keys[person]
+      data[:evidences].select { |writer, *| writer == name }.each_with_index do |(_, day, clue, cause, stance, body), step|
+        day = incident.published_on + (day - 1)
+        next if day.in_time_zone > now
+
+        # Depois das pistas e do palpite do dia.
+        investigation.evidences.create!(clue: incident.clues[clue - 1], cause: incident.causes[cause - 1], stance:, body:,
+          created_at: moment.(day, person, 5 + step))
       end
     end
   end

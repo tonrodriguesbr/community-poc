@@ -410,8 +410,9 @@ flowchart TD
 - **Quadro de evidências:** cada um liga uma pista a uma causa, diz se a pista "Aponta para" a causa ou a "Descarta" e explica em uma frase, de até 280 letras. Só abre depois do palpite ou do diagnóstico, para cada um pensar antes de ler os outros: até lá, a tela diz isso, e nem quantas evidências há sai do servidor.
 - **O que dá para ligar:** só uma pista que a própria pessoa abriu. A mesma pista serve a várias causas, uma vez em cada. Enquanto a pessoa escreve, abrir outra pista ou trocar o palpite não apaga nada, e a pista nova entra na lista do formulário.
 - **Ordem do quadro:** por causa, na ordem do caso, também as que ninguém citou. Dentro de cada uma, pelo dia da pista e da mais antiga para a mais nova. Quem escreveu aparece com o nome e o que faz, ou "Conta removida". O palpite de quem escreveu não aparece.
-- **O quadro depois da semana:** só leitura, com a causa real marcada. Quem chega a um caso antigo o vê depois do próprio diagnóstico. Uma evidência que chega depois de domingo não é gravada, e a frase continua na tela.
-- **Se a sessão acabar ou o servidor falhar ao publicar:** a página e a frase ficam, com um aviso.
+- **O quadro depois da semana:** só leitura, a não ser para apagar a própria evidência, com a causa real marcada. Quem chega a um caso antigo o vê depois do próprio diagnóstico. Uma evidência nova ou editada que chega depois de domingo não é gravada, e a frase continua na tela.
+- **Corrigir uma evidência:** até domingo, quem escreveu troca a frase e "Aponta para" ou "Descarta". A pista e a causa não mudam: para isso, apaga e publica outra. Apagar pode sempre, com uma página de confirmação, e não tem volta. Ninguém mexe na dos outros, nem o admin.
+- **Se a sessão acabar ou o servidor falhar ao publicar ou salvar:** a página e a frase ficam, com um aviso.
 - **Errar:** a tela explica o que apontava para a causa real, sem tom de reprovação.
 - **Privacidade:** as contagens nunca trazem nomes, e o quadro não diz o palpite de ninguém.
 

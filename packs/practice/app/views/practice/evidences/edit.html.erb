@@ -1,0 +1,33 @@
+<% content_for :title, "Editar evidência" %>
+<% turbo_exempts_page_from_cache %>
+<%# Sem isto, o Turbo voltaria ao topo depois de levar o foco ao campo com erro. %>
+<% content_for :head, turbo_refresh_scroll_tag(:preserve) if @evidence.errors.any? %>
+
+<%= tag.div class: "confirmation", data: {
+      controller: "identity--session practice--evidence", identity__session_login_path_value: login_path,
+      action: "turbo:before-fetch-response->identity--session#check turbo:before-fetch-response->practice--evidence#check
+               turbo:fetch-request-error->practice--evidence#fail turbo:submit-start->practice--evidence#lock
+               turbo:submit-end->practice--evidence#unlock".squish } do %>
+  <header class="incident__intro">
+    <p><%= @investigation.title %></p>
+    <h1>Editar evidência</h1>
+  </header>
+
+  <%= render "practice/evidences/link", evidence: @evidence %>
+  <p>Para trocar a pista ou a causa, apague esta evidência e publique outra.</p>
+
+  <%= form_with url: evidence_path(@evidence), method: :patch, class: "evidence-form__fields", html: { novalidate: true },
+        data: { practice__evidence_target: "form" } do %>
+    <%= render "ui/notice", message: @evidence.errors[:base].first if @evidence.errors[:base].any? %>
+    <%= render "practice/evidences/statement", stance: @evidence.stance, body: @evidence.body, errors: @evidence.errors %>
+    <p class="notice" role="alert" hidden data-practice--evidence-target="failed">Não foi possível salvar. Tente de novo.</p>
+    <p class="notice" role="alert" hidden data-identity--session-target="notice">
+      Sua sessão acabou. <%= link_to "Entre de novo", login_path, target: "_blank" %> para salvar.
+    </p>
+    <div class="confirmation__actions">
+      <%= render "ui/button", label: "Salvar" %>
+      <%= render "ui/link_button", label: "Voltar", variant: :secondary,
+            href: incident_path(@investigation.incident_id, anchor: "evidence_#{@evidence.id}"), data: { turbo_prefetch: false } %>
+    </div>
+  <% end %>
+<% end %>

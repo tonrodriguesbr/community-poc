@@ -73,8 +73,8 @@ class Practice::EvidenceTest < ActiveSupport::TestCase
   test "only who gave a guess publishes" do
     open_clue(BETO, @first)
 
-    assert_raises(Practice::NotGuessed) { publish(BETO, @incident, clue: @first, cause: @cause) }
-    assert_raises(Practice::NotGuessed) { publish(99, @incident, clue: @first, cause: @cause) }
+    assert_raises(Practice::NoAccess) { publish(BETO, @incident, clue: @first, cause: @cause) }
+    assert_raises(Practice::NoAccess) { publish(99, @incident, clue: @first, cause: @cause) }
     assert_equal 0, Practice::Evidence.count
   end
 
@@ -186,7 +186,78 @@ class Practice::EvidenceTest < ActiveSupport::TestCase
 
     # A outra conta não existe mais.
     assert_equal [ rosa, nil ], with_profiles(rosa) { entries(ANA) }.map(&:author)
-    assert_equal %i[ id stance body clue_kind clue_title author ], Practice::Investigation::Entry.members
+    assert_equal %i[ id stance body clue_kind clue_title author editable removable ], Practice::Investigation::Entry.members
+  end
+
+  test "who wrote changes the sentence and what the clue says until Sunday, and the clue and the cause stay" do
+    evidence = publish(ANA, @incident, clue: @first, cause: @cause)
+    travel_to @incident.closes_at - 1.second
+
+    assert evidence.edit(user_id: ANA, stance: "rules_out", body: " Mudei\nde ideia. ")
+    assert_equal [ "rules_out", "Mudei de ideia.", @first.id, @cause.id ],
+      evidence.reload.attributes.values_at("stance", "body", "clue_id", "cause_id")
+  end
+
+  test "an edit with an error changes nothing and keeps what was typed" do
+    evidence = publish(ANA, @incident, clue: @first, cause: @cause)
+
+    assert_not evidence.edit(user_id: ANA, stance: nil, body: "é" * 281)
+    assert_equal %i[ body stance ], evidence.errors.attribute_names.sort
+    assert_equal "é" * 281, evidence.body
+    assert_equal [ "points_to", "Porque sim." ], evidence.reload.then { [ it.stance, it.body ] }
+  end
+
+  test "an edit after the week changes nothing and keeps what was typed" do
+    evidence = publish(ANA, @incident, clue: @first, cause: @cause)
+    travel_to @incident.closes_at
+
+    assert_not evidence.edit(user_id: ANA, stance: "rules_out", body: "Tarde demais.")
+    assert_equal [ "A semana deste incidente acabou" ], evidence.errors[:base]
+    assert_equal "Tarde demais.", evidence.body
+    assert_equal [ "points_to", "Porque sim." ], evidence.reload.then { [ it.stance, it.body ] }
+  end
+
+  test "who wrote deletes it at any time, and can link the clue to the cause again" do
+    evidence = publish(ANA, @incident, clue: @first, cause: @cause)
+    evidence.remove(user_id: ANA)
+
+    assert_equal 0, Practice::Evidence.count
+    other = publish(ANA, @incident, clue: @first, cause: @cause, body: "Outra.")
+    assert other.persisted?
+
+    travel_to @incident.closes_at + 30.days
+    other.remove(user_id: ANA)
+
+    assert_equal 0, Practice::Evidence.count
+  end
+
+  test "an evidence deleted in another tab can no longer be changed" do
+    evidence = publish(ANA, @incident, clue: @first, cause: @cause)
+    Practice::Evidence.find(evidence.id).remove(user_id: ANA)
+
+    assert_raises(ActiveRecord::RecordNotFound) { evidence.edit(user_id: ANA, stance: "rules_out", body: "Outra.") }
+    assert_raises(ActiveRecord::RecordNotFound) { evidence.remove(user_id: ANA) }
+  end
+
+  test "nobody else changes or deletes it" do
+    evidence = publish(ANA, @incident, clue: @first, cause: @cause)
+    guess(BETO, @incident, @cause)
+
+    assert_raises(Practice::NoAccess) { evidence.edit(user_id: BETO, stance: "rules_out", body: "Outra.") }
+    assert_raises(Practice::NoAccess) { evidence.remove(user_id: BETO) }
+    assert_equal [ "points_to", "Porque sim." ], evidence.reload.then { [ it.stance, it.body ] }
+  end
+
+  test "the board offers to edit and delete only to who wrote, and only to delete after the week" do
+    publish(ANA, @incident, clue: @first, cause: @cause)
+    guess(BETO, @incident, @cause)
+    offered = -> { [ ANA, BETO ].map { |id| entries(id).map { [ it.editable, it.removable ] } } }
+
+    assert_equal [ [ [ true, true ] ], [ [ false, false ] ] ], offered.call
+
+    travel_to @incident.closes_at
+
+    assert_equal [ [ [ false, true ] ], [ [ false, false ] ] ], offered.call
   end
 
   private
