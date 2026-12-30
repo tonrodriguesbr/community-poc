@@ -199,6 +199,7 @@ Um LMS não tem fim natural, então o limite é este: **um admin cria o curso e 
 | M5 | Decisão no vídeo | Essencial | M | Stimulus controlando o player, regras de quem pode ver o quê |
 | Início | Retomar e contribuições | Essencial | M | Consultas por dia no fuso da pessoa, falha isolada por módulo, teclado e popover com Stimulus |
 | Página da aula | Assistir, perguntar e responder sem perder o vídeo | Essencial | M | Um só player que muda de tamanho, eventos no navegador entre módulos, estado que sobrevive à troca de um Turbo Frame |
+| Incidente em grupo | Uma pista por dia, e a causa real para todos na segunda-feira seguinte | Essencial | G | Regras que dependem da data sem job, o que cada pessoa pode ver em cada momento, contagens de antes e depois |
 | M6 | Deploy e apresentação | Essencial | M | Deploy e configuração de produção |
 
 Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo apertar, o corte vem do fim: primeiro o M5, depois o M4.
@@ -334,6 +335,41 @@ Entra entre o M5 e o M6.
 - [x] Os textos da discussão seguem as medidas do `DESIGN.md`
 
 **Pronto quando:** leio, pergunto e respondo com o vídeo à vista no computador e, no celular, volto à pergunta com um toque. Se `Community` falhar, o vídeo, o progresso e a conclusão continuam.
+
+### Incidente em grupo: uma pista por dia e solução em conjunto
+
+Entra entre a página da aula e o M6. Ainda sem plano: os fluxos em `docs/fluxos` descrevem o incidente como ele é hoje, e mudam junto com o código.
+
+Hoje todas as pistas saem de uma vez, e cada pessoa vê a causa real logo depois do próprio diagnóstico. Com uma pista por dia, todos têm a mesma informação ao mesmo tempo, e os membros podem se ajudar durante a semana.
+
+**1. Pistas por dia**
+
+- [ ] Uma pista por dia, de segunda a sexta, no mesmo dia para todos. Quem chega depois encontra todas as que já saíram
+- [ ] A pista que ainda não saiu mostra só o dia em que sai, sem o título, que já é uma dica
+- [ ] Pistas do seed reordenadas, para a resposta não sair cedo demais
+
+**2. Palpite e causa real na segunda-feira**
+
+- [ ] Durante a semana, o diagnóstico é um palpite, que a pessoa pode trocar até domingo
+- [ ] Na segunda-feira seguinte, os palpites travam, e quem participou vê a causa real, a explicação e quantas pessoas mudaram de palpite
+- [ ] O Início avisa quem participou que a causa saiu
+- [ ] Quem não deu palpite a tempo investiga o caso como hoje: todas as pistas, um diagnóstico definitivo e a resposta na hora
+
+**3. Quadro de evidências**
+
+- [ ] A pessoa liga uma pista a uma causa, "aponta para" ou "descarta", e explica em uma frase
+- [ ] O quadro só abre depois do primeiro palpite, para cada um pensar antes de ler os outros
+
+**A confirmar no planejamento**
+
+- Nomes de quem escreveu nas evidências. Os palpites continuam anônimos
+- O quadro em `Practice`, com tabela própria e sem depender de `Community`
+- O que o quadro mostra depois que a causa sai, e para quem chega a um caso antigo
+- Como o visitante da demonstração do M6 vê o ciclo completo, se o caso da semana ainda não tem resposta
+
+**Cuidados:** uma pista por dia não vira obrigação diária, sem cobrança por dia perdido. As entregas 1 e 2 vão juntas para a `main`: só com a primeira, quem diagnosticar cedo ainda veria a causa na hora.
+
+**Pronto quando:** na quarta-feira, vejo três pistas e, das outras, só o dia em que saem. Dou um palpite, leio as evidências dos outros e mudo de ideia. Até domingo, a causa real não aparece para ninguém, nem no HTML da página. Na segunda-feira, o Início me leva a ela.
 
 ### M6. Deploy e apresentação
 
@@ -536,6 +572,8 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-30 | "Esconder aulas" fica em um cookie, e não no banco: é uma preferência de tela. O servidor o lê, para a aula já abrir sem a lista |
 | 2026-12-30 | Com as aulas escondidas, o conteúdo tem a largura do vídeo, e ele não fica pequeno ao rolar a página: o vídeo pequeno precisaria de uma coluna livre, e o conteúdo parecia cortado ao lado dela |
 | 2026-12-30 | A conversa aberta usa a largura da página, como a lista de onde a pessoa vem, e não mais uma coluna de 760px. O texto continua com até 72 caracteres por linha, para não cansar a leitura |
+| 2026-12-30 | O incidente passa a ser investigado em grupo, antes do M6: uma pista por dia, no mesmo dia para todos, e um quadro em que os membros se ajudam |
+| 2026-12-30 | A causa real do incidente da semana aparece para todos na segunda-feira seguinte, e não mais logo depois do diagnóstico de cada um: quem termina cedo não estraga o caso e continua ajudando. Em troca, a pessoa espera pela resposta. Vale quando o marco "Incidente em grupo" for construído |
 
 ## Em aberto
 
