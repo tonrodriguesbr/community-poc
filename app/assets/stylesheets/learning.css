@@ -395,6 +395,8 @@
   /* Da borda da tela até o conteúdo da página. */
   --page-edge: max(var(--page-gutter), (100% - var(--page-max)) / 2 + var(--page-gutter));
   --lesson-reading: 785px;
+  /* A coluna da lista de aulas, com o espaço antes dela. */
+  --lesson-side: 388px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
@@ -466,11 +468,14 @@
   border: 0;
 }
 
-/* O vídeo e o que depende dele. */
+/* O vídeo e o que depende dele, na mesma grade do título: com as aulas escondidas, ele fica entre os dois. */
 .watch {
+  display: contents;
+}
+
+.watch__video {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
 }
 
 /* A decisão em que o vídeo parou, logo abaixo dele e nunca por cima. */
@@ -586,8 +591,16 @@
 }
 
 .player__credit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
   margin-top: 24px;
   font-size: 14px;
+}
+
+.player__lessons {
+  display: none;
 }
 
 .player__credit a {
@@ -601,6 +614,10 @@
 .player__message {
   margin-top: 12px;
   font-size: 14px;
+}
+
+.player__messages .player__message {
+  margin-top: 24px;
 }
 
 .button.player__back {
@@ -648,10 +665,6 @@
     border-top: var(--border-dark);
   }
 
-  .player__messages .player__message {
-    margin-top: 24px;
-  }
-
   .lesson__actions > div,
   .completion form,
   .completion .button--primary {
@@ -695,18 +708,63 @@
 
   .player__credit {
     margin-top: 12px;
-    line-height: 40px;
+  }
+
+  .button.player__lessons {
+    display: block;
+    height: 40px;
+  }
+
+  /* Abaixo da linha do crédito. */
+  .player__messages {
+    order: 1;
   }
 
   /* O que se lê e se escreve abaixo do vídeo não chega à linha da coluna ao lado. */
-  .lesson :is(.player__messages, .lesson__actions, .completion, .decisions, .discussion) {
+  .lesson :is(.player__messages, .lesson__actions, .decisions, .discussion) {
     max-width: var(--lesson-reading);
+  }
+
+  /* Com as aulas escondidas, o vídeo tem a largura da página, até onde cabe na tela com ela no topo: 65px da barra
+     e 24px acima e abaixo. O resto continua do mesmo tamanho, com a coluna do vídeo pequeno livre. */
+  .page:has(> .lesson--wide) {
+    padding-top: 24px;
+  }
+
+  .lesson--wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lesson--wide .lesson__aside {
+    display: none;
+  }
+
+  .lesson--wide .watch__video {
+    order: -1;
+  }
+
+  .lesson--wide .player-place {
+    width: max(100% - var(--lesson-side), min(100%, (100dvh - 113px) * 16 / 9));
+  }
+
+  .lesson--wide :is(.lesson__header, .player__decision, .player__messages, .lesson__actions, .decisions, .discussion),
+  .lesson--wide.lesson--small .player__credit {
+    max-width: min(var(--lesson-reading), 100% - var(--lesson-side));
+  }
+
+  /* O vídeo cede altura para o aviso de sessão caber acima ou abaixo dele. */
+  .lesson:has(.session-notice:not([hidden])) .player-place {
+    width: min(100%, (100dvh - 164px) * 16 / 9);
+  }
+
+  .lesson--wide:has(.session-notice:not([hidden])) .player-place {
+    width: min(100%, (100dvh - 173px) * 16 / 9);
   }
 
   .lesson .session-notice {
     right: auto;
     left: var(--page-edge);
-    width: min(100% - 2 * var(--page-gutter) - 388px, var(--lesson-reading));
+    width: min(100% - 2 * var(--page-gutter) - var(--lesson-side), var(--lesson-reading));
   }
 
   /* No alto da página, sem chegar aos links da barra. */

@@ -243,6 +243,8 @@ Têm acesso os matriculados, os instrutores do curso e o admin. Para quem não �
 
 No computador, quando a pessoa rola a página para além do vídeo, ele fica pequeno, no lugar da lista de aulas, e continua do mesmo ponto. "Voltar ao vídeo grande" leva até ele. Isso não acontece em uma janela baixa ou estreita demais, sem vídeo, em tela cheia, nem com o foco do teclado na lista de aulas.
 
+Também no computador, "Esconder aulas" tira a lista de aulas e aumenta o vídeo, sem pará-lo. "Mostrar aulas" desfaz. A escolha fica neste navegador e vale para todos os cursos. Em uma aula de texto ou em tela estreita, a lista aparece sempre.
+
 Se a aula tiver decisões, o vídeo pausa nelas, como mostra a [seção 8](#8-decida-antes-de-ver-m5).
 
 ## 5. Perguntar e receber ajuda (M3)

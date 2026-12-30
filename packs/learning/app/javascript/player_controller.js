@@ -522,7 +522,7 @@ export default class extends Controller {
 
   // O que está no meio da tela, na coluna da aula.
   get readElement() {
-    const { left, width } = this.element.getBoundingClientRect()
+    const { left, width } = this.bigVideo.getBoundingClientRect()
     const element = document.elementFromPoint(left + width / 3, window.innerHeight / 2)
     return element?.closest(".lesson__content *")
   }

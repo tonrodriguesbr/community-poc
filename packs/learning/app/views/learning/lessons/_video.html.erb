@@ -1,4 +1,4 @@
-<%# locals: (lesson:, position:, asked:, enrolled:) -%>
+<%# locals: (lesson:, position:, asked:, enrolled:, lessons_hidden:) -%>
 <%# O bloco traz o que fica abaixo do vídeo e depende dele. -%>
 <%= tag.div class: "watch", data: {
       controller: "learning--player",
@@ -38,9 +38,12 @@
       <%= render "learning/lessons/video_messages", lesson:, enrolled: %>
     </div>
 
-    <p class="player__credit">
-      <%= link_to "Vídeo de #{lesson.external_video_author} no YouTube", lesson.video_url, target: "_blank", rel: "noopener" %>
-    </p>
+    <div class="player__credit">
+      <p><%= link_to "Vídeo de #{lesson.external_video_author} no YouTube", lesson.video_url, target: "_blank", rel: "noopener" %></p>
+      <%= tag.button lessons_hidden ? "Mostrar aulas" : "Esconder aulas", type: "button", class: "button button--text player__lessons",
+            aria: { expanded: !lessons_hidden, controls: "lesson_#{lesson.id}_outline" },
+            data: { learning__stage_target: "toggle", action: "learning--stage#toggleLessons" } %>
+    </div>
   </div>
 
   <%# Abaixo do vídeo pequeno, na coluna da direita. %>

@@ -8,10 +8,14 @@ const LEAST_HEIGHT = 640 // px
 
 const NOTICE_MARGIN = 16 // px
 
+// Quem lê é o servidor, para a próxima aula já abrir assim.
+const HIDDEN_COOKIE = "lessons_hidden"
+const YEAR = 365 * 24 * 60 * 60 // s
+
 // O tamanho do vídeo na página da aula. O player é sempre o mesmo elemento, no mesmo lugar do HTML: só a classe
 // muda, e o vídeo continua. Quem toca, salta e para é o player.
 export default class extends Controller {
-  static targets = [ "place", "player", "unavailable", "messages", "panel", "aside", "notice" ]
+  static targets = [ "place", "player", "unavailable", "messages", "panel", "aside", "notice", "toggle" ]
 
   connect() {
     this.wide = window.matchMedia("(min-width: 1000px)")
@@ -31,6 +35,17 @@ export default class extends Controller {
     const small = this.canShrink && this.placeTarget.getBoundingClientRect().bottom < LEAST_VISIBLE
     if (small !== this.small) this.resize(small)
     this.placeNotice()
+  }
+
+  // "Esconder aulas" e "Mostrar aulas". Se o navegador não guarda cookies, vale só nesta página.
+  toggleLessons() {
+    const hidden = this.element.classList.toggle("lesson--wide")
+    this.toggleTarget.textContent = hidden ? "Mostrar aulas" : "Esconder aulas"
+    this.toggleTarget.ariaExpanded = !hidden
+    document.cookie = `${HIDDEN_COOKIE}=1; path=/; samesite=lax; max-age=${hidden ? YEAR : 0}`
+
+    window.scrollTo({ top: 0 })
+    this.update()
   }
 
   // "Voltar ao vídeo grande".

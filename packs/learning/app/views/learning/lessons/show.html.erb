@@ -1,7 +1,10 @@
 <% content_for :title, @lesson.title %>
 <% turbo_exempts_page_from_cache %>
 
-<%= tag.div class: "lesson", data: {
+<%# A lista de aulas já chega escondida para quem a escondeu neste navegador. Em uma aula de texto não há vídeo para
+    aumentar, e ela aparece. %>
+<% lessons_hidden = @lesson.video? && cookies[:lessons_hidden].present? %>
+<%= tag.div class: [ "lesson", "lesson--wide": lessons_hidden ], data: {
       controller: "learning--stage",
       action: "scroll@window->learning--stage#update:passive resize@window->learning--stage#update
                fullscreenchange@document->learning--stage#update video:availability@document->learning--stage#update
@@ -18,7 +21,7 @@
     </header>
 
     <% if @lesson.video? %>
-      <%= render layout: "learning/lessons/video", locals: { lesson: @lesson, position: @position, asked: @asked, enrolled: @enrollment.present? } do %>
+      <%= render layout: "learning/lessons/video", locals: { lesson: @lesson, position: @position, asked: @asked, enrolled: @enrollment.present?, lessons_hidden: } do %>
         <div class="lesson__actions">
           <%= render "learning/lessons/completion_status", lesson: @lesson, enrollment: @enrollment %>
           <%= render "slots/lesson_ask" %>

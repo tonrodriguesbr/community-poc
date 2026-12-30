@@ -330,7 +330,7 @@ Entra entre o M5 e o M6.
 - [x] As perguntas vêm antes do formulário, que só abre para quem vai perguntar
 - [x] No computador, o vídeo fica pequeno ao lado de quem lê e responde
 - [x] Perguntar a partir do vídeo, com o minuto marcado, e voltar à pergunta depois de ver um trecho
-- [ ] Esconder a lista de aulas para aumentar o vídeo
+- [x] Esconder a lista de aulas para aumentar o vídeo
 - [ ] Os textos da discussão seguem as medidas do `DESIGN.md`
 
 **Pronto quando:** leio, pergunto e respondo com o vídeo à vista no computador e, no celular, volto à pergunta com um toque. Se `Community` falhar, o vídeo, o progresso e a conclusão continuam.
@@ -533,6 +533,7 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-30 | A pergunta aberta na aula fica diferente das conversas do fórum e do espaço geral: sem bloco, e com o campo de resposta depois das respostas |
 | 2026-12-30 | Com o vídeo pequeno, a decisão em que ele para fica na lista, com um aviso abaixo do vídeo, para não tirar do lugar quem está lendo |
 | 2026-12-30 | Em tela estreita, o vídeo pausa quando um botão da página leva a pessoa dele para a discussão: tocando fora da tela, ele poderia concluir a aula sem ninguém assistir |
+| 2026-12-30 | "Esconder aulas" fica em um cookie, e não no banco: é uma preferência de tela. O servidor o lê, para a aula já abrir sem a lista |
 
 ## Em aberto
 
