@@ -38,6 +38,7 @@
 }
 
 .incident__aside,
+.incident__board,
 .incident__clues {
   min-width: 0;
 }
@@ -218,6 +219,135 @@ label.causes__option:has(:checked) {
   letter-spacing: -.02em;
 }
 
+/* O quadro de evidências: por causa, o que cada um disse que uma pista mostra. */
+.board__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.board__causes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.board__cause {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.board__title {
+  color: var(--paper);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.evidences {
+  padding: 0;
+  list-style: none;
+}
+
+.evidence {
+  display: grid;
+  gap: 8px;
+  margin-top: -1px;
+  padding: 16px;
+  border: var(--border-dark);
+}
+
+.evidence:first-child {
+  margin-top: 0;
+}
+
+.evidence__link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.evidence__stance {
+  padding: 6px 10px;
+  border: 1px solid var(--mist-2);
+}
+
+.evidence__stance--points_to {
+  color: var(--paper);
+}
+
+.evidence__stance--rules_out {
+  border-style: dashed;
+}
+
+.evidence__body {
+  max-width: 48ch;
+  color: var(--paper);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.evidence__author {
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.evidence__author strong {
+  color: var(--paper);
+  font-weight: 600;
+}
+
+.evidence-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  padding: 24px 20px;
+  border: var(--border-dark);
+  background: var(--ink-2);
+}
+
+.evidence-form__fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+
+.evidence-form__fields > .button {
+  justify-self: start;
+}
+
+.stances {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.stances legend {
+  padding: 0;
+  margin-bottom: 8px;
+}
+
+.stances__options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.stances__options .causes__option {
+  margin-top: 0;
+}
+
+.stances__options .causes__option + .causes__option {
+  margin-left: -1px;
+}
+
 .confirmation {
   display: grid;
   gap: 24px;
@@ -251,13 +381,28 @@ label.causes__option:has(:checked) {
     gap: 48px;
   }
 
+  /* Largo como a página, com o formulário ao lado das evidências. No resultado, só a leitura. */
+  .incident:not(.incident--result) > .incident__board,
+  .incident > .notice {
+    grid-column: 1 / -1;
+  }
+
+  .board__body--writing {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+    gap: 48px;
+  }
+
+  .board__body--writing > .evidence-form {
+    grid-area: 1 / 2;
+  }
+
   /* Em tela estreita, as escolhas vêm logo depois da causa real; aqui, ficam ao lado de tudo. */
   .incident--result {
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto 1fr;
     row-gap: 32px;
   }
 
   .incident__aside {
-    grid-area: 1 / 2 / span 2;
+    grid-area: 1 / 2 / span 3;
   }
 }

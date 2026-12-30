@@ -130,7 +130,10 @@ community-poc/
     │                                # pergunta sobre um minuto, o minuto da
     │                                # pergunta e os blocos do fórum
     └── practice/                    # mesma forma: incident, clue, cause,
-                                     # investigation, clue_opening, activity_log
+                                     # investigation, clue_opening, evidence (o
+                                     # quadro de evidências), not_guessed,
+                                     # activity_log. Em javascript/, a tela em
+                                     # que se escreve uma evidência
 ```
 
 O nome do módulo se repete dentro das pastas (`models/learning/lesson.rb`) porque é assim que o Rails encontra `Learning::Lesson`.
@@ -357,15 +360,8 @@ Até aqui, todas as pistas saíam de uma vez, e cada pessoa via a causa real log
 
 **3. Quadro de evidências**
 
-- [ ] A pessoa liga uma pista a uma causa, "aponta para" ou "descarta", e explica em uma frase
-- [ ] O quadro só abre depois do primeiro palpite, para cada um pensar antes de ler os outros
-
-**A confirmar no planejamento**
-
-- Nomes de quem escreveu nas evidências. Os palpites continuam anônimos
-- O quadro em `Practice`, com tabela própria e sem depender de `Community`
-- O que o quadro mostra depois que a causa sai, e para quem chega a um caso antigo
-- Como o visitante da demonstração do M6 vê o ciclo completo, se o caso da semana ainda não tem resposta
+- [x] A pessoa liga uma pista a uma causa, "aponta para" ou "descarta", e explica em uma frase
+- [x] O quadro só abre depois do primeiro palpite, para cada um pensar antes de ler os outros
 
 **Cuidados:** uma pista por dia não vira obrigação diária, sem cobrança por dia perdido. As entregas 1 e 2 vão juntas para a `main`: só com a primeira, quem diagnosticar cedo ainda veria a causa na hora.
 

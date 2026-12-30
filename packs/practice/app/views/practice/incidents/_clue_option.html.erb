@@ -1,0 +1,5 @@
+<%# locals: (clue:, selected: false) -%>
+<%# Uma pista na lista do formulário. A que a pessoa não abriu aparece, sem poder ser escolhida: ao abri-la, só esta
+    opção é trocada, e o que já estava preenchido fica. -%>
+<%= tag.option "#{t("practice.clue_kinds.#{clue.kind}")} · #{clue.title}#{" (abra antes)" unless clue.open?}",
+      value: clue.id, id: "evidence_clue_#{clue.id}", disabled: !clue.open?, selected: %>

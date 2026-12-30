@@ -2,3 +2,16 @@
 <%= turbo_stream.replace "clue_#{@clue.id}" do %>
   <%= render "practice/incidents/clue", clue: @clue, focus: true %>
 <% end %>
+<%# No quadro, ela passa a poder ser escolhida, sem mexer no que a pessoa está escrevendo. Com a primeira, o formulário
+    aparece. %>
+<% if @investigation.guessed? %>
+  <% if @investigation.clues.one?(&:open?) %>
+    <%= turbo_stream.replace "evidence_form" do %>
+      <%= render "practice/incidents/evidence_form", investigation: @investigation %>
+    <% end %>
+  <% else %>
+    <%= turbo_stream.replace "evidence_clue_#{@clue.id}" do %>
+      <%= render "practice/incidents/clue_option", clue: @clue %>
+    <% end %>
+  <% end %>
+<% end %>

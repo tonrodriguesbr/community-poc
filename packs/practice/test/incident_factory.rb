@@ -25,4 +25,8 @@ module IncidentFactory
     def guess(user_id, incident, cause) = Practice::Investigation.guess(incident.id, user_id:, cause_id: cause&.id)
 
     def diagnose(user_id, incident, cause) = Practice::Investigation.diagnose(incident.id, user_id:, cause_id: cause&.id)
+
+    def publish(user_id, incident, clue:, cause:, stance: "points_to", body: "Porque sim.")
+      Practice::Investigation.publish_evidence(incident.id, user_id:, clue_id: clue&.id, cause_id: cause&.id, stance:, body:)
+    end
 end

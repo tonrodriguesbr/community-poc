@@ -1,0 +1,30 @@
+<%# locals: (investigation:, focus: nil) -%>
+<%# O que cada um disse, por causa. focus é o ID da evidência que recebe o foco. Nada diz o palpite de quem
+    escreveu. -%>
+<% board = investigation.board %>
+<% actual_cause = investigation.result&.actual_cause %>
+<div id="board_causes" class="board__causes">
+  <% if board.empty? %>
+    <p class="incident__note">Ninguém ligou uma pista a uma causa ainda.</p>
+  <% end %>
+  <% board.groups.each do |group| %>
+    <section class="board__cause">
+      <h3 class="board__title"><%= group.cause.description %></h3>
+      <% if group.cause == actual_cause %><p><span class="label choice__tag">Causa real</span></p><% end %>
+      <% if group.entries.any? %>
+        <ul class="evidences">
+          <% group.entries.each do |entry| %>
+            <%= tag.li id: "evidence_#{entry.id}", class: "evidence", tabindex: -1, autofocus: entry.id == focus do %>
+              <p class="evidence__link">
+                <span class="label evidence__stance evidence__stance--<%= entry.stance %>"><%= t("practice.stances.#{entry.stance}") %></span>
+                <span><span class="label"><%= t("practice.clue_kinds.#{entry.clue_kind}") %></span> · <%= entry.clue_title %></span>
+              </p>
+              <p class="evidence__body"><%= entry.body %></p>
+              <p class="evidence__author"><strong><%= entry.author&.name || "Conta removida" %></strong><%= " · #{entry.author.headline}" if entry.author&.headline.present? %></p>
+            <% end %>
+          <% end %>
+        </ul>
+      <% end %>
+    </section>
+  <% end %>
+</div>

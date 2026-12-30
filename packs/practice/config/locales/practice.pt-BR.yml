@@ -5,6 +5,9 @@ pt-BR:
       metric: MÉTRICA
       explain: EXPLAIN
       code: CÓDIGO
+    stances:
+      points_to: Aponta para
+      rules_out: Descarta
     states:
       not_started: Não começou
       investigating: Investigando

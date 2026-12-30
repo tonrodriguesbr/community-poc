@@ -17,7 +17,7 @@ class Practice::ConcurrencyTest < ActiveSupport::TestCase
   end
 
   teardown do
-    [ Practice::ClueOpening, Practice::Investigation, Practice::Clue, Practice::Cause, Practice::Incident ].each(&:delete_all)
+    [ Practice::Evidence, Practice::ClueOpening, Practice::Investigation, Practice::Clue, Practice::Cause, Practice::Incident ].each(&:delete_all)
   end
 
   test "opening the same clue twice at once records it once and shows it in both" do
@@ -83,6 +83,30 @@ class Practice::ConcurrencyTest < ActiveSupport::TestCase
 
     assert_equal [ @clue.id ], Practice::ClueOpening.pluck(:clue_id)
     assert investigation_of(ANA, @incident).diagnosed?
+  end
+
+  test "the same evidence sent twice at once is published once and accepted in both" do
+    results = during_the_week do
+      open_clue(ANA, @clue)
+      guess(ANA, @incident, @wrong)
+      while_uncommitted(-> { publish(ANA, @incident, clue: @clue, cause: @wrong) }) { publish(ANA, @incident, clue: @clue, cause: @wrong) }
+    end
+
+    assert_equal [ [] ] * 2, results.map { it.errors.full_messages }
+    assert_equal [ Practice::Evidence.sole ] * 2, results
+  end
+
+  test "an evidence that waited past the end of the week is not published" do
+    during_the_week do
+      open_clue(ANA, @clue)
+      guess(ANA, @incident, @wrong)
+    end
+    travel_to @incident.closes_at - 1.second
+
+    results = while_uncommitted(-> { guess(ANA, @incident, @actual) }, before_commit: -> { travel_to @incident.closes_at }) { publish(ANA, @incident, clue: @clue, cause: @wrong) }
+
+    assert_equal [ "A semana deste incidente acabou" ], results.last.errors[:base]
+    assert_equal 0, Practice::Evidence.count
   end
 
   private

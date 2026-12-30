@@ -90,8 +90,8 @@ sequenceDiagram
     A->>P: Conclui a aula
     P-->>A: Progresso atualizado
     P-->>A: O Início mostra o incidente novo
-    A->>P: Abre as pistas durante a semana e dá um palpite
-    P-->>A: Na segunda-feira seguinte, a causa real e o que os outros escolheram
+    A->>P: Abre as pistas durante a semana, dá um palpite e explica o que elas mostram
+    P-->>A: Na segunda-feira seguinte, a causa real, o que os outros escolheram e por quê
 ```
 
 ## Quem pode fazer o quê
@@ -107,6 +107,8 @@ Os papéis valem por curso: em um curso onde não é instrutora nem matriculada,
 | Responder a uma decisão do vídeo | Não | Sim | Só se matriculado; senão, vê a divisão direto | Só se matriculado; senão, vê a divisão direto |
 | Investigar o incidente | Só com conta | Sim | Sim | Sim |
 | Ver o resultado do incidente | Só depois da semana dele e da própria resposta | Só depois da semana dele e da própria resposta | Só depois da semana dele e da própria resposta | Só depois da semana dele e da própria resposta |
+| Ler o quadro de evidências de um incidente | Só com conta, depois da própria resposta | Só depois da própria resposta | Só depois da própria resposta | Só depois da própria resposta |
+| Publicar uma evidência | Só com conta, depois do palpite e até domingo | Só depois do palpite e até domingo | Só depois do palpite e até domingo | Só depois do palpite e até domingo |
 | Aceitar resposta | Só na própria conversa do espaço geral | Só na própria pergunta | Só na própria pergunta | Só na própria pergunta |
 | Editar ou apagar uma conversa, pergunta ou resposta | Só o que escreveu no espaço geral | Só o que escreveu | Só o que escreveu | Só o que escreveu |
 | Ver o curso em rascunho | Não | Não | Sim | Sim |
@@ -150,6 +152,7 @@ O roadmap não cobria estes casos. Usei a opção mais simples em cada um; mude 
 | Decisão com respostas | Só o minuto pode mudar; pergunta e opções ficam travadas |
 | Semana sem incidente novo | O Início mostra o mais recente em que a pessoa não respondeu |
 | Palpite enviado no domingo e recebido na segunda-feira | Não é gravado: vale o que já havia ou, sem nenhum, o diagnóstico passa a ser definitivo |
+| Evidência enviada no domingo e recebida na segunda-feira | Não é gravada, e a frase continua na tela |
 | Incidente com data futura | Página não encontrada, também para admin |
 | Curso relacionado que não está publicado | O link não aparece no incidente |
 | Primeiro acesso adiado ou incompleto | Nada fica bloqueado; o Início mostra um aviso, que a pessoa pode dispensar |

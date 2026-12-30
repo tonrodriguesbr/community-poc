@@ -142,7 +142,7 @@ Um quadradinho por dia, da segunda-feira de 52 semanas atrás até hoje, em colu
 | Decisão no vídeo respondida | O da resposta | Uma por decisão. Pular não conta |
 | Conversa ou pergunta de aula aberta | O em que foi aberta | Uma. Editar o texto ou aceitar uma resposta não conta |
 | Dúvida respondida: a conversa de outra pessoa | O da resposta | Uma por conversa e por dia. Responder na própria conversa não conta |
-| Incidente | O em que a pessoa abriu uma pista, deu o primeiro palpite ou o diagnóstico | Uma por incidente e por dia. No dia do primeiro palpite ou do diagnóstico, aparece como diagnosticado, e não como investigado. Só trocar o palpite não conta |
+| Incidente | O em que a pessoa abriu uma pista, publicou uma evidência, deu o primeiro palpite ou o diagnóstico | Uma por incidente e por dia. No dia do primeiro palpite ou do diagnóstico, aparece como diagnosticado, e não como investigado. Só trocar o palpite não conta |
 
 Assistir a uma parte de uma aula não conta, e o app não guarda em que dias isso aconteceu.
 
@@ -369,6 +369,9 @@ flowchart TD
     H --> I["Registra a pista e mostra o conteúdo"] --> G
     G --> K["Dá ou troca o palpite"]
     K --> P["Grava o palpite atual e o primeiro"] --> G
+    P --> V["Quadro de evidências: lê as dos outros"]
+    V --> X["Liga uma pista que abriu a uma causa, com uma frase"]
+    X --> Y["Publica no quadro"] --> V
     G -->|"sai da página"| J(["Volta outro dia, com pistas novas"])
 
     F -->|"sim"| Q{"Já respondeu?"}
@@ -379,14 +382,15 @@ flowchart TD
     L -->|"sim"| M["Grava o diagnóstico"] --> R
 
     R["Causa real, explicação e todas as pistas"] --> S["O que os outros escolheram e abriram, e quantos mudaram de ideia"]
-    S --> T(["Curso relacionado, se houver"])
+    S --> Z["Quadro de evidências, só para ler"]
+    Z --> T(["Curso relacionado, se houver"])
 
     classDef tela fill:#f3f1eb,stroke:#0f1114,color:#0f1114
     classDef sistema fill:#2747d6,stroke:#2747d6,color:#f3f1eb
     classDef fim fill:#c2a060,stroke:#0f1114,color:#0f1114
     classDef erro fill:#b80f14,stroke:#b80f14,color:#f3f1eb
-    class C,G,H,K,R,S,U tela
-    class I,M,P sistema
+    class C,G,H,K,R,S,U,V,X,Z tela
+    class I,M,P,Y sistema
     class J,T fim
     class E erro
 ```
@@ -403,8 +407,13 @@ flowchart TD
 - **Quem não deu palpite a tempo:** investiga com as 5 pistas, dá um diagnóstico definitivo e vê o resultado na hora. Uma página à parte mostra a causa escolhida e avisa que não dá para trocar. "Voltar" leva ao caso, com a causa ainda marcada. Só confirmar grava.
 - **Resultado:** mostra quantas pessoas escolheram cada causa, `3 DE 8`, e quantas abriram cada pista antes de ver a resposta. O total é de quem respondeu, contando a própria pessoa. Ela vê também a ordem em que abriu as suas e quantas das que deram palpite na semana mudaram de ideia. Quem voltou ao primeiro palpite não mudou.
 - **Grupo pequeno:** com menos de 5 pessoas, só a escolha dela, a causa real e "Ainda há poucas pessoas para comparar". Com menos de 5 palpites na semana, nada sobre quem mudou.
+- **Quadro de evidências:** cada um liga uma pista a uma causa, diz se a pista "Aponta para" a causa ou a "Descarta" e explica em uma frase, de até 280 letras. Só abre depois do palpite ou do diagnóstico, para cada um pensar antes de ler os outros: até lá, a tela diz isso, e nem quantas evidências há sai do servidor.
+- **O que dá para ligar:** só uma pista que a própria pessoa abriu. A mesma pista serve a várias causas, uma vez em cada. Enquanto a pessoa escreve, abrir outra pista ou trocar o palpite não apaga nada, e a pista nova entra na lista do formulário.
+- **Ordem do quadro:** por causa, na ordem do caso, também as que ninguém citou. Dentro de cada uma, pelo dia da pista e da mais antiga para a mais nova. Quem escreveu aparece com o nome e o que faz, ou "Conta removida". O palpite de quem escreveu não aparece.
+- **O quadro depois da semana:** só leitura, com a causa real marcada. Quem chega a um caso antigo o vê depois do próprio diagnóstico. Uma evidência que chega depois de domingo não é gravada, e a frase continua na tela.
+- **Se a sessão acabar ou o servidor falhar ao publicar:** a página e a frase ficam, com um aviso.
 - **Errar:** a tela explica o que apontava para a causa real, sem tom de reprovação.
-- **Privacidade:** as contagens nunca trazem nomes.
+- **Privacidade:** as contagens nunca trazem nomes, e o quadro não diz o palpite de ninguém.
 
 ## 8. Decida antes de ver (M5)
 

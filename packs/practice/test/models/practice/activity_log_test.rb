@@ -52,6 +52,26 @@ class Practice::ActivityLogTest < ActiveSupport::TestCase
     assert_equal %i[ diagnosed_incident investigated_incident ], [ MONDAY, TUESDAY ].flat_map { list(it) }.map(&:kind)
   end
 
+  test "an evidence counts in its day, once with a clue or with the guess, and not after it is deleted" do
+    clue, other = @incident.clues.first(2)
+    cause = @incident.causes.first
+    open_clue(ANA, clue)
+    guess(ANA, @incident, cause)
+    publish(ANA, @incident, clue:, cause:)
+    travel_to(at(TUESDAY, 10)) do
+      open_clue(ANA, other)
+      publish(ANA, @incident, clue: other, cause:)
+    end
+    evidence = travel_to(at(MONDAY + 2, 10)) { publish(ANA, @incident, clue:, cause: @incident.causes.second) }
+
+    assert_equal({ MONDAY => 1, TUESDAY => 1, MONDAY + 2 => 1 }, counts)
+    assert_equal %i[ diagnosed_incident investigated_incident investigated_incident ], (MONDAY..MONDAY + 2).flat_map { list(it) }.map(&:kind)
+
+    evidence.destroy!
+
+    assert_equal({ MONDAY => 1, TUESDAY => 1 }, counts)
+  end
+
   test "each incident of the day counts, as it was worked on" do
     other = create_incident(published_on: MONDAY - 7, title: "Fila parada")
     open_clue(ANA, @incident.clues.first)

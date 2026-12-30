@@ -4,6 +4,7 @@ scope module: :practice, format: false, constraints: { id: /\d+/ } do
     # O palpite pode mudar até domingo; o diagnóstico, depois da semana, é definitivo.
     resource :guess, path: "palpite", only: :create
     resource :diagnosis, path: "diagnostico", path_names: { new: "novo" }, only: %i[ new create ]
+    resources :evidences, path: "evidencias", only: :create
   end
 
   # A pista já sabe de qual incidente é.

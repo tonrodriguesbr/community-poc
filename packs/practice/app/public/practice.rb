@@ -23,7 +23,7 @@ module Practice
     Investigation.to_reveal(user_id:)&.then { RevealedIncident.new(id: it.incident_id, title: it.title) }
   end
 
-  # Em quantos incidentes a pessoa abriu pistas, deu o primeiro palpite ou o diagnóstico em cada dia do intervalo:
+  # Em quantos incidentes a pessoa abriu pistas, publicou evidências, deu o primeiro palpite ou o diagnóstico em cada dia do intervalo:
   # { Date => Integer }, só com os dias em que há algo.
   def self.activity_counts(user_id:, days:) = ActivityLog.new(user_id:, days:).counts
 

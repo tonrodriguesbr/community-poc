@@ -8,7 +8,7 @@ Plataforma de comunidade e cursos para devs sêniores, feita para aprender Rails
 
 ## O que dá para fazer
 
-- **Incidente da semana:** investigar um caso de produção com uma pista nova por dia, de segunda a sexta, dar um palpite, mudar de ideia até domingo e, na segunda-feira, ver a causa real e o que os outros escolheram.
+- **Incidente da semana:** investigar um caso de produção com uma pista nova por dia, de segunda a sexta, dar um palpite, ler e escrever o que cada pista mostra, mudar de ideia até domingo e, na segunda-feira, ver a causa real e o que os outros escolheram.
 - **Cursos:** assistir às aulas, retomar o vídeo do ponto em que parou e tomar decisões no meio dele.
 - **Comunidade:** perguntar em um minuto exato da aula ou conversar no espaço geral, com respostas em tempo real.
 - **Início:** continuar de onde parou e rever o que fez em cada dia dos últimos 12 meses.

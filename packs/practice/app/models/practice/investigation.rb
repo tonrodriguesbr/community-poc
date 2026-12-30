@@ -27,6 +27,15 @@ module Practice
     # Das total pessoas que deram palpite na semana, quantas terminaram com outra causa.
     MindChanges = Data.define(:total, :changed)
 
+    # O quadro de evidências: um grupo por causa do caso, com ou sem evidências.
+    Board = Data.define(:groups) do
+      def empty? = groups.all? { it.entries.empty? }
+    end
+    Group = Data.define(:cause, :entries)
+
+    # author é o Identity::Profile de quem escreveu, ou nil se a conta não existe mais. O palpite dele não vem.
+    Entry = Data.define(:id, :stance, :body, :clue_kind, :clue_title, :author)
+
     # Com menos gente, as contagens e os nomes do quadro revelariam o palpite de alguém.
     MIN_GROUP = 5
 
@@ -35,6 +44,7 @@ module Practice
     belongs_to :cause, optional: true
     belongs_to :first_cause, optional: true, class_name: "Practice::Cause"
     has_many :clue_openings
+    has_many :evidences
 
     validates :user_id, presence: true
 
@@ -91,6 +101,15 @@ module Practice
     # primeiro. Se não valer, devolve a investigação com o erro e não grava nada.
     def self.diagnose(incident_id, user_id:, cause_id:)
       locked(Incident.published.find(incident_id), user_id:) { it.diagnose(cause_id) }
+    end
+
+    # Publica uma evidência de quem já deu palpite, até domingo. Se não valer, devolve a evidência com os erros e
+    # não grava nada.
+    def self.publish_evidence(incident_id, user_id:, **evidence)
+      investigation = of(user_id:, incident_id:)
+      raise NotGuessed unless investigation.answered?
+
+      investigation.with_lock { Evidence.publish(investigation, **evidence) }
     end
 
     # A investigação da pessoa, criada se for a primeira ação dela, com a linha travada durante o bloco: duas
@@ -171,6 +190,24 @@ module Practice
     # A causa do palpite, ou nil.
     def guessed_cause = (option_for(cause) if guessed?)
 
+    # As que já saíram e a pessoa abriu.
+    def opened_clues = Clue.released.where(id: clue_openings.select(:clue_id))
+
+    # nil para quem ainda não respondeu, também sem dizer quantas evidências há. As causas vêm na ordem do caso,
+    # e as evidências de cada uma, pelo dia da pista e da mais antiga para a mais nova.
+    def board
+      return unless answered?
+
+      evidences = Evidence.joins(:clue).includes(:clue, :investigation).where(investigation: incident.investigations)
+        .order("practice_clues.position", :created_at, :id).to_a
+      authors = Identity.profiles(evidences.map { it.investigation.user_id }.uniq).index_by(&:id)
+      entries = evidences.group_by(&:cause_id).transform_values do |of_cause|
+        of_cause.map { entry_for(it, authors[it.investigation.user_id]) }
+      end
+
+      Board.new(groups: options.map { Group.new(cause: it, entries: entries.fetch(it.id, [])) })
+    end
+
     # nil até a semana acabar e a pessoa responder.
     def result
       return unless diagnosed?
@@ -194,6 +231,11 @@ module Practice
       end
 
       def opening_order = clue_openings.order(:created_at, :id).pluck(:clue_id).each.with_index(1).to_h
+
+      def entry_for(evidence, author)
+        Entry.new(id: evidence.id, stance: evidence.stance, body: evidence.body, clue_kind: evidence.clue.kind,
+          clue_title: evidence.clue.title, author:)
+      end
 
       # A própria pessoa conta. Quem abriu pistas e não respondeu, não.
       def comparison

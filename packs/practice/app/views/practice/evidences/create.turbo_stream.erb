@@ -1,0 +1,7 @@
+<%# O formulário volta vazio, e o quadro vem com a evidência nova e as que os outros publicaram enquanto isso. %>
+<%= turbo_stream.replace "evidence_form" do %>
+  <%= render "practice/incidents/evidence_form", investigation: @investigation %>
+<% end %>
+<%= turbo_stream.replace "board_causes" do %>
+  <%= render "practice/incidents/board_causes", investigation: @investigation, focus: @evidence.id %>
+<% end %>

@@ -27,6 +27,7 @@
       <% if guess %><strong>Seu palpite: <%= guess.description %>.</strong> Dá para trocar até domingo.<% else %>É um palpite: dá para trocar até domingo.<% end %>
       A causa real sai na <%= l investigation.revealed_on, format: :long_day %>.
     <% end %>
+    <%= hidden_field_tag :board, "closed", id: nil unless guess %>
     <%= render "ui/button", label: guess ? "Trocar palpite" : "Dar palpite" %>
   <% end %>
 <% end %>

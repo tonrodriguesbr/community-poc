@@ -1,4 +1,4 @@
-<%# locals: (investigation:) -%>
+<%# locals: (investigation:, evidence: nil) -%>
 <% result = investigation.result %>
 <div class="incident incident--result">
   <div class="incident__content">
@@ -17,6 +17,10 @@
 
   <div class="incident__aside">
     <%= render "practice/incidents/choices", options: investigation.options, result: %>
+  </div>
+
+  <div class="incident__board">
+    <%= render "practice/incidents/board", investigation:, evidence: %>
   </div>
 
   <div class="incident__clues">
