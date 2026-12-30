@@ -129,7 +129,9 @@
   font-size: 12px;
 }
 
+/* No máximo 72 letras por linha, como no texto da conversa. */
 .questions__link {
+  max-width: 48ch;
   font-weight: 500;
   line-height: 1.5;
   text-decoration: none;
@@ -466,6 +468,7 @@
 .conversation__title {
   color: var(--paper);
   font-size: 21px;
+  font-weight: 600;
   line-height: 1.2;
   letter-spacing: -.02em;
 }

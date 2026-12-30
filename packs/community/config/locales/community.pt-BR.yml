@@ -16,7 +16,7 @@ pt-BR:
     unanswered:
       one: 1 pergunta sem resposta
       other: "%{count} perguntas sem resposta"
-    markdown_hint: "Até 5.000 caracteres, em Markdown. Para um bloco de código, escreva ``` em uma linha antes e em outra depois dele."
+    markdown_hint: "Até 5.000 caracteres, em Markdown."
   activerecord:
     attributes:
       community/question:

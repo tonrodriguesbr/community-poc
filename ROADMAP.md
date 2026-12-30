@@ -331,7 +331,7 @@ Entra entre o M5 e o M6.
 - [x] No computador, o vídeo fica pequeno ao lado de quem lê e responde
 - [x] Perguntar a partir do vídeo, com o minuto marcado, e voltar à pergunta depois de ver um trecho
 - [x] Esconder a lista de aulas para aumentar o vídeo
-- [ ] Os textos da discussão seguem as medidas do `DESIGN.md`
+- [x] Os textos da discussão seguem as medidas do `DESIGN.md`
 
 **Pronto quando:** leio, pergunto e respondo com o vídeo à vista no computador e, no celular, volto à pergunta com um toque. Se `Community` falhar, o vídeo, o progresso e a conclusão continuam.
 
