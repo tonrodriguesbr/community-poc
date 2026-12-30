@@ -117,6 +117,46 @@ class PracticeTest < ActiveSupport::TestCase
     end
   end
 
+  test "from the next monday, tells who guessed that the cause came out, until they see it" do
+    incident = create_incident
+    create_incident(published_on: NEXT_MONDAY, title: "Fila parada")
+    guess(ANA, incident, incident.causes.first)
+
+    travel_to Time.zone.local(2027, 1, 3, 23, 59, 59)
+    investigation_of(ANA, incident).see_result
+    assert_nil Practice.revealed_incident(ANA)
+
+    [ NEXT_MONDAY, NEXT_MONDAY + 21 ].each do |day|
+      travel_to day.in_time_zone
+      assert_equal Practice::RevealedIncident.new(id: incident.id, title: "Checkout lento"), Practice.revealed_incident(ANA)
+    end
+
+    investigation_of(ANA, incident).see_result
+    assert_nil Practice.revealed_incident(ANA)
+  end
+
+  test "does not tell who only opened clues, nor who diagnosed after the week" do
+    incident = create_incident
+    open_clue(ANA, incident.clues.first)
+
+    travel_to NEXT_MONDAY.in_time_zone
+    diagnose(BETO, incident, incident.causes.first)
+
+    assert_equal [ nil, nil ], [ ANA, BETO ].map { Practice.revealed_incident(it) }
+  end
+
+  test "with two causes to see, tells only of the newest" do
+    older, newer = [ MONDAY, NEXT_MONDAY ].map do |published_on|
+      create_incident(published_on:).tap { |incident| travel_to(published_on.in_time_zone) { guess(ANA, incident, incident.causes.first) } }
+    end
+
+    travel_to((NEXT_MONDAY + 7).in_time_zone)
+    assert_equal newer.id, Practice.revealed_incident(ANA).id
+
+    investigation_of(ANA, newer).see_result
+    assert_equal older.id, Practice.revealed_incident(ANA).id
+  end
+
   private
     def clues_of(user_id) = Practice.weekly_incident(user_id).then { [ it.opened_clues, it.clues_count ] }
 

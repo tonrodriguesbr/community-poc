@@ -65,6 +65,12 @@ module Practice
       investigations.find(&:this_week?) || investigations.find { !it.answered? }
     end
 
+    # A do incidente mais novo cuja causa já saiu e que a pessoa, com o palpite dado, ainda não foi ver, ou nil.
+    # Sem prazo. Quem deu o diagnóstico depois da semana viu a resposta na hora.
+    def self.to_reveal(user_id:)
+      answered.where(user_id:, result_seen_at: nil).joins(:incident).merge(Incident.revealed.newest_first).first
+    end
+
     # Registra a abertura uma só vez, também depois do palpite, até a pessoa ver o resultado. Dali em diante,
     # tudo já está à vista e nada conta mais. Uma pista que ainda não saiu não existe para ninguém.
     def self.open_clue(clue_id, user_id:)

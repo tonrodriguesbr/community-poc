@@ -67,12 +67,13 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 | `Community` | `activity_counts(user_id:, days:)` | Mapa do Início, na mesma forma de `Learning`: conversas e perguntas de aula abertas, e as de outras pessoas respondidas, uma vez por dia. Só as que passam por `Learning.course_accessible?` |
 | `Community` | `activities(user_id:, day:)` | Um `Community::Activity` por item daquele dia: o tipo (`:answered_question` ou `:asked_question`), o ID e o começo do texto da conversa |
 | `Practice` | `weekly_incident(user_id)` | Início: incidente a mostrar, se é o desta semana, em que ponto a pessoa está, quantas pistas já saíram, quantas ela abriu, o dia da próxima (`next_clue_on`, nulo se todas saíram) e se ele vem antes dos cursos (`comes_first`), para quem tem menos de 1 hora e não deu palpite. Nunca a causa real nem a explicação. Nulo se não houver |
+| `Practice` | `revealed_incident(user_id)` | Início: o ID e o título do incidente mais novo em que a pessoa deu palpite, cuja causa saiu e que ela ainda não foi ver. Nada da causa. Nulo se não houver |
 | `Practice` | `activity_counts(user_id:, days:)` | Mapa do Início, na mesma forma de `Learning`: incidentes em que a pessoa abriu uma pista, deu o primeiro palpite ou o diagnóstico, uma vez por dia |
 | `Practice` | `activities(user_id:, day:)` | Um `Practice::Activity` por item daquele dia: o tipo (`:investigated_incident` ou `:diagnosed_incident`), o ID e o título. Nunca a causa real nem a escolhida |
 
 **Eventos:** nenhum por enquanto, porque nenhum módulo precisa reagir a outro que não o conhece. Se um fluxo passar a precisar, siga a regra 4 do [ROADMAP](../../ROADMAP.md#regras) e liste o evento aqui.
 
-`Learning` e `Community` não sabem que `Practice` existe. Se `weekly_incident` falhar, o Início aparece sem o bloco do incidente, e o erro vai para o log.
+`Learning` e `Community` não sabem que `Practice` existe. Se `weekly_incident` ou `revealed_incident` falhar, o Início aparece sem o bloco dela, e o erro vai para o log.
 
 **Travas em `Learning`:** quem muda o que um aluno pode estar fazendo trava as linhas nesta ordem: curso, matrículas em andamento, aulas. Concluir uma aula trava a matrícula, a aula e depois o progresso, na mesma ordem, para um não esperar pelo outro. A trava da aula, ao concluir ou salvar a posição, é compartilhada (`FOR SHARE`): os alunos não esperam uns pelos outros, só por quem arquiva a aula naquele instante. Remover, arquivar e restaurar uma aula seguem a ordem inteira. Matricular, publicar, arquivar o curso e apagar um rascunho travam o curso.
 
@@ -479,6 +480,7 @@ sequenceDiagram
 - **Fim da semana, também sem job:** a causa real sai quando `published_on` mais 7 dias chega. `Investigation#result` e `#related_course` não devolvem nada antes disso, e as telas só leem o caso por `Investigation`. Vale para todos, também para o admin.
 - **Palpite e diagnóstico em endereços separados:** `/palpite` grava o que pode mudar, e `/diagnostico`, o definitivo. Com um só endereço, um palpite enviado às 23:59 de domingo e recebido à meia-noite viraria definitivo sem confirmação. Cada um confere a semana com a investigação travada; o que não vale dá 422 e não grava nada.
 - **Contagens:** entram as investigações com palpite ou diagnóstico, e as pistas abertas até a pessoa ver o resultado (`result_seen_at`). Depois, todas aparecem e nada mais é registrado. Com menos de 5 pessoas, o model não devolve contagem nenhuma. Quem mudou de palpite sai de `first_cause_id` e `cause_id`, só entre quem respondeu na semana.
+- **Resultado visto:** abrir o incidente com o resultado grava `result_seen_at`, e é isso que tira o aviso do Início. O Turbo busca um link quando o mouse passa sobre ele e reaproveita a resposta no clique, então todo link para um incidente leva `data-turbo-prefetch="false"`: a busca marcaria como visto o que a pessoa não abriu.
 - **Pista ou causa de outro incidente:** é recusada pelo model.
 
 ## 7. Decida antes de ver (M5)

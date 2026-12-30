@@ -7,11 +7,13 @@
 <% if @investigations.empty? %>
   <p>Nenhum incidente ainda.</p>
 <% else %>
+  <%# Sem a busca antes do clique, que abriria o incidente e marcaria o resultado como visto. Vale para todo link
+      para um incidente. %>
   <ol class="incidents">
     <% @investigations.each do |investigation| %>
       <li class="incidents__item">
         <%= tag.time l(investigation.published_on), datetime: investigation.published_on.iso8601, class: "label" %>
-        <h2 class="incidents__title"><%= link_to investigation.title, incident_path(investigation.incident_id) %></h2>
+        <h2 class="incidents__title"><%= link_to investigation.title, incident_path(investigation.incident_id), data: { turbo_prefetch: false } %></h2>
         <p class="label"><%= t("practice.states.#{investigation.state}") %></p>
       </li>
     <% end %>

@@ -16,6 +16,6 @@
       <%= render "ui/button", label: "Confirmar diagnóstico" %>
     <% end %>
     <%= render "ui/link_button", label: "Voltar", variant: :secondary,
-          href: incident_path(@investigation.incident_id, cause_id: @cause.id) %>
+          href: incident_path(@investigation.incident_id, cause_id: @cause.id), data: { turbo_prefetch: false } %>
   </div>
 </div>

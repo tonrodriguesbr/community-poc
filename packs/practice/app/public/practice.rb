@@ -17,6 +17,12 @@ module Practice
       clues_count: released.size, next_clue_on: upcoming.first&.released_on, comes_first:)
   end
 
+  # O incidente em que a pessoa deu palpite e cuja causa saiu sem que ela a visse, ou nil. Com vários, o mais
+  # novo.
+  def self.revealed_incident(user_id)
+    Investigation.to_reveal(user_id:)&.then { RevealedIncident.new(id: it.incident_id, title: it.title) }
+  end
+
   # Em quantos incidentes a pessoa abriu pistas, deu o primeiro palpite ou o diagnóstico em cada dia do intervalo:
   # { Date => Integer }, só com os dias em que há algo.
   def self.activity_counts(user_id:, days:) = ActivityLog.new(user_id:, days:).counts

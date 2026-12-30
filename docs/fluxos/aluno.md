@@ -105,7 +105,7 @@ flowchart TD
     class L,M,N,O fim
 ```
 
-A tela começa com "Olá novamente, " e o primeiro nome da pessoa, ou só "Olá, " para quem não tem curso em andamento nem contribuições, e a data de hoje. Depois vêm dois blocos, continuar e incidente, e uma linha com o aviso do primeiro acesso para quem não terminou. O mapa das contribuições e as conversas vêm depois: em tela estreita, ao rolar.
+A tela começa com "Olá novamente, " e o primeiro nome da pessoa, ou só "Olá, " para quem não tem curso em andamento nem contribuições, e a data de hoje. Depois vêm dois blocos, continuar e incidente, o aviso de que a causa de um incidente saiu, se houver, e uma linha com o aviso do primeiro acesso para quem não terminou. O mapa das contribuições e as conversas vêm depois: em tela estreita, ao rolar.
 
 As conversas são escolhidas nesta ordem, até completar três:
 
@@ -129,6 +129,7 @@ O incidente mostrado é o desta semana, mesmo que a pessoa já tenha dado o palp
 
 - **Continuar:** com vários cursos em andamento, aparece só o de atividade mais recente, seja matrícula, posição salva ou aula concluída. O minuto aparece quando há um salvo. "Aula 2 de 4" é o lugar da aula entre as ativas do curso, com um segmento por aula ou, com mais de 12, uma barra só.
 - **Incidente:** durante a semana dele, diz quantas pistas já saíram, quantas a pessoa abriu e o dia da próxima ou, com o palpite dado, que dá para trocá-lo até domingo. Nada diz que ela perdeu um dia. No de outra semana, diz quantas ela abriu e se falta o diagnóstico.
+- **A causa real saiu:** a partir da segunda-feira seguinte, quem deu palpite vê o título do incidente e "Ver a causa real", junto do incidente novo ou sem ele. O aviso não diz a causa e fica, sem prazo, até a pessoa abrir o resultado. Com dois por ver, aparece só o mais recente. Quem só abriu pistas, ou deu o diagnóstico depois da semana, não o recebe. Se a consulta falhar, o Início aparece sem ele.
 - **Conversas:** cada uma mostra quantas respostas tem.
 
 ### Mapa de contribuições

@@ -18,6 +18,9 @@ module Practice
     # Publicado quando a segunda-feira dele já chegou, no fuso do app. Toda busca de incidente parte daqui.
     scope :published, -> { where(published_on: ..Date.current) }
 
+    # A semana dele acabou: o mesmo que week_over?, no banco.
+    scope :revealed, -> { where(published_on: ..Date.current - 7) }
+
     scope :newest_first, -> { order(published_on: :desc) }
 
     def this_week? = published_on == Date.current.beginning_of_week

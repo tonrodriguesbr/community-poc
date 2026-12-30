@@ -1,0 +1,9 @@
+<%# locals: (incident:) -%>
+<%# A causa de um incidente saiu, e a pessoa ainda não a viu. Fica até ela abrir o resultado. -%>
+<section class="week__revealed">
+  <div class="week__summary">
+    <p class="label">A causa real saiu</p>
+    <h2 class="week__title"><%= incident.title %></h2>
+  </div>
+  <%= render "ui/link_button", label: "Ver a causa real", variant: :secondary, href: incident_path(incident.id), data: { turbo_prefetch: false } %>
+</section>

@@ -26,6 +26,7 @@
     <%= incident_block unless incident_main %>
   </div>
 
+  <%= render "weeks/revealed", incident: @revealed if @revealed %>
   <%= render "weeks/reminder", step: @pending_step if @pending_step %>
   <%= render "weeks/map", map: @map %>
   <%= render "weeks/conversations", conversations: @conversations if @conversations.any? %>

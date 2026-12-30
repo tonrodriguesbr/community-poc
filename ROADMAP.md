@@ -352,7 +352,7 @@ Até aqui, todas as pistas saíam de uma vez, e cada pessoa via a causa real log
 
 - [x] Durante a semana, o diagnóstico é um palpite, que a pessoa pode trocar até domingo
 - [x] Na segunda-feira seguinte, os palpites travam, e quem participou vê a causa real, a explicação e quantas pessoas mudaram de palpite
-- [ ] O Início avisa quem participou que a causa saiu
+- [x] O Início avisa quem participou que a causa saiu
 - [x] Quem não deu palpite a tempo investiga o caso como hoje: todas as pistas, um diagnóstico definitivo e a resposta na hora
 
 **3. Quadro de evidências**

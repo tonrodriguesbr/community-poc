@@ -22,5 +22,5 @@
     </p>
   </div>
   <%= render "ui/link_button", label: actions.fetch(incident.state), variant: main ? :ink : :secondary,
-        href: incident_path(incident.id) %>
+        href: incident_path(incident.id), data: { turbo_prefetch: false } %>
 </section>
