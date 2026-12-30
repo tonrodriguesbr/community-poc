@@ -23,7 +23,8 @@
               <p class="evidence__author"><strong><%= entry.author&.name || "Conta removida" %></strong><%= " · #{entry.author.headline}" if entry.author&.headline.present? %></p>
               <% if entry.removable %>
                 <div class="evidence__controls">
-                  <%= render "ui/link_button", label: "Editar", href: edit_evidence_path(entry.id), variant: :text if entry.editable %>
+                  <%# Depois da semana, leva ao resultado: buscado antes do clique, ele contaria como visto. %>
+                  <%= render "ui/link_button", label: "Editar", href: edit_evidence_path(entry.id), variant: :text, data: { turbo_prefetch: false } if entry.editable %>
                   <%= render "ui/link_button", label: "Apagar", href: delete_evidence_path(entry.id), variant: :text %>
                 </div>
               <% end %>
