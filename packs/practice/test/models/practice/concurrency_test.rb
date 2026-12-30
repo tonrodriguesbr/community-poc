@@ -11,6 +11,8 @@ class Practice::ConcurrencyTest < ActiveSupport::TestCase
   setup do
     @incident = create_incident(published_on: Date.current.beginning_of_week)
     @clue = @incident.clues.first
+    # Sexta-feira: todas as pistas já saíram.
+    travel_to((@incident.published_on + 4).in_time_zone.change(hour: 10))
     @wrong, @actual = @incident.causes.to_a
   end
 

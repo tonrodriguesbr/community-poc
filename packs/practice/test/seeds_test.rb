@@ -26,6 +26,21 @@ class Practice::SeedsTest < ActiveSupport::TestCase
     assert_equal Date.new(2026, 12, 28), Practice::Incident.maximum(:published_on)
   end
 
+  test "each incident has its clues in the order of the week, and the one that solves it late" do
+    assert_equal [
+      [ "tempo de cada etapa do checkout", "travas e conexões do banco", "carga da campanha 87", "consulta do cupom", "definição da tabela de cupons" ],
+      [ "servidor web, pedido 88213", "tempo de resposta do gateway", "worker de pagamentos", "painel do gateway, pedido 88213", "job de cobrança" ],
+      [ "arquivos temporários", "disco por diretório", "arquivamento de WAL", "mudança de segunda-feira na infraestrutura", "slots de replicação" ]
+    ], Practice::Incident.newest_first.map { it.clues.map(&:title) }
+  end
+
+  test "nothing is recorded in the future, nor a clue opened before its day" do
+    assert_operator Practice::Investigation.maximum(:diagnosed_at), :<=, Time.current
+    assert_operator Practice::ClueOpening.maximum(:created_at), :<=, Time.current
+
+    Practice::ClueOpening.includes(clue: :incident).find_each { assert_operator it.created_at.to_date, :>=, it.clue.released_on }
+  end
+
   test "the actual cause is not always in the same position" do
     positions = Practice::Incident.all.map { it.actual_cause.position }
 

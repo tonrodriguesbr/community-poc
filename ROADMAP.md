@@ -338,15 +338,15 @@ Entra entre o M5 e o M6.
 
 ### Incidente em grupo: uma pista por dia e solução em conjunto
 
-Entra entre a página da aula e o M6. O plano está aprovado. Até ele ser construído, os fluxos em `docs/fluxos` descrevem o incidente como ele é hoje, e mudam junto com o código.
+Entra entre a página da aula e o M6. Os fluxos em `docs/fluxos` mudam junto com o código.
 
 Hoje todas as pistas saem de uma vez, e cada pessoa vê a causa real logo depois do próprio diagnóstico. Com uma pista por dia, todos têm a mesma informação ao mesmo tempo, e os membros podem se ajudar durante a semana.
 
 **1. Pistas por dia**
 
-- [ ] Uma pista por dia, de segunda a sexta, no mesmo dia para todos. Quem chega depois encontra todas as que já saíram
-- [ ] A pista que ainda não saiu mostra só o dia em que sai, sem o título, que já é uma dica
-- [ ] Pistas do seed reordenadas, para a resposta não sair cedo demais
+- [x] Uma pista por dia, de segunda a sexta, no mesmo dia para todos. Quem chega depois encontra todas as que já saíram
+- [x] A pista que ainda não saiu mostra só o dia em que sai, sem o título, que já é uma dica
+- [x] Pistas do seed reordenadas, para a resposta não sair cedo demais
 
 **2. Palpite e causa real na segunda-feira**
 

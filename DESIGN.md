@@ -170,7 +170,7 @@ O padrão a guardar: quanto maior o título, mais apertadas as letras; quanto me
 | Texto de uma aula | Como o de uma conversa, com o código sobre `ink-2`, porque a página já é `ink` |
 | Fórum na página do curso | Duas conversas em cartões com linha; "Ninguém respondeu ainda" em `gold`. Em Cursos, só um link em texto |
 | Primeiro acesso | Uma etapa por tela, com barra de progresso; ao lado, cartão `paper` que mostra como a comunidade vai ver a pessoa. "Preencher depois" sempre visível. As opções marcadas ficam em bloco `blue`, e a linha da grade continua entre elas |
-| Incidente: pistas | Grade colada, com tipo em rótulo mono e título; aberta, o conteúdo aparece em Geist Mono sobre `ink-2`, com rolagem própria |
+| Incidente: pistas | Grade colada, com tipo em rótulo mono e título; aberta, o conteúdo aparece em Geist Mono sobre `ink-2`, com rolagem própria. A que ainda não saiu tem só o dia, em `mist` |
 | Incidente: diagnóstico | Causas em linhas de 1px; a marcada em bloco `blue`. "Dar o diagnóstico" é o único botão `gold` |
 | Incidente: resultado | Causa real em bloco `paper`; a escolha da pessoa com etiqueta `blue`, certa ou não |
 | Divisão das escolhas | Barras horizontais retas, com a contagem em mono: `3 DE 8`; `blue` na opção da pessoa, `mist-2` nas outras. Se só ela respondeu, as opções sem barras |

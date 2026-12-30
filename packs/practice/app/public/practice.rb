@@ -10,9 +10,11 @@ module Practice
     # Quem tem pouco tempo começa pelo que cabe nele, até concluir.
     comes_first = !investigation.diagnosed? && Identity.preferences(user_id).short_on_time?
 
+    released, upcoming = investigation.clues.partition(&:released?)
+
     WeeklyIncident.new(id: investigation.incident_id, title: investigation.title,
-      this_week: investigation.this_week?, state: investigation.state,
-      opened_clues: investigation.clue_openings.count, clues_count: investigation.incident.clues.count, comes_first:)
+      this_week: investigation.this_week?, state: investigation.state, opened_clues: released.count(&:open?),
+      clues_count: released.size, next_clue_on: upcoming.first&.released_on, comes_first:)
   end
 
   # Em quantos incidentes a pessoa abriu pistas ou deu o diagnóstico em cada dia do intervalo:

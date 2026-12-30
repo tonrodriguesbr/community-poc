@@ -6,11 +6,11 @@ module IncidentFactory
   MONDAY = Date.new(2026, 12, 28)
 
   private
-    # causes: quantas são. actual: a posição de cada causa real.
-    def build_incident(published_on: MONDAY, clues: 3, causes: 4, actual: [ 2 ], title: "Checkout lento", **)
+    # clues: a posição de cada pista, que é o dia dela. causes: quantas são. actual: a posição de cada causa real.
+    def build_incident(published_on: MONDAY, clues: 1..5, causes: 4, actual: [ 2 ], title: "Checkout lento", **)
       Practice::Incident.new(title:, situation: "Desde as 14h.", explanation: "Faltou o ANALYZE.",
         published_on:, **).tap do |incident|
-        1.upto(clues) { |n| incident.clues.build(kind: "log", title: "Pista #{n}", body: "conteúdo #{n}", position: n) }
+        clues.each { |n| incident.clues.build(kind: "log", title: "Pista #{n}", body: "conteúdo #{n}", position: n) }
         1.upto(causes) { |n| incident.causes.build(description: "Causa #{n}", position: n, actual: n.in?(actual)) }
       end
     end

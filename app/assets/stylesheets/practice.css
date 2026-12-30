@@ -105,6 +105,10 @@
   background: var(--ink-3);
 }
 
+.clue__title.clue__upcoming {
+  color: var(--mist);
+}
+
 .clue__sign {
   color: var(--gold);
   font-family: var(--font-mono);

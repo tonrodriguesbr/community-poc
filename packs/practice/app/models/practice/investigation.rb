@@ -1,9 +1,15 @@
 module Practice
   # O que uma pessoa fez em um incidente, e o que ela já pode ver dele. As telas leem o caso só por
-  # aqui: Incident, Clue e Cause trazem a causa real, a explicação e o conteúdo de pistas fechadas.
+  # aqui: Incident, Clue e Cause trazem a causa real, a explicação e o conteúdo de pistas fechadas ou
+  # que ainda não saíram.
   class Investigation < ApplicationRecord
-    # body é nil enquanto a pista está fechada para a pessoa.
-    VisibleClue = Data.define(:id, :kind, :title, :body) do
+    # body é nil enquanto a pista está fechada para a pessoa. De uma que ainda não saiu, só o dia: o resto é
+    # nil, porque o tipo e o título já são uma dica.
+    VisibleClue = Data.define(:released_on, :id, :kind, :title, :body) do
+      def initialize(released_on:, id: nil, kind: nil, title: nil, body: nil) = super
+
+      def released? = !id.nil?
+
       def open? = !body.nil?
     end
 
@@ -50,10 +56,11 @@ module Practice
       investigations.find(&:this_week?) || investigations.find { !it.diagnosed? }
     end
 
-    # Registra a abertura uma só vez. Depois do diagnóstico, tudo já está à vista e nada conta mais.
+    # Registra a abertura uma só vez. Uma pista que ainda não saiu não existe para ninguém. Depois do
+    # diagnóstico, as que saíram já estão à vista e nada conta mais.
     # A trava é a mesma do diagnóstico: um dos dois vem primeiro.
     def self.open_clue(clue_id, user_id:)
-      clue = Clue.published.find(clue_id)
+      clue = Clue.released.find(clue_id)
 
       find_or_create_by!(user_id:, incident: clue.incident).tap do |investigation|
         investigation.with_lock do
@@ -95,11 +102,14 @@ module Practice
 
     def options = incident.causes.map { option_for(it) }
 
+    # Uma por dia, na ordem em que saem.
     def clues
       opened = clue_openings.pluck(:clue_id)
 
       incident.clues.map do |clue|
-        VisibleClue.new(id: clue.id, kind: clue.kind, title: clue.title,
+        next VisibleClue.new(released_on: clue.released_on) unless clue.released?
+
+        VisibleClue.new(released_on: clue.released_on, id: clue.id, kind: clue.kind, title: clue.title,
           body: (clue.body if diagnosed? || clue.id.in?(opened)))
       end
     end

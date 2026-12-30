@@ -23,15 +23,62 @@ class Practice::InvestigationTest < ActiveSupport::TestCase
   end
 
   test "shows the closed clues in order, without their content" do
-    @incident.clues.create!(kind: "code", title: "Primeira", body: "segredo", position: 0)
+    incident = create_incident(published_on: MONDAY - 7, clues: [ 4, 2, 5, 1, 3 ])
+    incident.clues.second.update!(kind: "code")
 
-    clues = investigation_of(ANA, @incident).clues
+    clues = investigation_of(ANA, incident).clues
 
-    assert_equal [ "Primeira", "Pista 1", "Pista 2", "Pista 3" ], clues.map(&:title)
-    assert_equal %w[ code log log log ], clues.map(&:kind)
+    assert_equal [ "Pista 1", "Pista 2", "Pista 3", "Pista 4", "Pista 5" ], clues.map(&:title)
+    assert_equal %w[ log code log log log ], clues.map(&:kind)
     assert_equal [ nil ], clues.map(&:body).uniq
     assert clues.none?(&:open?)
   end
+
+  # Uma pista por dia
+
+  test "releases a clue per day, from monday to friday, at midnight in São Paulo" do
+    { [ 28, 0, 0 ] => 1, [ 28, 23, 59 ] => 1, [ 29, 0, 0 ] => 2, [ 30, 23, 59 ] => 3, [ 31, 0, 0 ] => 4 }.each do |(day, hour, minute), count|
+      travel_to Time.zone.local(2026, 12, day, hour, minute)
+      assert_equal count, released_to(ANA).size, "#{day}, #{hour}:#{minute}"
+      assert_equal released_to(ANA), released_to(BETO)
+    end
+
+    [ 1, 2, 3, 4 ].each do |day|
+      travel_to Time.zone.local(2027, 1, day)
+      assert_equal @incident.clues.ids, released_to(ANA)
+    end
+  end
+
+  test "of a clue that did not come out, tells only the day" do
+    clues = investigation_of(ANA, @incident).clues
+
+    assert_equal MONDAY.step(MONDAY + 4).to_a, clues.map(&:released_on)
+    assert_equal [ true, true, true, false, false ], clues.map(&:released?)
+    clues.last(2).each { assert_equal [ :released_on ], it.to_h.compact.keys }
+  end
+
+  test "a clue already opened that did not come out yet is hidden again, until its day" do
+    thursday = @incident.clues.fourth
+    open_clue(ANA, @first).clue_openings.create!(clue: thursday)
+
+    assert_equal [ :released_on ], investigation_of(ANA, @incident).clues.fourth.to_h.compact.keys
+
+    travel_to Time.zone.local(2026, 12, 31)
+    assert_equal "conteúdo 4", investigation_of(ANA, @incident).clues.fourth.body
+  end
+
+  test "a clue that did not come out does not exist, and nothing is recorded" do
+    thursday = @incident.clues.fourth
+
+    travel_to Time.zone.local(2026, 12, 30, 23, 59)
+    assert_raises(ActiveRecord::RecordNotFound) { open_clue(ANA, thursday) }
+    assert_nothing_recorded
+
+    travel_to Time.zone.local(2026, 12, 31)
+    assert_equal "conteúdo 4", open_clue(ANA, thursday).clues.fourth.body
+  end
+
+  # Causas e pistas abertas
 
   test "lists the causes in order, without saying which one is actual" do
     @actual.update!(position: 9)
@@ -48,10 +95,10 @@ class Practice::InvestigationTest < ActiveSupport::TestCase
   end
 
   test "opening a clue shows only that one, and keeps it open for the same person" do
-    assert_equal [ nil, "conteúdo 2", nil ], open_clue(ANA, @second).clues.map(&:body)
+    assert_equal [ nil, "conteúdo 2", nil ], open_clue(ANA, @second).clues.first(3).map(&:body)
 
-    assert_equal [ nil, "conteúdo 2", nil ], investigation_of(ANA, @incident).clues.map(&:body)
-    assert_equal [ nil, nil, nil ], investigation_of(BETO, @incident).clues.map(&:body)
+    assert_equal [ nil, "conteúdo 2", nil ], investigation_of(ANA, @incident).clues.first(3).map(&:body)
+    assert_equal [ nil, nil, nil ], investigation_of(BETO, @incident).clues.first(3).map(&:body)
   end
 
   test "opening the same clue again records it once" do
@@ -127,7 +174,7 @@ class Practice::InvestigationTest < ActiveSupport::TestCase
     assert_equal [ "Escolha uma causa" ], investigation.errors[:cause]
   end
 
-  test "the diagnosis reveals the actual cause, the explanation and every clue" do
+  test "the diagnosis reveals the actual cause, the explanation and every clue that came out" do
     open_clue(ANA, @third)
     investigation = diagnose(ANA, @incident, @wrong)
 
@@ -136,7 +183,7 @@ class Practice::InvestigationTest < ActiveSupport::TestCase
       assert_equal "Causa 1", seen.result.chosen_cause.description
       assert_equal "Causa 2", seen.result.actual_cause.description
       assert_equal "Faltou o ANALYZE.", seen.result.explanation
-      assert_equal [ "conteúdo 1", "conteúdo 2", "conteúdo 3" ], seen.clues.map(&:body)
+      assert_equal [ "conteúdo 1", "conteúdo 2", "conteúdo 3", nil, nil ], seen.clues.map(&:body)
     end
     assert_nil investigation_of(BETO, @incident).result
   end
@@ -181,7 +228,7 @@ class Practice::InvestigationTest < ActiveSupport::TestCase
 
     assert_equal 8, comparison.total
     assert_equal [ 3, 5, 0, 0 ], comparison.choices.values_at(*@incident.causes.ids)
-    assert_equal [ 1, 0, 0 ], comparison.openings.values_at(*@incident.clues.ids)
+    assert_equal [ 1, 0, 0, 0, 0 ], comparison.openings.values_at(*@incident.clues.ids)
   end
 
   test "whoever opened clues without finishing, or finished another incident, is in no count" do
@@ -196,7 +243,7 @@ class Practice::InvestigationTest < ActiveSupport::TestCase
 
     assert_equal 2, comparison.total
     assert_equal [ 1, 1, 0, 0 ], comparison.choices.values_at(*@incident.causes.ids)
-    assert_equal [ 0, 1, 0 ], comparison.openings.values_at(*@incident.clues.ids)
+    assert_equal [ 0, 1, 0, 0, 0 ], comparison.openings.values_at(*@incident.clues.ids)
   end
 
   test "the first person to finish has nobody to compare with" do
@@ -267,6 +314,8 @@ class Practice::InvestigationTest < ActiveSupport::TestCase
     ensure
       Learning.define_singleton_method(:courses, original)
     end
+
+    def released_to(user_id) = investigation_of(user_id, @incident).clues.select(&:released?).map(&:id)
 
     def opened_by(user_id)
       Practice::ClueOpening.joins(:investigation).where(practice_investigations: { user_id: }).pluck(:clue_id)

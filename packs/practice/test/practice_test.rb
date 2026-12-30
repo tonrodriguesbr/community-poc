@@ -11,7 +11,7 @@ class PracticeTest < ActiveSupport::TestCase
     incident = create_incident
     create_incident(published_on: MONDAY - 7)
     assert_equal Practice::WeeklyIncident.new(id: incident.id, title: "Checkout lento", this_week: true,
-      state: :not_started, opened_clues: 0, clues_count: 3, comes_first: false), Practice.weekly_incident(ANA)
+      state: :not_started, opened_clues: 0, clues_count: 3, next_clue_on: MONDAY + 3, comes_first: false), Practice.weekly_incident(ANA)
 
     open_clue(ANA, incident.clues.first)
     assert_equal :investigating, Practice.weekly_incident(ANA).state
@@ -21,15 +21,37 @@ class PracticeTest < ActiveSupport::TestCase
     assert_equal :not_started, Practice.weekly_incident(BETO).state
   end
 
-  test "tells how many clues the person opened, and how many there are" do
-    incident = create_incident(clues: 5)
-    create_incident(published_on: MONDAY - 7, clues: 2).then { open_clue(ANA, it.clues.first) }
-    assert_equal [ 0, 5 ], clues_of(ANA)
+  test "tells how many clues the person opened, and how many already came out" do
+    incident = create_incident
+    create_incident(published_on: MONDAY - 7).then { open_clue(ANA, it.clues.first) }
+    assert_equal [ 0, 3 ], clues_of(ANA)
 
     incident.clues.first(2).each { open_clue(ANA, it) }
     open_clue(ANA, incident.clues.first)
-    assert_equal [ 2, 5 ], clues_of(ANA)
-    assert_equal [ 0, 5 ], clues_of(BETO)
+    assert_equal [ 2, 3 ], clues_of(ANA)
+    assert_equal [ 0, 3 ], clues_of(BETO)
+  end
+
+  test "a clue opened before it had a day does not count until it comes out" do
+    incident = create_incident
+    open_clue(ANA, incident.clues.first).clue_openings.create!(clue: incident.clues.fourth)
+    assert_equal [ 1, 3 ], clues_of(ANA)
+
+    travel_to Time.zone.local(2026, 12, 31)
+    assert_equal [ 2, 4 ], clues_of(ANA)
+  end
+
+  test "tells the day of the next clue, until the last one comes out" do
+    create_incident
+    next_days = (0..6).map { |days| travel_to((MONDAY + days).in_time_zone) { Practice.weekly_incident(ANA).next_clue_on } }
+
+    assert_equal [ MONDAY + 1, MONDAY + 2, MONDAY + 3, MONDAY + 4, nil, nil, nil ], next_days
+  end
+
+  test "of another week, every clue is out" do
+    create_incident(published_on: MONDAY - 7)
+
+    assert_equal [ 5, nil ], Practice.weekly_incident(ANA).then { [ it.clues_count, it.next_clue_on ] }
   end
 
   test "the week goes until sunday night" do

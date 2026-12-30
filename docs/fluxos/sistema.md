@@ -66,7 +66,7 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 | `Community` | `relevant_questions(user_id:, limit: 3)` | Início: conversas dos cursos da pessoa e do espaço geral. Cada `Community::RelevantQuestion` traz o ID, o começo do texto, o curso ou assunto, quantas respostas tem e o motivo (`:answered_you`, `:current_lesson`, `:can_help`, `:wants_to_learn`, `:unanswered` ou `:recent`); a frase é da tela |
 | `Community` | `activity_counts(user_id:, days:)` | Mapa do Início, na mesma forma de `Learning`: conversas e perguntas de aula abertas, e as de outras pessoas respondidas, uma vez por dia. Só as que passam por `Learning.course_accessible?` |
 | `Community` | `activities(user_id:, day:)` | Um `Community::Activity` por item daquele dia: o tipo (`:answered_question` ou `:asked_question`), o ID e o começo do texto da conversa |
-| `Practice` | `weekly_incident(user_id)` | Início: incidente a mostrar, se é o desta semana, em que ponto a pessoa está, quantas pistas ela abriu, quantas existem e se ele vem antes dos cursos (`comes_first`), para quem tem menos de 1 hora e não o concluiu. Nunca a causa real nem a explicação. Nulo se não houver |
+| `Practice` | `weekly_incident(user_id)` | Início: incidente a mostrar, se é o desta semana, em que ponto a pessoa está, quantas pistas já saíram, quantas ela abriu, o dia da próxima (`next_clue_on`, nulo se todas saíram) e se ele vem antes dos cursos (`comes_first`), para quem tem menos de 1 hora e não o concluiu. Nunca a causa real nem a explicação. Nulo se não houver |
 | `Practice` | `activity_counts(user_id:, days:)` | Mapa do Início, na mesma forma de `Learning`: incidentes em que a pessoa abriu uma pista ou deu o diagnóstico, uma vez por dia |
 | `Practice` | `activities(user_id:, day:)` | Um `Practice::Activity` por item daquele dia: o tipo (`:investigated_incident` ou `:diagnosed_incident`), o ID e o título. Nunca a causa real nem a escolhida |
 
@@ -212,7 +212,7 @@ erDiagram
         string kind "log, metric, explain, code"
         string title
         text body
-        int position
+        int position "o dia: 1 é segunda, 5 é sexta"
     }
     practice_causes {
         bigint id PK
@@ -307,6 +307,7 @@ Ser instrutor é um vínculo em `learning_course_instructors`, não um papel em 
 | `learning_decision_points` | `lesson_id`, `external_video_id`, `video_second`, só onde `archived_at` é nulo |
 | `learning_decision_answers` | `decision_point_id`, `user_id` |
 | `practice_incidents` | `published_on` |
+| `practice_clues` | `incident_id`, `position` |
 | `practice_causes` | `incident_id`, só onde `actual` é verdadeiro |
 | `practice_investigations` | `incident_id`, `user_id` |
 | `practice_clue_openings` | `investigation_id`, `clue_id` |
@@ -440,9 +441,9 @@ sequenceDiagram
 
     A->>P: Abre o incidente
     P->>DB: Busca o incidente já publicado e a investigação
-    P-->>A: Situação, títulos das pistas e causas possíveis
+    P-->>A: Situação, títulos das pistas que já saíram, o dia das outras e causas possíveis
 
-    loop Cada pista
+    loop Cada pista que já saiu
         A->>P: Abre a pista
         P->>DB: Cria a investigação, se for a primeira ação
         P->>DB: Registra a abertura, sem duplicar
@@ -465,7 +466,8 @@ sequenceDiagram
 ```
 
 - **Publicação sem job:** um incidente está publicado quando `published_on` já chegou, em `America/Sao_Paulo`. Basta a consulta.
-- **Nada vaza antes da hora:** o conteúdo da pista fechada, a causa real e a explicação só saem do servidor quando a pessoa tem direito a eles. Esconder com CSS não basta.
+- **Uma pista por dia, também sem job:** `position` vai de 1 a 5, com um `CHECK`, e a pista sai em `published_on` mais `position - 1` dias. Uma coluna com a data poderia contradizer `published_on`. O model exige as 5.
+- **Nada vaza antes da hora:** o conteúdo da pista fechada, o tipo e o título da que ainda não saiu, a causa real e a explicação só saem do servidor quando a pessoa tem direito a eles. Esconder com CSS não basta.
 - **Contagens:** só entram investigações com diagnóstico, e só as pistas abertas antes dele. Depois do diagnóstico, todas aparecem e nada mais é registrado.
 - **Pista ou causa de outro incidente:** é recusada pelo model.
 

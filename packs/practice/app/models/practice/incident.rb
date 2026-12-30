@@ -4,17 +4,18 @@ module Practice
   class Incident < ApplicationRecord
     CAUSES = 4..6
 
-    has_many :clues, -> { order(:position, :id) }, dependent: :destroy
+    # Uma pista por dia, de segunda a sexta.
+    CLUE_POSITIONS = 1..5
+
+    has_many :clues, -> { order(:position) }, dependent: :destroy, inverse_of: :incident
     has_many :causes, -> { order(:position, :id) }, dependent: :destroy
     has_many :investigations
 
     validates :title, :situation, :explanation, :published_on, presence: true
     validates :published_on, uniqueness: true
-    validates :clues, presence: true
-    validate :published_on_monday, :enough_causes, :one_actual_cause
+    validate :published_on_monday, :one_clue_per_day, :enough_causes, :one_actual_cause
 
-    # Publicado quando a segunda-feira dele já chegou, no fuso do app. Toda busca de incidente e de
-    # pista parte daqui.
+    # Publicado quando a segunda-feira dele já chegou, no fuso do app. Toda busca de incidente parte daqui.
     scope :published, -> { where(published_on: ..Date.current) }
 
     scope :newest_first, -> { order(published_on: :desc) }
@@ -26,6 +27,12 @@ module Practice
     private
       def published_on_monday
         errors.add(:published_on, "precisa ser uma segunda-feira") unless published_on.nil? || published_on.monday?
+      end
+
+      def one_clue_per_day
+        return if clues.map(&:position).sort_by(&:to_i) == CLUE_POSITIONS.to_a
+
+        errors.add(:clues, "precisam ser #{CLUE_POSITIONS.max}, uma por dia, de segunda a sexta")
       end
 
       def enough_causes

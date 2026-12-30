@@ -10,14 +10,15 @@ class Practice::ActivityLogTest < ActiveSupport::TestCase
 
   setup do
     travel_to at(MONDAY, 10)
-    @incident = create_incident(clues: 4)
+    @incident = create_incident
   end
 
   test "several clues of an incident in the same day count once" do
-    @incident.clues.each { open_clue(ANA, it) }
+    thursday = MONDAY + 3
+    travel_to(at(thursday, 10)) { @incident.clues.first(4).each { open_clue(ANA, it) } }
 
-    assert_equal({ MONDAY => 1 }, counts)
-    assert_equal [ Practice::Activity.new(kind: :investigated_incident, incident_id: @incident.id, title: "Checkout lento") ], list(MONDAY)
+    assert_equal({ thursday => 1 }, counts)
+    assert_equal [ Practice::Activity.new(kind: :investigated_incident, incident_id: @incident.id, title: "Checkout lento") ], list(thursday)
   end
 
   test "clues and diagnosis in the same day count once, as a diagnosis" do

@@ -128,7 +128,7 @@ Para quem disse ter menos de 1 hora por semana, o incidente é a ação principa
 O incidente mostrado é o desta semana, mesmo que a pessoa já tenha concluído. Se a semana não tiver um, é o mais recente que ela ainda não concluiu, identificado como de outra semana.
 
 - **Continuar:** com vários cursos em andamento, aparece só o de atividade mais recente, seja matrícula, posição salva ou aula concluída. O minuto aparece quando há um salvo. "Aula 2 de 4" é o lugar da aula entre as ativas do curso, com um segmento por aula ou, com mais de 12, uma barra só.
-- **Incidente:** diz quantas pistas a pessoa abriu e se falta o diagnóstico.
+- **Incidente:** durante a semana dele, diz quantas pistas já saíram, quantas a pessoa abriu e o dia da próxima. Nada diz que ela perdeu um dia. No de outra semana, diz quantas ela abriu e se falta o diagnóstico.
 - **Conversas:** cada uma mostra quantas respostas tem.
 
 ### Mapa de contribuições
@@ -365,7 +365,7 @@ flowchart TD
     F -->|"sim"| R
     F -->|"não"| G["Situação, pistas e causas possíveis"]
 
-    G --> H["Abre uma pista"]
+    G --> H["Abre uma pista que já saiu"]
     H --> I["Registra a pista e mostra o conteúdo"] --> G
     G -->|"sai da página"| J(["Retoma depois, com as pistas já abertas"])
     G --> K["Escolhe uma causa"]
@@ -388,7 +388,9 @@ flowchart TD
 
 - **Quem participa:** todo membro com conta, sem matrícula em curso nenhum.
 - **Quando sai:** um por semana, na segunda-feira, no fuso `America/Sao_Paulo`. Os anteriores continuam disponíveis na página Incidentes, no menu, com o ponto em que a pessoa está em cada um: não começou, investigando ou concluído.
-- **Pistas:** cada uma mostra só o tipo e o título até ser aberta, como `LOG · worker de pagamentos`. Dá para diagnosticar sem abrir nenhuma.
+- **Uma pista por dia:** são 5, de segunda a sexta, e saem à meia-noite, no mesmo dia para todos, também para admin. Quem chega depois encontra todas as que já saíram.
+- **Pista que ainda não saiu:** mostra só o dia, "Sai na quinta-feira". O tipo e o título já são uma dica. Pelo endereço, é uma página que não existe.
+- **Pistas:** depois que saem, mostram só o tipo e o título até ser abertas, como `LOG · worker de pagamentos`. A pessoa as abre na ordem que quiser, e dá para diagnosticar sem abrir nenhuma.
 - **Causas possíveis:** de 4 a 6, visíveis desde o início, e só uma é a real.
 - **Confirmação:** uma página à parte mostra a causa escolhida e avisa que não dá para trocar. "Voltar" leva ao caso, com a causa ainda marcada. Só confirmar grava.
 - **Resultado:** mostra quantas pessoas escolheram cada causa e quantas abriram cada pista antes de diagnosticar. O total é de quem concluiu, contando a própria pessoa: `3 DE 8`. Ela vê também a ordem em que abriu as suas.
