@@ -2,6 +2,6 @@
     continua ali se a pergunta for apagada. %>
 <%= turbo_frame_tag Community::ApplicationController::LESSON_FRAME do %>
   <%= render layout: "community/questions/conversation", locals: { question: @question, authors: @authors, answer: @answer } do %>
-    <p><%= link_to "Voltar às perguntas", list_path, data: { community__discussion_target: "arrival" } %></p>
+    <p class="discussion__back"><%= link_to "Voltar às perguntas", list_path, data: { community__discussion_target: "arrival" } %></p>
   <% end %>
 <% end %>

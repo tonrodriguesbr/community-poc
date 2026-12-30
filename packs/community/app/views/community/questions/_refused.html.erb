@@ -1,3 +1,4 @@
 <%# locals: (focus: false) -%>
-<%# No lugar das perguntas e das respostas, para quem saiu do curso. -%>
-<%= tag.p "Você não tem mais acesso a esta discussão.", class: "notice", tabindex: -1, autofocus: focus %>
+<%# No lugar das perguntas e das respostas, para quem saiu do curso. closed diz à aula que não há mais o que perguntar. -%>
+<%= tag.p "Você não tem mais acesso a esta discussão.", class: "notice", tabindex: -1, autofocus: focus,
+      data: { community__discussion_target: "closed" } %>

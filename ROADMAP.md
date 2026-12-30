@@ -111,9 +111,10 @@ community-poc/
     │   │   ├── controllers/learning/
     │   │   │   └── manage/          # área do admin e dos instrutores
     │   │   ├── views/learning/      # em covers/, a capa de cada assunto
-    │   │   └── javascript/          # player, escolha em uma decisão, prévia
-    │   │                            # do vídeo, escolha de instrutores, telas
-    │   │                            # em que se escreve, reordenação, minutos
+    │   │   └── javascript/          # player, tamanho do vídeo, escolha em
+    │   │                            # uma decisão, prévia do vídeo, escolha de
+    │   │                            # instrutores, telas em que se escreve,
+    │   │                            # reordenação, minutos
     │   ├── config/
     │   │   ├── routes/learning.rb
     │   │   └── locales/
@@ -125,7 +126,8 @@ community-poc/
     │                                # weekly_picks (as do Início),
     │                                # activity_log (o que conta no mapa),
     │                                # no_access. Em javascript/, a conversa
-    │                                # aberta, a discussão da aula, o minuto da
+    │                                # aberta, a discussão da aula e o botão que
+    │                                # pergunta sobre um minuto, o minuto da
     │                                # pergunta e os blocos do fórum
     └── practice/                    # mesma forma: incident, clue, cause,
                                      # investigation, clue_opening, activity_log
@@ -196,6 +198,7 @@ Um LMS não tem fim natural, então o limite é este: **um admin cria o curso e 
 | M4 | Gestão de cursos | Essencial | G | Formulários, validações, autorização, reordenação com Stimulus |
 | M5 | Decisão no vídeo | Essencial | M | Stimulus controlando o player, regras de quem pode ver o quê |
 | Início | Retomar e contribuições | Essencial | M | Consultas por dia no fuso da pessoa, falha isolada por módulo, teclado e popover com Stimulus |
+| Página da aula | Assistir, perguntar e responder sem perder o vídeo | Essencial | M | Um só player que muda de tamanho, eventos no navegador entre módulos, estado que sobrevive à troca de um Turbo Frame |
 | M6 | Deploy e apresentação | Essencial | M | Deploy e configuração de produção |
 
 Esforço: P (pequeno), M (médio), G (grande). O M6 acontece sempre. Se o tempo apertar, o corte vem do fim: primeiro o M5, depois o M4.
@@ -319,6 +322,18 @@ Entra entre o M5 e o M6. "Sua semana" passa a se chamar "Início".
 - [x] O mapa funciona no celular e pelo teclado
 
 **Pronto quando:** abro o Início, continuo de onde parei com um clique e, em um dia do mapa, leio o que fiz e volto a cada item. Se `Community` ou `Practice` falhar, a página abre e diz que falta uma parte.
+
+### Página da aula: assistir, perguntar e responder
+
+Entra entre o M5 e o M6.
+
+- [x] As perguntas vêm antes do formulário, que só abre para quem vai perguntar
+- [x] No computador, o vídeo fica pequeno ao lado de quem lê e responde
+- [x] Perguntar a partir do vídeo, com o minuto marcado, e voltar à pergunta depois de ver um trecho
+- [x] Esconder a lista de aulas para aumentar o vídeo
+- [x] Os textos da discussão seguem as medidas do `DESIGN.md`
+
+**Pronto quando:** leio, pergunto e respondo com o vídeo à vista no computador e, no celular, volto à pergunta com um toque. Se `Community` falhar, o vídeo, o progresso e a conclusão continuam.
 
 ### M6. Deploy e apresentação
 
@@ -512,6 +527,13 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-29 | A página Cursos destaca um curso e mostra os outros em cartões com capa. A descrição e as aulas ficam na página do curso: na lista, elas faziam os cursos parecerem iguais. O destaque segue as regras do Início, para as duas telas não sugerirem cursos diferentes |
 | 2026-12-29 | A capa de um curso é um desenho do assunto dele, feito no código, e não uma imagem enviada: todo curso criado pela Gestão já nasce com uma, sem armazenamento de arquivos. Em troca, dois cursos do mesmo assunto têm a mesma capa |
 | 2026-12-30 | Uma conversa aberta ocupa a página inteira, sem a lista ao lado: com as duas juntas, era difícil saber o que era do post. O campo de resposta vem antes das respostas, para não ser preciso rolar até o fim. Elas continuam da mais antiga para a mais nova, porque uma costuma continuar a anterior |
+| 2026-12-30 | A página da aula muda entre o M5 e o M6: quem assistia perdia o vídeo de vista para participar da discussão |
+| 2026-12-30 | Na aula, as perguntas vêm antes do formulário, que abre por um botão. O texto não publicado fica na página enquanto ela estiver aberta, também ao cancelar ou abrir outra pergunta |
+| 2026-12-30 | Na aula, o vídeo fica pequeno ao lado de quem rola a página, no lugar da lista de aulas. O player nunca sai do lugar no HTML: só o CSS muda, porque mover o `iframe` o recarregaria |
+| 2026-12-30 | A pergunta aberta na aula fica diferente das conversas do fórum e do espaço geral: sem bloco, e com o campo de resposta depois das respostas |
+| 2026-12-30 | Com o vídeo pequeno, a decisão em que ele para fica na lista, com um aviso abaixo do vídeo, para não tirar do lugar quem está lendo |
+| 2026-12-30 | Em tela estreita, o vídeo pausa quando um botão da página leva a pessoa dele para a discussão: tocando fora da tela, ele poderia concluir a aula sem ninguém assistir |
+| 2026-12-30 | "Esconder aulas" fica em um cookie, e não no banco: é uma preferência de tela. O servidor o lê, para a aula já abrir sem a lista |
 
 ## Em aberto
 

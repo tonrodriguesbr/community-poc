@@ -44,6 +44,23 @@ export default class extends Controller {
     event.preventDefault()
   }
 
+  // Na aula, as respostas ficam acima do campo: uma que chega o empurraria enquanto a pessoa escreve.
+  hold({ detail }) {
+    const field = this.hasFormTarget && this.formTarget.elements.body
+    if (!field || document.activeElement !== field) return
+
+    const { render } = detail
+    detail.render = (...elements) => {
+      const page = document.documentElement
+      const { top } = field.getBoundingClientRect()
+      // Alguns navegadores também corrigem a rolagem, e a página andaria duas vezes.
+      page.style.overflowAnchor = "none"
+      render(...elements)
+      window.scrollBy(0, field.getBoundingClientRect().top - top)
+      requestAnimationFrame(() => requestAnimationFrame(() => page.style.removeProperty("overflow-anchor")))
+    }
+  }
+
   // Depois de editar uma resposta, mostra onde ela está. O Turbo sobe a página ao abrir, e o foco vem depois.
   focusOnLoad() {
     if (!this.hasFocusValue) return

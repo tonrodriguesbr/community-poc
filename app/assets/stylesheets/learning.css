@@ -383,10 +383,41 @@
   gap: 16px 24px;
 }
 
+/* "Concluir aula" e o que vem junto dela. */
+.lesson__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
 .lesson {
+  /* Da borda da tela até o conteúdo da página. */
+  --page-edge: max(var(--page-gutter), (100% - var(--page-max)) / 2 + var(--page-gutter));
+  --lesson-reading: 785px;
+  /* A coluna da lista de aulas, com o espaço antes dela. */
+  --lesson-side: 388px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 40px;
+  gap: 24px;
+}
+
+/* Preso à tela, na largura da coluna da aula. O controller stage o leva para o alto quando o vídeo está no pé. */
+.lesson .session-notice {
+  position: fixed;
+  right: var(--page-gutter);
+  bottom: 16px;
+  left: var(--page-gutter);
+}
+
+.lesson .session-notice--top {
+  top: 16px;
+  bottom: auto;
+}
+
+/* O fim da página não fica atrás do aviso. */
+.lesson:has(.session-notice:not([hidden])) {
+  padding-bottom: 80px;
 }
 
 .lesson__content {
@@ -418,11 +449,15 @@
   background: var(--ink-2);
 }
 
-.player {
+.player-place {
   aspect-ratio: 16 / 9;
   /* O YouTube exige no mínimo 200px de lado. */
   min-height: 200px;
   margin-inline: calc(var(--page-gutter) * -1);
+}
+
+.player {
+  height: 100%;
   background: var(--ink-2);
 }
 
@@ -433,11 +468,14 @@
   border: 0;
 }
 
-/* O vídeo e o que depende dele. */
+/* O vídeo e o que depende dele, na mesma grade do título: com as aulas escondidas, ele fica entre os dois. */
 .watch {
+  display: contents;
+}
+
+.watch__video {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
 }
 
 /* A decisão em que o vídeo parou, logo abaixo dele e nunca por cima. */
@@ -515,7 +553,7 @@
 }
 
 /* Só seguem o vídeo com ele parado nesta decisão. */
-.decisions__list .decision__resume {
+.decisions__item:not(.decisions__item--stopped) .decision__resume {
   display: none;
 }
 
@@ -523,7 +561,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 20px;
-  margin-top: 8px;
   padding-top: 32px;
   border-top: var(--border-dark);
 }
@@ -541,8 +578,9 @@
   list-style: none;
 }
 
-.decisions__item {
-  padding-block: 24px;
+.decisions__item + .decisions__item {
+  margin-top: 24px;
+  padding-top: 24px;
   border-top: var(--border-dark);
 }
 
@@ -553,8 +591,24 @@
 }
 
 .player__credit {
-  margin-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-top: 24px;
   font-size: 14px;
+}
+
+.player__lessons {
+  display: none;
+}
+
+.player__credit a {
+  color: var(--mist);
+}
+
+.player__credit a:not(:hover) {
+  text-decoration: none;
 }
 
 .player__message {
@@ -562,11 +616,77 @@
   font-size: 14px;
 }
 
+.player__messages .player__message {
+  margin-top: 24px;
+}
+
+.button.player__back {
+  width: 100%;
+  height: 48px;
+  margin-top: 24px;
+  border-color: var(--mist-2);
+  background: var(--ink-2);
+}
+
 .player__return:not([hidden]) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 16px;
+}
+
+/* Sem o ✓, o título da aula vai até o fim da linha. */
+.lesson .lesson-list__lesson:not(:has(.lesson-list__done)) {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+/* Alinhado com o texto em volta: a borda não aparece. */
+.lesson .button--text {
+  border-width: 0;
+}
+
+/* Abaixo do vídeo pequeno: 24px do alto da tela, 200px de vídeo e 12px de distância. */
+.small-video {
+  position: fixed;
+  top: 236px;
+  line-height: 1.4;
+}
+
+.small-video__title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--paper);
+  font-size: 14px;
+}
+
+.small-video > .button {
+  margin-top: 12px;
+}
+
+@media (max-width: 999px) {
+  .page:has(> .lesson) {
+    padding-top: 32px;
+  }
+
+  /* 16:9 em pixels inteiros, para o texto abaixo não cair entre dois. */
+  .player-place {
+    aspect-ratio: auto;
+    height: round(down, 56.25vw, 1px);
+  }
+
+  .lesson__aside {
+    padding-top: 32px;
+    border-top: var(--border-dark);
+  }
+
+  .lesson__actions > div,
+  .completion form,
+  .completion .button--primary {
+    justify-content: center;
+    width: 100%;
+  }
 }
 
 @media (min-width: 1000px) {
@@ -598,7 +718,92 @@
     border-left: var(--border-dark);
   }
 
-  .player {
+  .player-place {
     margin-inline: 0;
+  }
+
+  .player__credit {
+    margin-top: 12px;
+  }
+
+  .button.player__lessons {
+    display: block;
+    height: 40px;
+  }
+
+  /* Abaixo da linha do crédito. */
+  .player__messages {
+    order: 1;
+  }
+
+  /* O que se lê e se escreve abaixo do vídeo não chega à linha da coluna ao lado. */
+  .lesson :is(.player__messages, .lesson__actions, .decisions, .discussion) {
+    max-width: var(--lesson-reading);
+  }
+
+  /* Com as aulas escondidas, o vídeo tem a largura da página, até onde cabe na tela com ela no topo: 65px da barra
+     e 24px acima e abaixo. O resto continua do mesmo tamanho, com a coluna do vídeo pequeno livre. */
+  .page:has(> .lesson--wide) {
+    padding-top: 24px;
+  }
+
+  .lesson--wide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .lesson--wide .lesson__aside {
+    display: none;
+  }
+
+  .lesson--wide .watch__video {
+    order: -1;
+  }
+
+  .lesson--wide .player-place {
+    width: max(100% - var(--lesson-side), min(100%, (100dvh - 113px) * 16 / 9));
+  }
+
+  .lesson--wide :is(.lesson__header, .player__decision, .player__messages, .lesson__actions, .decisions, .discussion),
+  .lesson--wide.lesson--small .player__credit {
+    max-width: min(var(--lesson-reading), 100% - var(--lesson-side));
+  }
+
+  /* O vídeo cede altura para o aviso de sessão caber acima ou abaixo dele. */
+  .lesson:has(.session-notice:not([hidden])) .player-place {
+    width: min(100%, (100dvh - 164px) * 16 / 9);
+  }
+
+  .lesson--wide:has(.session-notice:not([hidden])) .player-place {
+    width: min(100%, (100dvh - 173px) * 16 / 9);
+  }
+
+  .lesson .session-notice {
+    right: auto;
+    left: var(--page-edge);
+    width: min(100% - 2 * var(--page-gutter) - var(--lesson-side), var(--lesson-reading));
+  }
+
+  /* No alto da página, sem chegar aos links da barra. */
+  .lesson .session-notice--top {
+    width: auto;
+    max-width: 640px;
+  }
+
+  /* O vídeo pequeno e o que ele tem a dizer, na coluna da lista de aulas. */
+  .lesson--small .player,
+  .small-video {
+    right: var(--page-edge);
+    width: 316px;
+  }
+
+  .lesson--small .player {
+    position: fixed;
+    top: 24px;
+    height: 200px;
+  }
+
+  /* Continuam ocupando espaço, para a página não se mover. */
+  .lesson--small :is(.player__messages, .lesson__aside > *) {
+    visibility: hidden;
   }
 }

@@ -1,10 +1,12 @@
 <%# locals: (question:, authors:, answer: nil) -%>
-<%# Uma conversa aberta, na página dela ou na aula. O que a pessoa escreve fica entre os dois blocos que se
-    atualizam sozinhos, e fora deles: a troca apagaria o texto. answer é a resposta recusada. -%>
+<%# Uma conversa aberta, na página dela ou na aula. O que a pessoa escreve fica fora dos dois blocos que se
+    atualizam sozinhos: a troca apagaria o texto. Na aula, o campo vem depois das respostas. answer é a resposta
+    recusada. -%>
 <%= render layout: "community/questions/live", locals: {
       stream: question, url: question_answers_path(question, list_params) } do %>
   <%= yield %>
   <%= render "community/questions/frame", question:, authors: %>
-  <%= render "community/answers/form", question:, answer: %>
+  <%= render("community/answers/form", question:, answer:) unless in_lesson? %>
   <%= render "community/answers/frame", question:, authors: %>
+  <%= render("community/answers/form", question:, answer:) if in_lesson? %>
 <% end %>

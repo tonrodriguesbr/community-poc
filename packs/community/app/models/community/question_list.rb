@@ -41,6 +41,9 @@ module Community
       place.by_activity.reorder(Arel.sql("activity.answers_count = 0 DESC, last_activity_at DESC"), id: :desc).limit(HIGHLIGHTS).to_a
     end
 
+    # Quantas conversas o lugar tem ao todo, em qualquer página e com qualquer filtro.
+    def total = place.count
+
     # Quantas pessoas têm pergunta sem nenhuma resposta, sem contar quem está olhando.
     def people_waiting(except:) = place.unanswered.where.not(user_id: except).distinct.count(:user_id)
 

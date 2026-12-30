@@ -245,6 +245,10 @@ flowchart TD
 
 Têm acesso os matriculados, os instrutores do curso e o admin. Para quem não é matriculado, posição e conclusão não são salvas.
 
+No computador, quando a pessoa rola a página para além do vídeo, ele fica pequeno, no lugar da lista de aulas, e continua do mesmo ponto. "Voltar ao vídeo grande" leva até ele. Isso não acontece em uma janela baixa ou estreita demais, sem vídeo, em tela cheia, nem com o foco do teclado na lista de aulas.
+
+Também no computador, "Esconder aulas" tira a lista de aulas e aumenta o vídeo, sem pará-lo. "Mostrar aulas" desfaz. A escolha fica neste navegador e vale para todos os cursos. Em uma aula de texto ou em tela estreita, a lista aparece sempre.
+
 Se a aula tiver decisões, o vídeo pausa nelas, como mostra a [seção 8](#8-decida-antes-de-ver-m5).
 
 ## 5. Perguntar e receber ajuda (M3)
@@ -282,10 +286,16 @@ flowchart TD
 ```
 
 - **Quem participa:** quem tem acesso ao curso. Uma pergunta de aula não aparece para mais ninguém, nem no espaço geral.
-- **Onde fica:** abaixo do vídeo. A pergunta abre no mesmo lugar da lista, e o vídeo continua.
+- **Onde fica:** abaixo do vídeo. A pergunta abre no mesmo lugar da lista, e o vídeo continua. O campo de resposta vem depois das respostas. Uma resposta que chega não tira o campo do lugar de quem escreve.
+- **Primeiro as perguntas:** a lista vem antes do formulário, com o total ao lado do título. "Fazer uma pergunta" abre o formulário acima da lista. O total muda junto com a lista e, com uma pergunta aberta, se acerta na volta.
+- **Texto não publicado:** "Cancelar" fecha o formulário e guarda o texto e o minuto. Abrir uma pergunta também: na volta à lista, o formulário está como a pessoa o deixou. Recarregar ou sair da aula apaga o texto.
 - **Tudo o mais é como no [espaço geral](#9-conversar-no-espaço-geral-m3):** texto, ordem, tempo real, resposta aceita, editar e apagar.
-- **Marcar o minuto:** um botão pega o segundo em que o vídeo está, com "Tirar" para desfazer. O vídeo continua, e o minuto marcado não muda. Depois do fim, vale 2 segundos antes dele. Sem vídeo, o botão não aparece.
-- **Clicar em `12:34`:** o vídeo toca daquele ponto e fica à vista. Vale como avançar à mão: a posição passa a ser salva dali.
+- **Marcar o minuto:** um botão pega o segundo em que o vídeo está, com "Tirar" para desfazer, no lugar do botão. O vídeo continua, e o minuto marcado não muda. Depois do fim, vale 2 segundos antes dele. Sem vídeo, o botão não aparece.
+- **Perguntar a partir do vídeo:** "Perguntar sobre 6:34", junto de "Concluir aula", acompanha o vídeo e leva ao formulário aberto, com esse minuto marcado. Se havia um minuto, ele muda, e o texto fica. Com uma pergunta aberta, a lista volta. Sem vídeo ou sem a discussão, o botão não aparece.
+- **Resposta ou edição não enviada:** "Perguntar sobre" não a apaga. A página vai até ela e pede para enviar ou apagar o texto antes.
+- **Clicar em `12:34`:** o vídeo toca daquele ponto e fica à vista. Com o vídeo pequeno, a página não se move, e os avisos do player aparecem abaixo dele. Vale como avançar à mão: a posição passa a ser salva dali.
+- **Voltar à pergunta:** se a página precisou rolar até o vídeo, um botão abaixo dele leva de volta à pergunta ou, se o minuto era da lista, à mesma pergunta nela. O botão some depois de usado, ou quando a pessoa abre outra coisa na discussão. O minuto de uma decisão não o oferece.
+- **O vídeo pausa se for sair da tela:** com "Perguntar sobre" e "Voltar à pergunta", ele só continua se ficar pequeno ao lado. Pausado, não salva um ponto novo nem conclui a aula.
 - **Voltar para onde estava:** abaixo do vídeo aparece "Você estava em 40:00", com "Voltar para lá", enquanto a página está aberta. Quem sai sem voltar retoma do trecho que viu. Um salto de menos de 30 segundos não mostra o atalho.
 - **Vídeo que termina logo depois de um salto:** com menos de 1 minuto assistido, não conclui a aula nem volta a posição ao início. A conta continua se a pessoa sair e voltar à aula no mesmo navegador.
 - **O navegador não deixou tocar:** depois de 3 segundos, a página pede um toque no vídeo, que abre no mesmo minuto.
@@ -294,8 +304,9 @@ flowchart TD
 - **Editar a pergunta:** muda só o texto. A aula e o minuto ficam, porque as respostas falam daquele trecho.
 - **Texto apagado durante a edição:** o aviso aparece acima do campo, e o que a pessoa escreveu continua à vista. No espaço geral, também.
 - **Publicar o mesmo texto de novo:** na mesma aula e no mesmo minuto do mesmo vídeo, abre a pergunta que já existe.
-- **Sessão encerrada com a aula aberta:** o vídeo, a discussão e o texto ficam, com o aviso e o link para entrar em outra aba. Vale também ao concluir a aula.
+- **Sessão encerrada com a aula aberta:** o vídeo, a discussão e o texto ficam, com o aviso e o link para entrar em outra aba. O aviso nunca cobre o vídeo. Vale também ao concluir a aula.
 - **Aula removida ou arquivada com a página aberta:** "Concluir aula" e "Perguntar" dizem que ela saiu do curso. A página e o texto ficam.
+- **Acesso perdido com a discussão aberta:** o aviso entra no lugar das perguntas, sem o total. O texto do formulário fica à vista e, depois de fechado, "Fazer uma pergunta" não aparece mais.
 - **Discussão fora do ar:** só o espaço dela mostra o aviso.
 
 ## 6. Ajudar outras pessoas (M3)
@@ -418,6 +429,7 @@ flowchart TD
 ```
 
 - **Onde a pergunta aparece:** logo abaixo do vídeo, que continua à vista. Se ela não couber na tela, a página rola até ela, e "Pular" e "Continuar" trazem o vídeo de volta.
+- **Com o vídeo pequeno ao lado:** a página e a decisão não saem do lugar. "Pular" aparece com as opções dela na lista, e o aviso "O vídeo parou em uma decisão", com "Ver a decisão", abaixo do vídeo.
 - **Não há certo ou errado na tela:** quem responde é o vídeo, logo depois da pausa.
 - **Pular:** tem o mesmo destaque que responder e não é registrado. A decisão volta a pausar só se a pessoa passar de novo por aquele minuto.
 - **Tocar pelo próprio player** com a pergunta aberta é o mesmo que pular.

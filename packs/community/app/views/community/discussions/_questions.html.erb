@@ -6,6 +6,9 @@
   <% if list.questions.empty? %>
     <p>Ninguém perguntou nesta aula ainda</p>
   <% else %>
+    <%# O JavaScript o mostra ao lado do título. Com o número no ID, um total novo é outro elemento, e ele percebe. %>
+    <%= tag.span t("community.lesson_questions", count: list.total), id: "lesson_questions_#{list.total}", hidden: true,
+          data: { community__discussion_target: "count" } %>
     <%= render "community/questions/list", list:, authors: %>
   <% end %>
 <% end %>

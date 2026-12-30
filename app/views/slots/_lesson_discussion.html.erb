@@ -6,8 +6,17 @@
       action: "turbo:before-fetch-response->community--discussion#answer
                turbo:fetch-request-error->community--discussion#fail
                turbo:frame-missing->community--discussion#miss
-               turbo:frame-load->community--discussion#arrive".squish } do %>
-  <h2 id="discussion_title" class="discussion__title" tabindex="-1">Discussão da aula</h2>
+               turbo:frame-load->community--discussion#arrive
+               video:back@document->community--discussion#comeBack".squish } do %>
+  <%# O total e o botão são da discussão: só aparecem quando ela os traz. %>
+  <header class="discussion__header">
+    <div class="discussion__heading">
+      <h2 id="discussion_title" class="discussion__title" tabindex="-1">Discussão da aula</h2>
+      <p class="label" hidden data-community--discussion-target="total"></p>
+    </div>
+    <%= tag.button "Fazer uma pergunta", type: "button", hidden: true, class: "button button--secondary discussion__ask",
+          data: { community__discussion_target: "opener", action: "community--discussion#openForm" } %>
+  </header>
   <p class="notice" role="status" hidden data-community--discussion-target="unavailable">A discussão não está disponível agora.</p>
   <p class="notice" role="status" hidden data-community--discussion-target="removed">Esta pergunta foi apagada.</p>
   <%= turbo_frame_tag "lesson_discussion", data: { community__discussion_target: "frame" } do %>

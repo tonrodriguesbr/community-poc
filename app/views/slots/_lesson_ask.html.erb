@@ -1,0 +1,7 @@
+<%# "Perguntar sobre 6:34", junto de "Concluir aula", que Community mostra quando a discussão abaixo está pronta e
+    o vídeo tem um tempo. Sem um dos dois, o botão não aparece. -%>
+<%= tag.button type: "button", hidden: true, class: "button button--secondary lesson-ask", data: {
+      controller: "community--ask", community__ask_community__discussion_outlet: ".discussion",
+      action: "community--ask#ask video:availability@document->community--ask#refresh" } do %>
+  Perguntar sobre <span data-community--ask-target="label"></span>
+<% end %>

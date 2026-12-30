@@ -398,6 +398,7 @@ Os blocos do fórum só aparecem quando chegam com algo dentro. Eles se pedem so
 
 | Arquivo em `slots/` | Onde aparece | O que mostra |
 |---|---|---|
+| `_lesson_ask` | Aula de vídeo, junto de "Concluir aula" | "Perguntar sobre 6:34". É só um botão, sem pedido ao servidor, e aparece com o vídeo e a discussão prontos |
 | `_course_forum` | Página do curso | Duas conversas e o link para o fórum |
 | `_forum_waiting` | Catálogo, em cada curso a que a pessoa tem acesso | Quantas pessoas esperam ajuda |
 | `_forum_unanswered_count` | Gestão de cursos, em cada curso publicado ou arquivado | Quantas perguntas estão sem resposta, com o link para o fórum filtrado; sem nenhuma, só o link para o fórum |
@@ -422,7 +423,11 @@ No espaço geral, a página é de `Community`, sem Turbo Frame nem chamada a `co
 - **Cookies trocados com a página aberta:** com sessão válida, um envio recusado pelo código do formulário volta com um código novo, e a página envia de novo, sem perder o texto.
 - **Um só processo:** o adaptador é o `async`, em memória.
 
-Ao clicar em `12:34`, a discussão dispara o evento `video:seek` no navegador, com `detail.seconds` e `detail.videoId`, e o player de `Learning` escuta. Se ele toca outro vídeo, avisa que o vídeo da aula mudou, sem pular. O caminho contrário é `video:time`: o player o responde na hora, com `detail.seconds`, `detail.label` e `detail.videoId`, que a pergunta envia junto com o minuto, e avisa por `video:availability` quando a resposta pode ter mudado. Sem vídeo, ninguém responde, e a página não oferece a marcação. No fórum do curso não há player, então a etiqueta é um link para a aula naquele minuto, com `?segundo=754`. `Community` pode apontar para uma rota de `Learning`, porque já depende dele.
+Ao clicar em `12:34`, a discussão dispara o evento `video:seek` no navegador, com `detail.seconds` e `detail.videoId`, e o player de `Learning` escuta. Ele rola a página até o vídeo, a não ser que esteja pequeno ao lado. Se ele toca outro vídeo, avisa que o vídeo da aula mudou, sem pular. O caminho contrário é `video:time`: o player o responde na hora, com `detail.seconds`, `detail.label` e `detail.videoId`, que a pergunta envia junto com o minuto, e avisa por `video:availability` quando a resposta pode ter mudado. Sem vídeo, ninguém responde, e a página não oferece a marcação.
+
+Três eventos cuidam da ida e da volta, sempre em `document`. `video:seek` pode levar `detail.back`, o texto do caminho de volta: se a página precisou rolar até o vídeo, o player mostra um botão com ele e, no clique, dispara `video:back`, para quem pediu o trecho trazer a página de volta. `video:moved-on` avisa que a volta não vale mais, e o player tira o botão. `video:leave` avisa que a página vai para longe do vídeo: ele pausa, a não ser que fique pequeno ao lado.
+
+No fórum do curso não há player, então a etiqueta é um link para a aula naquele minuto, com `?segundo=754`. `Community` pode apontar para uma rota de `Learning`, porque já depende dele.
 
 ## 6. Incidente da semana (M2)
 

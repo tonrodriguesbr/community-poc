@@ -4,7 +4,8 @@
 <%# Um minuto de outro vídeo continua à vista, para a pessoa poder tirá-lo. %>
 <% second = question.video_second if question && error.in?([ nil, Community::Question::VIDEO_CHANGED ]) %>
 <%= tag.div class: "minute", data: {
-      controller: "community--minute", action: "video:availability@document->community--minute#refresh" } do %>
+      controller: "community--minute", community__discussion_target: "minute",
+      action: "video:availability@document->community--minute#refresh community--discussion:mark->community--minute#take" } do %>
   <%= hidden_field_tag :video_second, second, id: nil, data: { community__minute_target: "second" } %>
   <%= hidden_field_tag :video_id, (question.external_video_id if second), id: nil, data: { community__minute_target: "video" } %>
   <div hidden data-community--minute-target="offer">
