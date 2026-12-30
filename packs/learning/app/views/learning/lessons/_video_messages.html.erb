@@ -1,0 +1,27 @@
+<%# locals: (lesson:, enrolled:) -%>
+<%# O que o player tem a dizer. Aparece duas vezes na página, abaixo do vídeo grande e no painel do pequeno, com
+    só uma à vista: o player muda as duas juntas. -%>
+<%# Depois de ir a um trecho, o caminho de volta para onde a pessoa estava. %>
+<div role="status">
+  <div class="player__message player__return" hidden data-learning--player-target="return">
+    <p>Você estava em <span data-learning--player-target="origin"></span></p>
+    <%= render "ui/button", label: "Voltar para lá", variant: :text, type: "button", data: { action: "learning--player#goBack" } %>
+  </div>
+  <p class="player__message" hidden data-learning--player-target="blocked">
+    Toque no vídeo para ver a partir de <span data-learning--player-target="blockedAt"></span>
+  </p>
+  <%# A decisão está longe do vídeo, na lista ou abaixo do vídeo grande. %>
+  <div class="player__message player__return" hidden data-learning--player-target="stopped">
+    <p>O vídeo parou em uma decisão</p>
+    <%= render "ui/button", label: "Ver a decisão", variant: :text, type: "button", data: { action: "learning--player#showDecision" } %>
+  </div>
+</div>
+
+<% if enrolled %>
+  <p class="player__message" role="status" hidden data-learning--player-target="resumed">Continuando de onde você parou.</p>
+<% end %>
+
+<%# Em outra aba: o que a pessoa escreveu na discussão continua nesta. %>
+<p class="player__message" role="status" hidden data-learning--player-target="changed">
+  O vídeo desta aula mudou. <%= link_to "Abrir a aula com o vídeo novo", lesson_path(lesson), target: "_blank" %>
+</p>

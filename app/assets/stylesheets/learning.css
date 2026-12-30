@@ -384,9 +384,30 @@
 }
 
 .lesson {
+  /* Da borda da tela até o conteúdo da página. */
+  --page-edge: max(var(--page-gutter), (100% - var(--page-max)) / 2 + var(--page-gutter));
+  --lesson-reading: 785px;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 40px;
+  gap: 24px;
+}
+
+/* Preso à tela, na largura da coluna da aula. O controller stage o leva para o alto quando o vídeo está no pé. */
+.lesson .session-notice {
+  position: fixed;
+  right: var(--page-gutter);
+  bottom: 16px;
+  left: var(--page-gutter);
+}
+
+.lesson .session-notice--top {
+  top: 16px;
+  bottom: auto;
+}
+
+/* O fim da página não fica atrás do aviso. */
+.lesson:has(.session-notice:not([hidden])) {
+  padding-bottom: 80px;
 }
 
 .lesson__content {
@@ -418,11 +439,15 @@
   background: var(--ink-2);
 }
 
-.player {
+.player-place {
   aspect-ratio: 16 / 9;
   /* O YouTube exige no mínimo 200px de lado. */
   min-height: 200px;
   margin-inline: calc(var(--page-gutter) * -1);
+}
+
+.player {
+  height: 100%;
   background: var(--ink-2);
 }
 
@@ -515,7 +540,7 @@
 }
 
 /* Só seguem o vídeo com ele parado nesta decisão. */
-.decisions__list .decision__resume {
+.decisions__item:not(.decisions__item--stopped) .decision__resume {
   display: none;
 }
 
@@ -553,8 +578,17 @@
 }
 
 .player__credit {
-  margin-top: 12px;
+  margin-top: 24px;
   font-size: 14px;
+  line-height: 1.4;
+}
+
+.player__credit a {
+  color: var(--mist);
+}
+
+.player__credit a:not(:hover) {
+  text-decoration: none;
 }
 
 .player__message {
@@ -567,6 +601,43 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 16px;
+}
+
+/* Abaixo do vídeo pequeno: 24px do alto da tela, 200px de vídeo e 12px de distância. */
+.small-video {
+  position: fixed;
+  top: 236px;
+  line-height: 1.4;
+}
+
+.small-video__title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: var(--paper);
+  font-size: 14px;
+}
+
+.small-video > .button {
+  margin-top: 12px;
+}
+
+@media (max-width: 999px) {
+  .page:has(> .lesson) {
+    padding-top: 32px;
+  }
+
+  .lesson__aside {
+    padding-top: 32px;
+    border-top: var(--border-dark);
+  }
+
+  .completion form,
+  .completion .button--primary {
+    justify-content: center;
+    width: 100%;
+  }
 }
 
 @media (min-width: 1000px) {
@@ -598,7 +669,47 @@
     border-left: var(--border-dark);
   }
 
-  .player {
+  .player-place {
     margin-inline: 0;
+  }
+
+  .player__credit {
+    margin-top: 12px;
+    line-height: 40px;
+  }
+
+  /* O que se lê e se escreve abaixo do vídeo não chega à linha da coluna ao lado. */
+  .lesson :is(.player__messages, .completion, .decisions, .discussion) {
+    max-width: var(--lesson-reading);
+  }
+
+  .lesson .session-notice {
+    right: auto;
+    left: var(--page-edge);
+    width: min(100% - 2 * var(--page-gutter) - 388px, var(--lesson-reading));
+  }
+
+  /* No alto da página, sem chegar aos links da barra. */
+  .lesson .session-notice--top {
+    width: auto;
+    max-width: 640px;
+  }
+
+  /* O vídeo pequeno e o que ele tem a dizer, na coluna da lista de aulas. */
+  .lesson--small .player,
+  .small-video {
+    right: var(--page-edge);
+    width: 315px;
+  }
+
+  .lesson--small .player {
+    position: fixed;
+    top: 24px;
+    height: 200px;
+  }
+
+  /* Continuam ocupando espaço, para a página não se mover. */
+  .lesson--small :is(.player__messages, .lesson__aside > *) {
+    visibility: hidden;
   }
 }

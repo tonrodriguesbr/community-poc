@@ -9,6 +9,7 @@
       action: "identity--session:resumed@document->community--conversation#reconnect
                visibilitychange@document->community--conversation#wake
                turbo:frame-missing->community--conversation#keep
+               turbo:before-frame-render->community--conversation#hold
                turbo:submit-start->community--conversation#lock turbo:submit-end->community--conversation#unlock".squish } do %>
   <%= yield %>
 <% end %>

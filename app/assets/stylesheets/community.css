@@ -222,6 +222,10 @@
   height: 44px;
 }
 
+.discussion__back {
+  line-height: 32px;
+}
+
 .discussion__title {
   color: var(--paper);
   font-size: 21px;
@@ -262,33 +266,47 @@
   display: none;
 }
 
-/* O que a pessoa publicou: em um bloco e com o texto maior, para não parecer uma resposta. */
 .conversation__question {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+/* Na aula, direto sobre o fundo da página, o código precisa de outro fundo. */
+.conversation__question .markdown :is(code, pre) {
+  background: var(--ink-2);
+}
+
+/* Na página da conversa, o que a pessoa publicou fica em um bloco e com o texto maior, para não parecer uma
+   resposta. */
+.conversation .conversation__question {
   gap: 20px;
   padding: 24px 20px;
   border: var(--border-dark);
   background: var(--ink-2);
 }
 
-.conversation__question .message {
+.conversation .conversation__question .message {
   gap: 20px;
 }
 
-.conversation__question .markdown {
+.conversation .conversation__question .markdown {
   gap: 20px;
   font-size: 19px;
   line-height: 1.5;
 }
 
 /* Com letra maior, a largura do bloco já fica abaixo de 72 letras por linha. */
-.conversation__question .markdown > :not(pre) {
+.conversation .conversation__question .markdown > :not(pre) {
   max-width: none;
 }
 
+.conversation .conversation__question .markdown :is(code, pre) {
+  background: var(--ink);
+}
+
 /* O código não cresce com o texto. */
-.conversation__question .markdown pre {
+.conversation .conversation__question .markdown pre {
   font-size: 16px;
   line-height: 1.6;
 }
@@ -320,7 +338,17 @@
 }
 
 .conversation__answers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding-top: 24px;
+  border-top: var(--border-dark);
+}
+
+.conversation .conversation__answers {
+  display: block;
   padding-top: 16px;
+  border-top: 0;
 }
 
 .conversation__heading {
@@ -330,14 +358,21 @@
   line-height: 1.4;
 }
 
-.conversation__answers .conversation__heading {
+.conversation .conversation__heading {
   padding-bottom: 16px;
   border-bottom: var(--border-dark);
 }
 
 .answers {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
   padding: 0;
   list-style: none;
+}
+
+.conversation .answers {
+  gap: 0;
 }
 
 .answers:empty {
@@ -353,7 +388,7 @@
 }
 
 .answers__item .controls {
-  margin-top: 12px;
+  margin-top: 16px;
 }
 
 .controls__accepted {
@@ -362,48 +397,14 @@
   color: var(--paper);
 }
 
-/* Uma resposta: sem bloco, com as iniciais menores e o texto recuado para depois delas. */
 .answers__item {
-  --indent: 44px;
-  padding: 20px 0;
+  padding-bottom: 24px;
   border-bottom: var(--border-dark);
 }
 
 /* Sem bloco, o contorno encostaria no texto. */
 .answers__item:focus-visible {
   outline-offset: 8px;
-}
-
-.answers__item .message {
-  gap: 8px;
-}
-
-.answers__item .message__header {
-  display: grid;
-  gap: 0;
-}
-
-.answers__item :is(.message__header > .label, .markdown, .controls) {
-  margin-left: var(--indent);
-}
-
-.answers__item .person {
-  align-items: start;
-}
-
-.answers__item .person__initials {
-  width: 32px;
-  height: 32px;
-  font-size: 12px;
-}
-
-/* Nome e o que a pessoa faz em uma linha só. */
-.answers__item .person__lines {
-  display: block;
-}
-
-.answers__item .person__headline::before {
-  content: "· ";
 }
 
 /* Aqui o fundo já é o da página. */
@@ -413,6 +414,48 @@
 
 .answers__item .markdown pre {
   background: var(--ink-2);
+}
+
+/* Na página da conversa, a resposta tem as iniciais menores e o texto recuado para depois delas. */
+.conversation .answers__item {
+  --indent: 44px;
+  padding: 20px 0;
+}
+
+.conversation .answers__item .controls {
+  margin-top: 12px;
+}
+
+.conversation .answers__item .message {
+  gap: 8px;
+}
+
+.conversation .answers__item .message__header {
+  display: grid;
+  gap: 0;
+}
+
+.conversation .answers__item :is(.message__header > .label, .markdown, .controls) {
+  margin-left: var(--indent);
+}
+
+.conversation .answers__item .person {
+  align-items: start;
+}
+
+.conversation .answers__item .person__initials {
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
+}
+
+/* Nome e o que a pessoa faz em uma linha só. */
+.conversation .answers__item .person__lines {
+  display: block;
+}
+
+.conversation .answers__item .person__headline::before {
+  content: "· ";
 }
 
 .conversation__title {
@@ -488,6 +531,10 @@
   gap: 24px;
 }
 
+.writing__form > .button {
+  justify-self: start;
+}
+
 .writing__actions {
   display: flex;
   flex-wrap: wrap;
@@ -529,11 +576,11 @@
     padding: 24px;
   }
 
-  .conversation__question {
+  .conversation .conversation__question {
     padding: 32px;
   }
 
-  .conversation__question .markdown {
+  .conversation .conversation__question .markdown {
     font-size: 22px;
     line-height: 1.45;
   }
@@ -556,17 +603,17 @@
     margin-top: 0;
   }
 
-  .answers__item {
+  .conversation .answers__item {
     --indent: 48px;
     padding: 24px 0;
   }
 
-  .answers__item .person {
+  .conversation .answers__item .person {
     gap: 16px;
     align-items: center;
   }
 
-  .answers__item .message__header {
+  .conversation .answers__item .message__header {
     display: flex;
   }
 }

@@ -1,23 +1,29 @@
 <%# locals: (question:, authors:) -%>
-<%# O que a pessoa publicou, em um bloco só dele, para não se confundir com uma resposta. -%>
+<%# O que a pessoa publicou. Na página da conversa, em um bloco só dele, para não se confundir com uma resposta;
+    na aula, direto sobre o fundo, com o minuto ao lado do título. -%>
 <article class="conversation__question">
-  <%= content_tag in_lesson? ? :h3 : :h1, class: "visually-hidden" do %>
-    <%= question.general? ? "Conversa sobre #{question.topic_name}" : "Pergunta" %>
+  <% if in_lesson? %>
+    <div class="conversation__about">
+      <h3 class="discussion__title">Pergunta</h3>
+      <%= render "community/questions/minute", question: %>
+      <% if question.solved? %><span class="label">Resolvida</span><% end %>
+    </div>
+  <% else %>
+    <h1 class="visually-hidden"><%= question.general? ? "Conversa sobre #{question.topic_name}" : "Pergunta" %></h1>
   <% end %>
   <%= render "community/questions/message", message: question, question:, author: authors[question.user_id] %>
 
-  <% about = capture do %>
-    <% if question.general? %>
-      <span class="label"><%= question.topic_name %><%= " · resolvida" if question.solved? %></span>
-    <% else %>
-      <%= render "community/questions/minute", question: %>
-      <% unless in_lesson? %>
+  <% unless in_lesson? %>
+    <div class="conversation__about">
+      <% if question.general? %>
+        <span class="label"><%= question.topic_name %><%= " · resolvida" if question.solved? %></span>
+      <% else %>
+        <%= render "community/questions/minute", question: %>
         <span>Na aula: <%= render "community/questions/lesson", question:, linked: true %></span>
+        <% if question.solved? %><span class="label">Resolvida</span><% end %>
       <% end %>
-      <% if question.solved? %><span class="label">Resolvida</span><% end %>
-    <% end %>
+    </div>
   <% end %>
-  <% if about.present? %><div class="conversation__about"><%= about %></div><% end %>
 
   <% if question.written_by?(current_profile.id) %>
     <div class="controls">

@@ -11,44 +11,38 @@
               "turbo:before-visit@document->learning--player#save visibilitychange@document->learning--player#save " \
               "pagehide@window->learning--player#leave pageshow@window->learning--player#restore"
     } do %>
-  <div>
-    <%# Nada pode ficar por cima do vídeo: é uma exigência dos termos do YouTube. %>
-    <div class="player">
-      <div data-learning--player-target="frame"></div>
+  <div class="watch__video">
+    <%# Nada pode ficar por cima do vídeo: é uma exigência dos termos do YouTube. O lugar continua aqui quando o
+        player fica pequeno, ao lado. %>
+    <div class="player-place" data-learning--stage-target="place">
+      <div class="player" data-learning--stage-target="player">
+        <div data-learning--player-target="frame"></div>
+      </div>
     </div>
 
-    <%# A decisão em que o vídeo parou. Ela vem da lista, e volta para lá quando ele segue. %>
+    <%# A decisão em que o vídeo grande parou. Ela vem da lista, e volta para lá quando ele segue. %>
     <div class="player__decision" hidden data-learning--player-target="question"></div>
     <p class="visually-hidden" role="status" data-learning--player-target="announcement"></p>
 
-    <p class="player__credit">
-      <%= link_to "Vídeo de #{lesson.external_video_author} no YouTube", lesson.video_url, target: "_blank", rel: "noopener" %>
-    </p>
-
-    <div class="player__message" hidden data-learning--player-target="unavailable">
+    <div class="player__message" hidden data-learning--player-target="unavailable" data-learning--stage-target="unavailable">
       <%= render "ui/notice", message: safe_join([ "Não foi possível carregar o vídeo aqui. ",
             link_to("Ver no YouTube", lesson.video_url, target: "_blank", rel: "noopener") ]) %>
     </div>
 
-    <%# Depois de ir a um trecho, o caminho de volta para onde a pessoa estava. %>
-    <div role="status">
-      <div class="player__message player__return" hidden data-learning--player-target="return">
-        <p>Você estava em <span data-learning--player-target="origin"></span></p>
-        <%= render "ui/button", label: "Voltar para lá", variant: :text, type: "button", data: { action: "learning--player#goBack" } %>
-      </div>
-      <p class="player__message" hidden data-learning--player-target="blocked">
-        Toque no vídeo para ver a partir de <span data-learning--player-target="blockedAt"></span>
-      </p>
+    <div class="player__messages" data-learning--stage-target="messages">
+      <%= render "learning/lessons/video_messages", lesson:, enrolled: %>
     </div>
 
-    <% if enrolled %>
-      <p class="player__message" role="status" hidden data-learning--player-target="resumed">Continuando de onde você parou.</p>
-    <% end %>
-
-    <%# Em outra aba: o que a pessoa escreveu na discussão continua nesta. %>
-    <p class="player__message" role="status" hidden data-learning--player-target="changed">
-      O vídeo desta aula mudou. <%= link_to "Abrir a aula com o vídeo novo", lesson_path(lesson), target: "_blank" %>
+    <p class="player__credit">
+      <%= link_to "Vídeo de #{lesson.external_video_author} no YouTube", lesson.video_url, target: "_blank", rel: "noopener" %>
     </p>
+  </div>
+
+  <%# Abaixo do vídeo pequeno, na coluna da direita. %>
+  <div class="small-video" hidden data-learning--stage-target="panel">
+    <p class="small-video__title"><%= lesson.title %></p>
+    <%= render "learning/lessons/video_messages", lesson:, enrolled: %>
+    <%= render "ui/button", label: "Voltar ao vídeo grande", variant: :text, type: "button", data: { action: "learning--stage#enlarge" } %>
   </div>
 
   <%= yield %>

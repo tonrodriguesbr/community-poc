@@ -47,7 +47,7 @@ const watchedStore = {
 // é decisão do servidor. Uma falha no envio nunca chega ao player.
 export default class extends Controller {
   static targets = [ "frame", "unavailable", "resumed", "return", "origin", "blocked", "blockedAt", "changed",
-    "question", "decision", "place", "announcement" ]
+    "question", "decision", "place", "announcement", "stopped" ]
   // Sem saveUrl, nada é enviado: quem ensina e não é matriculado só assiste.
   // saved é o ponto salvo. asked, só para quem vem de uma pergunta, é o trecho dela, onde o vídeo abre.
   static values = { videoId: String, saved: Number, asked: Number, saveUrl: String, completeUrl: String }
@@ -198,7 +198,7 @@ export default class extends Controller {
 
   showUnavailable() {
     clearTimeout(this.loading)
-    this.unavailableTarget.hidden = false
+    this.toggle([ this.unavailableTarget ], true)
     this.wanted = undefined
     this.announce()
   }
@@ -227,7 +227,7 @@ export default class extends Controller {
   seek({ detail: { seconds, videoId } }) {
     if (videoId !== this.videoIdValue) {
       this.showChanged()
-      this.changedTarget.scrollIntoView({ block: "center" })
+      if (!this.small) this.changedTarget.scrollIntoView({ block: "center" })
       return
     }
 
@@ -236,7 +236,7 @@ export default class extends Controller {
       return
     }
 
-    this.playerElement.scrollIntoView({ block: "nearest" })
+    if (!this.small) this.bigVideo.scrollIntoView({ block: "nearest" })
     if (this.ready) this.moveTo(seconds)
     else this.wanted = seconds
   }
@@ -257,14 +257,14 @@ export default class extends Controller {
     const { origin } = this
     this.offerReturn()
     this.playFrom(origin)
-    this.player.getIframe().focus()
+    this.player.getIframe().focus({ preventScroll: this.small })
   }
 
   // Quem estava no começo, ou perto de onde o salto leva, não tem para onde voltar.
   offerReturn(origin = 0, to = 0) {
     this.origin = origin > 0 && Math.abs(origin - to) >= NEAR ? origin : undefined
-    this.returnTarget.hidden = this.origin === undefined
-    if (this.origin !== undefined) this.originTarget.textContent = clock(this.origin)
+    if (this.origin !== undefined) this.write(this.originTargets, clock(this.origin))
+    this.toggle(this.returnTargets, this.origin !== undefined)
   }
 
   playFrom(seconds) {
@@ -275,7 +275,7 @@ export default class extends Controller {
 
     this.jumpTo(seconds)
     this.player.playVideo()
-    this.blockedTarget.hidden = true
+    this.toggle(this.blockedTargets, false)
     clearTimeout(this.playing)
     this.playing = setTimeout(() => this.askForTouch(seconds), PLAY_LIMIT)
   }
@@ -285,14 +285,14 @@ export default class extends Controller {
     if (this.failed || this.player.getPlayerState() === this.states.PLAYING) return
 
     this.touchAt = seconds
-    this.blockedAtTarget.textContent = clock(seconds)
-    this.blockedTarget.hidden = false
+    this.write(this.blockedAtTargets, clock(seconds))
+    this.toggle(this.blockedTargets, true)
   }
 
   // Tocou. Se foi pelo toque que a página pediu, garante o trecho.
   startPlaying() {
     clearTimeout(this.playing)
-    this.blockedTarget.hidden = true
+    this.toggle(this.blockedTargets, false)
 
     const seconds = this.touchAt
     this.touchAt = undefined
@@ -436,7 +436,7 @@ export default class extends Controller {
   // a aula, mas a posição não serve mais.
   showChanged() {
     this.hideMessages()
-    this.changedTarget.hidden = false
+    this.toggle(this.changedTargets, true)
   }
 
   // Foi para a tela de entrar. Também é o caso se outra pessoa entrou neste navegador (403).
@@ -446,14 +446,14 @@ export default class extends Controller {
 
   hideMessages() {
     this.dispatch("signed-in")
-    this.resumedTarget.hidden = true
+    this.toggle(this.resumedTargets, false)
   }
 
   // Outro aparelho foi mais longe do que esta página sabia.
   catchUp(seconds) {
     this.known = seconds
     this.jumpTo(seconds)
-    this.resumedTarget.hidden = false
+    this.toggle(this.resumedTargets, true)
   }
 
   jumpTo(seconds) {
@@ -465,8 +465,40 @@ export default class extends Controller {
     this.player?.seekTo(seconds, true)
   }
 
-  // As decisões: o vídeo para nas pendentes, e a pergunta abre logo abaixo dele. Tocar pelo próprio player
-  // sempre segue o vídeo.
+  // Cada aviso existe duas vezes: abaixo do vídeo grande e no painel do pequeno.
+  toggle(targets, shown) {
+    if (targets.every(({ hidden }) => hidden !== shown)) return
+
+    this.steady(() => targets.forEach(target => { target.hidden = !shown }))
+  }
+
+  write(targets, text) {
+    targets.forEach(target => { target.textContent = text })
+  }
+
+  // O tamanho do vídeo é do controller stage, que marca a página.
+  get small() {
+    return this.element.closest(".lesson--small") !== null
+  }
+
+  // Com o vídeo pequeno, o que muda abaixo do lugar do grande está acima do que a pessoa lê.
+  steady(change) {
+    const read = this.small && !this.holding && this.readElement
+    if (!read) return change()
+
+    this.holding = true
+    this.keepInPlace(read, change, () => { this.holding = false })
+  }
+
+  // O que está no meio da tela, na coluna da aula.
+  get readElement() {
+    const { left, width } = this.element.getBoundingClientRect()
+    const element = document.elementFromPoint(left + width / 3, window.innerHeight / 2)
+    return element?.closest(".lesson__content *")
+  }
+
+  // As decisões: o vídeo para nas pendentes, e a pergunta abre logo abaixo dele. Com o vídeo pequeno, ela fica onde
+  // está, na lista, e um aviso leva até ela. Tocar pelo próprio player sempre segue o vídeo.
 
   // Na ordem do vídeo. O servidor tira a marca de pendente ao trocar o bloco de uma que foi respondida.
   get pendingDecisions() {
@@ -537,6 +569,14 @@ export default class extends Controller {
     }
     this.player.pauseVideo()
 
+    if (this.small) {
+      stopped.item = decision.element.closest(".decisions__item")
+      stopped.item.classList.add("decisions__item--stopped")
+      this.showStopped()
+      if (document.fullscreenElement) await document.exitFullscreen().catch(() => {})
+      return
+    }
+
     const field = document.activeElement
     if (field?.matches(TEXT_FIELDS)) {
       this.keepInPlace(field, () => this.showQuestion(decision.element))
@@ -553,6 +593,21 @@ export default class extends Controller {
   showQuestion(element) {
     this.questionTarget.replaceChildren(element)
     this.questionTarget.hidden = false
+    this.showStopped()
+  }
+
+  // O aviso com o caminho até a decisão. Abaixo do vídeo grande, só se ela não está logo ali.
+  showStopped() {
+    const [ below, beside ] = this.stoppedTargets
+    this.toggle([ below ], this.stopped?.item !== undefined)
+    beside.hidden = !this.stopped
+  }
+
+  // "Ver a decisão".
+  showDecision() {
+    const element = (this.stopped.item ?? this.questionTarget).querySelector(".decision")
+    element.scrollIntoView({ block: "start" })
+    this.headingOf(element).focus({ preventScroll: true })
   }
 
   // Com parte da pergunta fora da tela, a página mostra o vídeo no topo e ela logo abaixo, e só passa do vídeo se
@@ -560,7 +615,7 @@ export default class extends Controller {
   reveal(element) {
     const heading = this.headingOf(element)
     const option = element.querySelector(".decision__option")
-    if (!this.isInView(this.questionTarget)) this.playerElement.scrollIntoView({ block: "start" })
+    if (!this.isInView(this.questionTarget)) this.bigVideo.scrollIntoView({ block: "start" })
     if (!this.isInView(option)) option.scrollIntoView({ block: "nearest" })
     heading.focus({ preventScroll: true })
   }
@@ -569,34 +624,40 @@ export default class extends Controller {
   resume() {
     if (!this.stopped || this.stopAtNext(this.putBack())) return
 
-    this.playerElement.scrollIntoView({ block: "nearest" })
+    if (!this.small) this.bigVideo.scrollIntoView({ block: "nearest" })
     this.player.playVideo()
     clearTimeout(this.playing)
     this.playing = setTimeout(() => this.askForTouch(this.moment), PLAY_LIMIT)
   }
 
-  // A pergunta, ou a divisão que entrou no lugar dela, volta para a lista. Devolve o segundo dela.
+  // A pergunta, ou a divisão que entrou no lugar dela, volta para a lista, se saiu de lá. Devolve o segundo dela.
   putBack() {
-    const { second } = this.stopped
+    const { second, item } = this.stopped
     const element = this.questionTarget.firstElementChild
-    const hadFocus = element.contains(document.activeElement)
+    // Na lista, só o botão de seguir some.
+    const hadFocus = (item?.querySelector(".decision__resume") ?? element)?.contains(document.activeElement)
 
     this.stopped = undefined
     this.landing = { second, reached: true }
-    this.placeTargets.find(({ dataset }) => dataset.decision === element.id).append(element)
-    this.questionTarget.hidden = true
+    this.steady(() => {
+      if (item) item.classList.remove("decisions__item--stopped")
+      else this.placeTargets.find(({ dataset }) => dataset.decision === element.id).append(element)
+      this.questionTarget.hidden = true
+      this.showStopped()
+    })
     this.announcementTarget.textContent = ""
     if (hadFocus) this.player.getIframe().focus({ preventScroll: true })
     return second
   }
 
-  // A pergunta entra acima de onde a pessoa escreve. Nem todo navegador segura a página sozinho.
-  keepInPlace(field, change) {
-    const top = field.getBoundingClientRect().top
+  // Algo muda acima de onde a pessoa lê ou escreve. Nem todo navegador segura a página sozinho.
+  keepInPlace(element, change, done = () => {}) {
+    const top = element.getBoundingClientRect().top
     change()
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      const moved = field.getBoundingClientRect().top - top
+      const moved = element.getBoundingClientRect().top - top
       if (Math.abs(moved) > 1) window.scrollBy(0, moved)
+      done()
     }))
   }
 
@@ -609,7 +670,8 @@ export default class extends Controller {
     return top >= 0 && bottom <= window.innerHeight
   }
 
-  get playerElement() {
-    return this.element.querySelector(".player")
+  // O lugar do vídeo grande, que continua na página quando ele fica pequeno.
+  get bigVideo() {
+    return this.element.querySelector(".player-place")
   }
 }

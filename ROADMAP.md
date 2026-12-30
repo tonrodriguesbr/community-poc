@@ -111,9 +111,10 @@ community-poc/
     │   │   ├── controllers/learning/
     │   │   │   └── manage/          # área do admin e dos instrutores
     │   │   ├── views/learning/      # em covers/, a capa de cada assunto
-    │   │   └── javascript/          # player, escolha em uma decisão, prévia
-    │   │                            # do vídeo, escolha de instrutores, telas
-    │   │                            # em que se escreve, reordenação, minutos
+    │   │   └── javascript/          # player, tamanho do vídeo, escolha em
+    │   │                            # uma decisão, prévia do vídeo, escolha de
+    │   │                            # instrutores, telas em que se escreve,
+    │   │                            # reordenação, minutos
     │   ├── config/
     │   │   ├── routes/learning.rb
     │   │   └── locales/
@@ -326,7 +327,7 @@ Entra entre o M5 e o M6. "Sua semana" passa a se chamar "Início".
 Entra entre o M5 e o M6.
 
 - [x] As perguntas vêm antes do formulário, que só abre para quem vai perguntar
-- [ ] No computador, o vídeo fica pequeno ao lado de quem lê e responde
+- [x] No computador, o vídeo fica pequeno ao lado de quem lê e responde
 - [ ] Perguntar a partir do vídeo, com o minuto marcado, e voltar à pergunta depois de ver um trecho
 - [ ] Esconder a lista de aulas para aumentar o vídeo
 - [ ] Os textos da discussão seguem as medidas do `DESIGN.md`
@@ -527,6 +528,9 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-30 | Uma conversa aberta ocupa a página inteira, sem a lista ao lado: com as duas juntas, era difícil saber o que era do post. O campo de resposta vem antes das respostas, para não ser preciso rolar até o fim. Elas continuam da mais antiga para a mais nova, porque uma costuma continuar a anterior |
 | 2026-12-30 | A página da aula muda entre o M5 e o M6: quem assistia perdia o vídeo de vista para participar da discussão |
 | 2026-12-30 | Na aula, as perguntas vêm antes do formulário, que abre por um botão. O texto não publicado fica na página enquanto ela estiver aberta, também ao cancelar ou abrir outra pergunta |
+| 2026-12-30 | Na aula, o vídeo fica pequeno ao lado de quem rola a página, no lugar da lista de aulas. O player nunca sai do lugar no HTML: só o CSS muda, porque mover o `iframe` o recarregaria |
+| 2026-12-30 | A pergunta aberta na aula fica diferente das conversas do fórum e do espaço geral: sem bloco, e com o campo de resposta depois das respostas |
+| 2026-12-30 | Com o vídeo pequeno, a decisão em que ele para fica na lista, com um aviso abaixo do vídeo, para não tirar do lugar quem está lendo |
 
 ## Em aberto
 
