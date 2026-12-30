@@ -42,7 +42,7 @@ export default class extends Controller {
 
   // "Esconder aulas" e "Mostrar aulas". Se o navegador não guarda cookies, vale só nesta página.
   toggleLessons() {
-    const hidden = !this.element.classList.contains("lesson--wide")
+    const hidden = !this.lessonsHidden
     this.hideLessons(hidden)
     document.cookie = `${HIDDEN_COOKIE}=1; path=/; samesite=lax; max-age=${hidden ? YEAR : 0}`
 
@@ -84,14 +84,19 @@ export default class extends Controller {
     next?.focus({ preventScroll: true })
   }
 
+  get lessonsHidden() {
+    return this.element.classList.contains("lesson--wide")
+  }
+
   get small() {
     return this.element.classList.contains("lesson--small")
   }
 
-  // A lista de aulas dá o lugar ao vídeo, menos enquanto alguém a usa pelo teclado.
+  // A lista de aulas dá o lugar ao vídeo, menos enquanto alguém a usa pelo teclado. Com ela escondida, não há coluna
+  // livre: o vídeo pequeno cobriria o conteúdo.
   get canShrink() {
-    return this.wide.matches && window.innerHeight >= LEAST_HEIGHT && this.unavailableTarget.hidden &&
-      !this.asideTarget.querySelector(":focus-visible")
+    return this.wide.matches && !this.lessonsHidden && window.innerHeight >= LEAST_HEIGHT &&
+      this.unavailableTarget.hidden && !this.asideTarget.querySelector(":focus-visible")
   }
 
   // Nada pode cobrir o player: o aviso de sessão fica no pé da tela ou, se o vídeo está ali, no alto dela.

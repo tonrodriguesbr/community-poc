@@ -394,7 +394,6 @@
 .lesson {
   /* Da borda da tela até o conteúdo da página. */
   --page-edge: max(var(--page-gutter), (100% - var(--page-max)) / 2 + var(--page-gutter));
-  --lesson-reading: 785px;
   /* A coluna da lista de aulas, com o espaço antes dela. */
   --lesson-side: 388px;
   display: grid;
@@ -402,7 +401,8 @@
   gap: 24px;
 }
 
-/* Preso à tela, na largura da coluna da aula. O controller stage o leva para o alto quando o vídeo está no pé. */
+/* Preso à tela, na largura da aula ao lado da lista, também com ela escondida. O controller stage o leva para o alto
+   quando o vídeo está no pé. */
 .lesson .session-notice {
   position: fixed;
   right: var(--page-gutter);
@@ -736,19 +736,14 @@
     order: 1;
   }
 
-  /* O que se lê e se escreve abaixo do vídeo não chega à linha da coluna ao lado. */
-  .lesson :is(.player__messages, .lesson__actions, .decisions, .discussion) {
-    max-width: var(--lesson-reading);
-  }
-
-  /* Com as aulas escondidas, o vídeo tem a largura da página, até onde cabe na tela com ela no topo: 65px da barra
-     e 24px acima e abaixo. O resto continua do mesmo tamanho, com a coluna do vídeo pequeno livre. */
+  /* Com as aulas escondidas, a coluna tem a largura do vídeo, e tudo abaixo dele a acompanha. Ele vai até a largura
+     da página, enquanto couber na tela com ela no topo: 65px da barra e 24px acima e abaixo. */
   .page:has(> .lesson--wide) {
     padding-top: 24px;
   }
 
   .lesson--wide {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: max(100% - var(--lesson-side), min(100%, (100dvh - 113px) * 16 / 9));
   }
 
   .lesson--wide .lesson__aside {
@@ -759,16 +754,7 @@
     order: -1;
   }
 
-  .lesson--wide .player-place {
-    width: max(100% - var(--lesson-side), min(100%, (100dvh - 113px) * 16 / 9));
-  }
-
-  .lesson--wide :is(.lesson__header, .player__decision, .player__messages, .lesson__actions, .decisions, .discussion),
-  .lesson--wide.lesson--small .player__credit {
-    max-width: min(var(--lesson-reading), 100% - var(--lesson-side));
-  }
-
-  /* O vídeo cede altura para o aviso de sessão caber acima ou abaixo dele. */
+  /* O vídeo cede altura para o aviso de sessão caber acima ou abaixo dele. O resto não muda de largura. */
   .lesson:has(.session-notice:not([hidden])) .player-place {
     width: min(100%, (100dvh - 164px) * 16 / 9);
   }
@@ -780,7 +766,7 @@
   .lesson .session-notice {
     right: auto;
     left: var(--page-edge);
-    width: min(100% - 2 * var(--page-gutter) - var(--lesson-side), var(--lesson-reading));
+    width: calc(min(100%, var(--page-max)) - 2 * var(--page-gutter) - var(--lesson-side));
   }
 
   /* No alto da página, sem chegar aos links da barra. */
