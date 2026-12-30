@@ -1,19 +1,21 @@
 <%# locals: (incident:, main:) -%>
-<% actions = { not_started: "Investigar", investigating: "Continuar investigação", diagnosed: "Ver resultado" } %>
+<% actions = { not_started: "Investigar", investigating: "Continuar investigação", guessed: "Continuar investigação" } %>
 <% clues = pluralize(incident.clues_count, "pista", plural: "pistas") %>
-<%# Só na semana do incidente: nos outros, todas já saíram. %>
-<% upcoming = " A próxima sai na #{l incident.next_clue_on, format: "%A"}." if incident.next_clue_on %>
+<%# Só na semana do incidente: nos outros, todas as pistas já saíram. %>
+<% next_step = if incident.state == :guessed
+     " Dá para trocar o palpite até domingo."
+   elsif incident.next_clue_on
+     " A próxima sai na #{l incident.next_clue_on, format: "%A"}."
+   end %>
 <section class="<%= class_names("week__block", "week__block--main": main) %>">
   <div class="week__summary">
     <p class="label"><%= incident.this_week ? "Incidente da semana" : "Incidente de outra semana" %></p>
     <h2 class="week__title"><%= incident.title %></h2>
     <p class="week__detail">
-      <% if incident.state == :diagnosed %>
-        Você já deu o seu diagnóstico.
-      <% elsif incident.opened_clues.zero? %>
-        <%= clues %> para investigar.<%= upcoming %>
+      <% if incident.opened_clues.zero? %>
+        <%= clues %> para investigar.<%= next_step %>
       <% elsif incident.this_week %>
-        Você abriu <%= incident.clues_count == 1 ? "a pista que já saiu" : "#{incident.opened_clues} das #{clues} que já saíram" %>.<%= upcoming %>
+        Você abriu <%= incident.clues_count == 1 ? "a pista que já saiu" : "#{incident.opened_clues} das #{clues} que já saíram" %>.<%= next_step %>
       <% else %>
         Você abriu <%= incident.opened_clues %> das <%= clues %>. Falta o diagnóstico.
       <% end %>

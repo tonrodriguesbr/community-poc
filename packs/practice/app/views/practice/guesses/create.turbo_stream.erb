@@ -1,0 +1,4 @@
+<%# Só as causas: as pistas abertas continuam como estão. %>
+<%= turbo_stream.replace "answer" do %>
+  <%= render "practice/incidents/answer", investigation: @investigation, focus: true %>
+<% end %>

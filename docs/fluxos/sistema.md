@@ -66,8 +66,8 @@ Todos dependem de `Platform`; o diagrama mostra só uma linha para não poluir. 
 | `Community` | `relevant_questions(user_id:, limit: 3)` | Início: conversas dos cursos da pessoa e do espaço geral. Cada `Community::RelevantQuestion` traz o ID, o começo do texto, o curso ou assunto, quantas respostas tem e o motivo (`:answered_you`, `:current_lesson`, `:can_help`, `:wants_to_learn`, `:unanswered` ou `:recent`); a frase é da tela |
 | `Community` | `activity_counts(user_id:, days:)` | Mapa do Início, na mesma forma de `Learning`: conversas e perguntas de aula abertas, e as de outras pessoas respondidas, uma vez por dia. Só as que passam por `Learning.course_accessible?` |
 | `Community` | `activities(user_id:, day:)` | Um `Community::Activity` por item daquele dia: o tipo (`:answered_question` ou `:asked_question`), o ID e o começo do texto da conversa |
-| `Practice` | `weekly_incident(user_id)` | Início: incidente a mostrar, se é o desta semana, em que ponto a pessoa está, quantas pistas já saíram, quantas ela abriu, o dia da próxima (`next_clue_on`, nulo se todas saíram) e se ele vem antes dos cursos (`comes_first`), para quem tem menos de 1 hora e não o concluiu. Nunca a causa real nem a explicação. Nulo se não houver |
-| `Practice` | `activity_counts(user_id:, days:)` | Mapa do Início, na mesma forma de `Learning`: incidentes em que a pessoa abriu uma pista ou deu o diagnóstico, uma vez por dia |
+| `Practice` | `weekly_incident(user_id)` | Início: incidente a mostrar, se é o desta semana, em que ponto a pessoa está, quantas pistas já saíram, quantas ela abriu, o dia da próxima (`next_clue_on`, nulo se todas saíram) e se ele vem antes dos cursos (`comes_first`), para quem tem menos de 1 hora e não deu palpite. Nunca a causa real nem a explicação. Nulo se não houver |
+| `Practice` | `activity_counts(user_id:, days:)` | Mapa do Início, na mesma forma de `Learning`: incidentes em que a pessoa abriu uma pista, deu o primeiro palpite ou o diagnóstico, uma vez por dia |
 | `Practice` | `activities(user_id:, day:)` | Um `Practice::Activity` por item daquele dia: o tipo (`:investigated_incident` ou `:diagnosed_incident`), o ID e o título. Nunca a causa real nem a escolhida |
 
 **Eventos:** nenhum por enquanto, porque nenhum módulo precisa reagir a outro que não o conhece. Se um fluxo passar a precisar, siga a regra 4 do [ROADMAP](../../ROADMAP.md#regras) e liste o evento aqui.
@@ -202,7 +202,7 @@ erDiagram
         bigint id PK
         string title
         text situation
-        text explanation "só depois do diagnóstico"
+        text explanation "só com o resultado"
         date published_on "segunda-feira"
         bigint course_id "opcional"
     }
@@ -225,8 +225,10 @@ erDiagram
         bigint id PK
         bigint incident_id FK
         bigint user_id
-        bigint cause_id FK "vazio até o diagnóstico"
-        datetime diagnosed_at
+        bigint cause_id FK "o palpite atual ou o diagnóstico"
+        bigint first_cause_id FK "o primeiro palpite"
+        datetime diagnosed_at "do primeiro palpite ou do diagnóstico"
+        datetime result_seen_at "vazio até a pessoa ver o resultado"
     }
     practice_clue_openings {
         bigint id PK
@@ -252,6 +254,7 @@ erDiagram
     practice_incidents ||--|{ practice_causes : tem
     practice_incidents ||--o{ practice_investigations : recebe
     practice_causes ||--o{ practice_investigations : escolhida
+    practice_causes ||--o{ practice_investigations : "primeiro palpite"
     practice_investigations ||--o{ practice_clue_openings : registra
     practice_clues ||--o{ practice_clue_openings : aberta
 
@@ -450,25 +453,32 @@ sequenceDiagram
         P-->>A: Turbo Stream com o conteúdo
     end
 
-    A->>P: Escolhe uma causa
-    P-->>A: Página de confirmação, sem gravar nada
-    A->>P: Confirma o diagnóstico
-    P->>DB: Grava causa e diagnosed_at, se estiver vazio
-    alt Já havia diagnóstico
-        P-->>A: Resultado do primeiro
-    else Primeiro diagnóstico
-        P-->>A: Resultado
+    alt Na semana do incidente
+        A->>P: Dá ou troca o palpite
+        P->>DB: Trava a investigação, confere a semana e grava o atual e o primeiro
+        P-->>A: Turbo Stream com o palpite marcado
+    else Depois da semana, sem palpite
+        A->>P: Escolhe uma causa
+        P-->>A: Página de confirmação, sem gravar nada
+        A->>P: Confirma o diagnóstico
+        P->>DB: Trava, confere a semana e grava, se ainda não havia um
     end
-    P->>DB: Conta causas escolhidas e pistas abertas
+
+    A->>P: Abre o incidente, com a semana encerrada
+    P->>DB: Marca o resultado como visto
+    P->>DB: Conta causas escolhidas, pistas abertas e quem mudou de palpite
     opt Tem curso relacionado
         P->>L: courses, para o título e se está publicado
     end
+    P-->>A: Resultado
 ```
 
 - **Publicação sem job:** um incidente está publicado quando `published_on` já chegou, em `America/Sao_Paulo`. Basta a consulta.
 - **Uma pista por dia, também sem job:** `position` vai de 1 a 5, com um `CHECK`, e a pista sai em `published_on` mais `position - 1` dias. Uma coluna com a data poderia contradizer `published_on`. O model exige as 5.
 - **Nada vaza antes da hora:** o conteúdo da pista fechada, o tipo e o título da que ainda não saiu, a causa real e a explicação só saem do servidor quando a pessoa tem direito a eles. Esconder com CSS não basta.
-- **Contagens:** só entram investigações com diagnóstico, e só as pistas abertas antes dele. Depois do diagnóstico, todas aparecem e nada mais é registrado.
+- **Fim da semana, também sem job:** a causa real sai quando `published_on` mais 7 dias chega. `Investigation#result` e `#related_course` não devolvem nada antes disso, e as telas só leem o caso por `Investigation`. Vale para todos, também para o admin.
+- **Palpite e diagnóstico em endereços separados:** `/palpite` grava o que pode mudar, e `/diagnostico`, o definitivo. Com um só endereço, um palpite enviado às 23:59 de domingo e recebido à meia-noite viraria definitivo sem confirmação. Cada um confere a semana com a investigação travada; o que não vale dá 422 e não grava nada.
+- **Contagens:** entram as investigações com palpite ou diagnóstico, e as pistas abertas até a pessoa ver o resultado (`result_seen_at`). Depois, todas aparecem e nada mais é registrado. Com menos de 5 pessoas, o model não devolve contagem nenhuma. Quem mudou de palpite sai de `first_cause_id` e `cause_id`, só entre quem respondeu na semana.
 - **Pista ou causa de outro incidente:** é recusada pelo model.
 
 ## 7. Decida antes de ver (M5)

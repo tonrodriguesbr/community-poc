@@ -1,6 +1,6 @@
 module Practice
   # Um caso de produção para investigar. A explicação e a causa real só chegam à pessoa por
-  # Investigation, depois do diagnóstico.
+  # Investigation, depois da semana dele e da resposta dela.
   class Incident < ApplicationRecord
     CAUSES = 4..6
 
@@ -21,6 +21,14 @@ module Practice
     scope :newest_first, -> { order(published_on: :desc) }
 
     def this_week? = published_on == Date.current.beginning_of_week
+
+    # A segunda-feira em que a causa real sai para todos.
+    def revealed_on = published_on + 7
+
+    # O instante em que a semana acaba: até ele, a resposta é um palpite.
+    def closes_at = revealed_on.in_time_zone
+
+    def week_over?(now = Time.current) = now >= closes_at
 
     def actual_cause = causes.find(&:actual?)
 

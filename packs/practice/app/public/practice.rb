@@ -7,8 +7,8 @@ module Practice
   def self.weekly_incident(user_id)
     investigation = Investigation.to_suggest(user_id:) or return
 
-    # Quem tem pouco tempo começa pelo que cabe nele, até concluir.
-    comes_first = !investigation.diagnosed? && Identity.preferences(user_id).short_on_time?
+    # Quem tem pouco tempo começa pelo que cabe nele, até dar o palpite.
+    comes_first = !investigation.answered? && Identity.preferences(user_id).short_on_time?
 
     released, upcoming = investigation.clues.partition(&:released?)
 
@@ -17,7 +17,7 @@ module Practice
       clues_count: released.size, next_clue_on: upcoming.first&.released_on, comes_first:)
   end
 
-  # Em quantos incidentes a pessoa abriu pistas ou deu o diagnóstico em cada dia do intervalo:
+  # Em quantos incidentes a pessoa abriu pistas, deu o primeiro palpite ou o diagnóstico em cada dia do intervalo:
   # { Date => Integer }, só com os dias em que há algo.
   def self.activity_counts(user_id:, days:) = ActivityLog.new(user_id:, days:).counts
 

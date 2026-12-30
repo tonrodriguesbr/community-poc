@@ -90,8 +90,8 @@ sequenceDiagram
     A->>P: Conclui a aula
     P-->>A: Progresso atualizado
     P-->>A: O Início mostra o incidente novo
-    A->>P: Investiga o incidente e dá o diagnóstico
-    P-->>A: Causa real e o que os outros escolheram
+    A->>P: Abre as pistas durante a semana e dá um palpite
+    P-->>A: Na segunda-feira seguinte, a causa real e o que os outros escolheram
 ```
 
 ## Quem pode fazer o quê
@@ -106,7 +106,7 @@ Os papéis valem por curso: em um curso onde não é instrutora nem matriculada,
 | Ver o espaço geral, começar conversa e responder | Só com conta | Sim | Sim | Sim |
 | Responder a uma decisão do vídeo | Não | Sim | Só se matriculado; senão, vê a divisão direto | Só se matriculado; senão, vê a divisão direto |
 | Investigar o incidente | Só com conta | Sim | Sim | Sim |
-| Ver o resultado do incidente | Só depois do próprio diagnóstico | Só depois do próprio diagnóstico | Só depois do próprio diagnóstico | Só depois do próprio diagnóstico |
+| Ver o resultado do incidente | Só depois da semana dele e da própria resposta | Só depois da semana dele e da própria resposta | Só depois da semana dele e da própria resposta | Só depois da semana dele e da própria resposta |
 | Aceitar resposta | Só na própria conversa do espaço geral | Só na própria pergunta | Só na própria pergunta | Só na própria pergunta |
 | Editar ou apagar uma conversa, pergunta ou resposta | Só o que escreveu no espaço geral | Só o que escreveu | Só o que escreveu | Só o que escreveu |
 | Ver o curso em rascunho | Não | Não | Sim | Sim |
@@ -148,7 +148,8 @@ O roadmap não cobria estes casos. Usei a opção mais simples em cada um; mude 
 | Pergunta com minuto de um vídeo que a aula não tem mais | O minuto aparece com "do vídeo anterior", sem link |
 | Trocar o vídeo de uma aula com decisões | Pede confirmação, mesmo que ninguém a tenha começado. Elas deixam de aparecer, porque os minutos mudam; voltam se o vídeo antigo voltar |
 | Decisão com respostas | Só o minuto pode mudar; pergunta e opções ficam travadas |
-| Semana sem incidente novo | O Início mostra o mais recente que a pessoa não concluiu |
+| Semana sem incidente novo | O Início mostra o mais recente em que a pessoa não respondeu |
+| Palpite enviado no domingo e recebido na segunda-feira | Não é gravado: vale o que já havia ou, sem nenhum, o diagnóstico passa a ser definitivo |
 | Incidente com data futura | Página não encontrada, também para admin |
 | Curso relacionado que não está publicado | O link não aparece no incidente |
 | Primeiro acesso adiado ou incompleto | Nada fica bloqueado; o Início mostra um aviso, que a pessoa pode dispensar |

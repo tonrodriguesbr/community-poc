@@ -7,7 +7,7 @@ class PracticeTest < ActiveSupport::TestCase
 
   setup { travel_to Time.zone.local(2026, 12, 30, 10) }
 
-  test "shows the incident of this week with where the person is, even when finished" do
+  test "shows the incident of this week with where the person is, even with the guess given" do
     incident = create_incident
     create_incident(published_on: MONDAY - 7)
     assert_equal Practice::WeeklyIncident.new(id: incident.id, title: "Checkout lento", this_week: true,
@@ -16,8 +16,8 @@ class PracticeTest < ActiveSupport::TestCase
     open_clue(ANA, incident.clues.first)
     assert_equal :investigating, Practice.weekly_incident(ANA).state
 
-    diagnose(ANA, incident, incident.causes.first)
-    assert_equal [ incident.id, :diagnosed ], Practice.weekly_incident(ANA).then { [ it.id, it.state ] }
+    guess(ANA, incident, incident.causes.first)
+    assert_equal [ incident.id, :guessed ], Practice.weekly_incident(ANA).then { [ it.id, it.state ] }
     assert_equal :not_started, Practice.weekly_incident(BETO).state
   end
 
@@ -65,7 +65,7 @@ class PracticeTest < ActiveSupport::TestCase
     assert_equal [ next_week.id, true ], shown_to(ANA)
   end
 
-  test "in a week without one, shows the newest the person has not finished, as of another week" do
+  test "in a week without one, shows the newest the person has not answered, as of another week" do
     newest, oldest = create_incident(published_on: MONDAY - 7), create_incident(published_on: MONDAY - 14)
     assert_equal [ newest.id, false ], shown_to(ANA)
 
@@ -83,7 +83,7 @@ class PracticeTest < ActiveSupport::TestCase
     assert_nil Practice.weekly_incident(ANA)
   end
 
-  test "comes first for who has less than 1 hour, until finished" do
+  test "comes first for who has less than 1 hour, until the guess" do
     incident = create_incident
 
     with_preferences(ANA, weekly_time: "under_1h") do
@@ -93,8 +93,11 @@ class PracticeTest < ActiveSupport::TestCase
       open_clue(ANA, incident.clues.first)
       assert Practice.weekly_incident(ANA).comes_first
 
-      diagnose(ANA, incident, incident.causes.first)
+      assert Practice.weekly_incident(ANA).pending?
+
+      guess(ANA, incident, incident.causes.first)
       assert_not Practice.weekly_incident(ANA).comes_first
+      assert_not Practice.weekly_incident(ANA).pending?
     end
   end
 

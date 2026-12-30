@@ -4,6 +4,7 @@ module IncidentFactory
   BETO = 2
 
   MONDAY = Date.new(2026, 12, 28)
+  NEXT_MONDAY = MONDAY + 7
 
   private
     # clues: a posição de cada pista, que é o dia dela. causes: quantas são. actual: a posição de cada causa real.
@@ -20,6 +21,8 @@ module IncidentFactory
     def investigation_of(user_id, incident) = Practice::Investigation.of(user_id:, incident_id: incident.id)
 
     def open_clue(user_id, clue) = Practice::Investigation.open_clue(clue.id, user_id:)
+
+    def guess(user_id, incident, cause) = Practice::Investigation.guess(incident.id, user_id:, cause_id: cause&.id)
 
     def diagnose(user_id, incident, cause) = Practice::Investigation.diagnose(incident.id, user_id:, cause_id: cause&.id)
 end

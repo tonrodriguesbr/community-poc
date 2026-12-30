@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -230,9 +230,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_120000) do
     t.datetime "diagnosed_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "first_cause_id"
+    t.datetime "result_seen_at"
     t.index ["cause_id"], name: "index_practice_investigations_on_cause_id"
+    t.index ["first_cause_id"], name: "index_practice_investigations_on_first_cause_id"
     t.index ["incident_id", "user_id"], name: "index_practice_investigations_on_incident_id_and_user_id", unique: true
     t.check_constraint "(cause_id IS NULL) = (diagnosed_at IS NULL)", name: "practice_investigations_diagnosis_complete"
+    t.check_constraint "(first_cause_id IS NULL) = (cause_id IS NULL)", name: "practice_investigations_first_cause_kept"
   end
 
   add_foreign_key "community_answers", "community_questions", column: "question_id", on_delete: :cascade
@@ -253,5 +257,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_120000) do
   add_foreign_key "practice_clue_openings", "practice_investigations", column: "investigation_id"
   add_foreign_key "practice_clues", "practice_incidents", column: "incident_id"
   add_foreign_key "practice_investigations", "practice_causes", column: "cause_id"
+  add_foreign_key "practice_investigations", "practice_causes", column: "first_cause_id"
   add_foreign_key "practice_investigations", "practice_incidents", column: "incident_id"
 end

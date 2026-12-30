@@ -123,12 +123,12 @@ Dentro de cada motivo, vem primeiro a da atividade mais recente. Uma conversa ap
 - **O que fica de fora:** nos outros motivos, as conversas que a pessoa começou e as que já respondeu. Em "pode ajudar", também as resolvidas.
 - **Nenhuma conversa, ou a comunidade fora do ar:** o bloco não aparece.
 
-Para quem disse ter menos de 1 hora por semana, o incidente é a ação principal: vem em primeiro lugar, mesmo com um curso em andamento, até a pessoa concluí-lo. Os cursos sugeridos começam pelos assuntos que a pessoa quer aprender e, dentro de cada grupo, seguem a ordem do catálogo; um curso sem assunto vem depois. Sem essas respostas, vale a ordem padrão.
+Para quem disse ter menos de 1 hora por semana, o incidente é a ação principal: vem em primeiro lugar, mesmo com um curso em andamento, até a pessoa dar o palpite. Os cursos sugeridos começam pelos assuntos que a pessoa quer aprender e, dentro de cada grupo, seguem a ordem do catálogo; um curso sem assunto vem depois. Sem essas respostas, vale a ordem padrão.
 
-O incidente mostrado é o desta semana, mesmo que a pessoa já tenha concluído. Se a semana não tiver um, é o mais recente que ela ainda não concluiu, identificado como de outra semana.
+O incidente mostrado é o desta semana, mesmo que a pessoa já tenha dado o palpite. Se a semana não tiver um, é o mais recente em que ela ainda não respondeu, identificado como de outra semana.
 
 - **Continuar:** com vários cursos em andamento, aparece só o de atividade mais recente, seja matrícula, posição salva ou aula concluída. O minuto aparece quando há um salvo. "Aula 2 de 4" é o lugar da aula entre as ativas do curso, com um segmento por aula ou, com mais de 12, uma barra só.
-- **Incidente:** durante a semana dele, diz quantas pistas já saíram, quantas a pessoa abriu e o dia da próxima. Nada diz que ela perdeu um dia. No de outra semana, diz quantas ela abriu e se falta o diagnóstico.
+- **Incidente:** durante a semana dele, diz quantas pistas já saíram, quantas a pessoa abriu e o dia da próxima ou, com o palpite dado, que dá para trocá-lo até domingo. Nada diz que ela perdeu um dia. No de outra semana, diz quantas ela abriu e se falta o diagnóstico.
 - **Conversas:** cada uma mostra quantas respostas tem.
 
 ### Mapa de contribuições
@@ -141,7 +141,7 @@ Um quadradinho por dia, da segunda-feira de 52 semanas atrás até hoje, em colu
 | Decisão no vídeo respondida | O da resposta | Uma por decisão. Pular não conta |
 | Conversa ou pergunta de aula aberta | O em que foi aberta | Uma. Editar o texto ou aceitar uma resposta não conta |
 | Dúvida respondida: a conversa de outra pessoa | O da resposta | Uma por conversa e por dia. Responder na própria conversa não conta |
-| Incidente | O em que a pessoa abriu uma pista ou deu o diagnóstico | Uma por incidente e por dia. No dia do diagnóstico, aparece como diagnosticado, e não como investigado |
+| Incidente | O em que a pessoa abriu uma pista, deu o primeiro palpite ou o diagnóstico | Uma por incidente e por dia. No dia do primeiro palpite ou do diagnóstico, aparece como diagnosticado, e não como investigado. Só trocar o palpite não conta |
 
 Assistir a uma parte de uma aula não conta, e o app não guarda em que dias isso aconteceu.
 
@@ -165,7 +165,7 @@ Ao clicar em um dia, um popover mostra a data e os itens daquele dia, agrupados 
 - **Dia que ainda não chegou, ou que não existe:** 404.
 - **No celular:** cada título ocupa até 2 linhas, para os botões dos dois blocos aparecerem sem rolar em 375x667. O leitor de tela lê o título inteiro.
 - **Sugestões:** até 2 cursos, sem os que a pessoa já faz, concluiu ou ensina. Se não sobrar nenhum, aparece o link para o catálogo.
-- **Destaque:** um só bloco dourado, sempre o primeiro: o de continuar. Sem curso em andamento, ou para quem tem menos de 1 hora, é o do incidente ainda não concluído.
+- **Destaque:** um só bloco dourado, sempre o primeiro: o de continuar. Sem curso em andamento, ou para quem tem menos de 1 hora, é o do incidente ainda sem palpite.
 
 ## 3. Escolher e começar um curso (M1)
 
@@ -353,7 +353,7 @@ Quem abre o endereço do fórum sem ter acesso volta para a página do curso. A 
 
 ## 7. Incidente da semana (M2)
 
-Um caso de produção para investigar em 5 a 10 minutos: "o checkout ficou lento às 14h, sem deploy". A graça é montar o raciocínio, então não há pontos, tempo nem ranking.
+Um caso de produção para investigar ao longo da semana, em poucos minutos por vez: "o checkout ficou lento às 14h, sem deploy". A graça é montar o raciocínio, então não há pontos, tempo nem ranking.
 
 ```mermaid
 flowchart TD
@@ -361,42 +361,49 @@ flowchart TD
     B -->|"não"| C["Login ou cadastro"] --> A
     B -->|"sim"| D{"Já foi publicado?"}
     D -->|"não"| E(["Página não encontrada"])
-    D -->|"sim"| F{"Já deu o diagnóstico?"}
-    F -->|"sim"| R
-    F -->|"não"| G["Situação, pistas e causas possíveis"]
+    D -->|"sim"| F{"A semana dele acabou?"}
 
-    G --> H["Abre uma pista que já saiu"]
+    F -->|"não"| G["Situação, pistas que já saíram e causas possíveis"]
+    G --> H["Abre uma pista"]
     H --> I["Registra a pista e mostra o conteúdo"] --> G
-    G -->|"sai da página"| J(["Retoma depois, com as pistas já abertas"])
-    G --> K["Escolhe uma causa"]
-    K --> L{"Confirma? Não dá para trocar"}
-    L -->|"não"| G
-    L -->|"sim"| M["Grava o diagnóstico"]
-    M --> R["Causa real, explicação e todas as pistas"]
-    R --> S["O que os outros escolheram e abriram"]
+    G --> K["Dá ou troca o palpite"]
+    K --> P["Grava o palpite atual e o primeiro"] --> G
+    G -->|"sai da página"| J(["Volta outro dia, com pistas novas"])
+
+    F -->|"sim"| Q{"Já respondeu?"}
+    Q -->|"sim"| R
+    Q -->|"não"| U["As 5 pistas e as causas possíveis"]
+    U --> L{"Confirma? Não dá para trocar"}
+    L -->|"não"| U
+    L -->|"sim"| M["Grava o diagnóstico"] --> R
+
+    R["Causa real, explicação e todas as pistas"] --> S["O que os outros escolheram e abriram, e quantos mudaram de ideia"]
     S --> T(["Curso relacionado, se houver"])
 
     classDef tela fill:#f3f1eb,stroke:#0f1114,color:#0f1114
     classDef sistema fill:#2747d6,stroke:#2747d6,color:#f3f1eb
     classDef fim fill:#c2a060,stroke:#0f1114,color:#0f1114
     classDef erro fill:#b80f14,stroke:#b80f14,color:#f3f1eb
-    class C,G,H,K,R,S tela
-    class I,M sistema
+    class C,G,H,K,R,S,U tela
+    class I,M,P sistema
     class J,T fim
     class E erro
 ```
 
 - **Quem participa:** todo membro com conta, sem matrícula em curso nenhum.
-- **Quando sai:** um por semana, na segunda-feira, no fuso `America/Sao_Paulo`. Os anteriores continuam disponíveis na página Incidentes, no menu, com o ponto em que a pessoa está em cada um: não começou, investigando ou concluído.
+- **Quando sai:** um por semana, na segunda-feira, no fuso `America/Sao_Paulo`. Os anteriores continuam disponíveis na página Incidentes, no menu, com o ponto em que a pessoa está em cada um: não começou, investigando, palpite dado ou concluído.
 - **Uma pista por dia:** são 5, de segunda a sexta, e saem à meia-noite, no mesmo dia para todos, também para admin. Quem chega depois encontra todas as que já saíram.
 - **Pista que ainda não saiu:** mostra só o dia, "Sai na quinta-feira". O tipo e o título já são uma dica. Pelo endereço, é uma página que não existe.
-- **Pistas:** depois que saem, mostram só o tipo e o título até ser abertas, como `LOG · worker de pagamentos`. A pessoa as abre na ordem que quiser, e dá para diagnosticar sem abrir nenhuma.
+- **Pistas:** depois que saem, mostram só o tipo e o título até ser abertas, como `LOG · worker de pagamentos`. A pessoa as abre na ordem que quiser, e dá para responder sem abrir nenhuma.
 - **Causas possíveis:** de 4 a 6, visíveis desde o início, e só uma é a real.
-- **Confirmação:** uma página à parte mostra a causa escolhida e avisa que não dá para trocar. "Voltar" leva ao caso, com a causa ainda marcada. Só confirmar grava.
-- **Resultado:** mostra quantas pessoas escolheram cada causa e quantas abriram cada pista antes de diagnosticar. O total é de quem concluiu, contando a própria pessoa: `3 DE 8`. Ela vê também a ordem em que abriu as suas.
+- **Palpite:** vale durante a semana, sem página de confirmação, e dá para trocar até domingo, 23:59. Ficam guardados só o primeiro e o atual.
+- **Causa real:** sai na segunda-feira seguinte, à meia-noite. Antes disso, ninguém a vê, nem a explicação, o curso relacionado ou quantas pessoas escolheram cada causa, também quem já deu palpite e o admin.
+- **Palpite que chega depois do fim da semana:** não é gravado. Quem já tinha um vai para o resultado, com ele. Quem não tinha volta ao caso, com a causa ainda marcada e o aviso de que o diagnóstico agora é definitivo.
+- **Quem não deu palpite a tempo:** investiga com as 5 pistas, dá um diagnóstico definitivo e vê o resultado na hora. Uma página à parte mostra a causa escolhida e avisa que não dá para trocar. "Voltar" leva ao caso, com a causa ainda marcada. Só confirmar grava.
+- **Resultado:** mostra quantas pessoas escolheram cada causa, `3 DE 8`, e quantas abriram cada pista antes de ver a resposta. O total é de quem respondeu, contando a própria pessoa. Ela vê também a ordem em que abriu as suas e quantas das que deram palpite na semana mudaram de ideia. Quem voltou ao primeiro palpite não mudou.
+- **Grupo pequeno:** com menos de 5 pessoas, só a escolha dela, a causa real e "Ainda há poucas pessoas para comparar". Com menos de 5 palpites na semana, nada sobre quem mudou.
 - **Errar:** a tela explica o que apontava para a causa real, sem tom de reprovação.
-- **Privacidade:** o resultado traz só contagens, nunca nomes.
-- **Primeira pessoa a concluir:** vê a explicação e o aviso de que ainda não há com quem comparar.
+- **Privacidade:** as contagens nunca trazem nomes.
 
 ## 8. Decida antes de ver (M5)
 

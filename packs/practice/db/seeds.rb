@@ -5,7 +5,8 @@
 # clues tem uma pista por dia, de segunda a sexta, e a que resolve o caso fica para o fim da semana.
 #
 # Em investigations, o que cada membro fictício de Identity fez em cada dia, contado a partir da segunda-feira
-# do incidente: as pistas que abriu e, se escolheu uma, a causa. Os números são as posições nas listas dele.
+# do incidente: as pistas que abriu e, se deu ou trocou o palpite, a causa. Depois do sétimo dia, a causa é um
+# diagnóstico. Os números são as posições nas listas dele.
 # Só entra o que já teria acontecido quando o seed roda.
 incidents = [
   {
@@ -301,8 +302,10 @@ Practice::Incident.transaction do
         end
         next unless cause
 
-        investigation.update!(cause: incident.causes[cause - 1],
-          diagnosed_at: investigation.diagnosed_at || moment.(day, person, clues.size))
+        cause = incident.causes[cause - 1]
+        at = investigation.diagnosed_at || moment.(day, person, clues.size)
+        investigation.update!(cause:, first_cause: investigation.first_cause || cause, diagnosed_at: at,
+          result_seen_at: (at if at >= incident.closes_at))
       end
     end
   end

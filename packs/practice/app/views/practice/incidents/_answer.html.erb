@@ -1,0 +1,32 @@
+<%# locals: (investigation:, cause_id: nil, focus: false) -%>
+<%# As causas possíveis. Na semana, o botão grava o palpite, que dá para trocar; depois dela, só leva à página de
+    confirmação do diagnóstico. -%>
+<% cause_error = investigation.errors[:cause].first %>
+<% late_or_early = investigation.errors[:base].first %>
+<% guess = investigation.guessed_cause %>
+<% marked = (cause_id || guess&.id).to_s %>
+<% options = investigation.options %>
+<% focused = (options.find { it.id.to_s == marked } || options.first if investigation.errors.any?) %>
+<% form = investigation.week_over? ? { url: new_incident_diagnosis_path(investigation.incident_id), method: :get } : { url: incident_guess_path(investigation.incident_id) } %>
+<%= form_with **form, id: "answer", class: "diagnosis" do %>
+  <%= render "ui/notice", message: late_or_early if late_or_early %>
+  <%= tag.fieldset class: "causes", aria: { describedby: ("cause_error" if cause_error) } do %>
+    <legend class="incident__heading">O que causou o problema?</legend>
+    <%= tag.p cause_error, id: "cause_error", class: "field__error causes__error", role: "alert" if cause_error %>
+    <% options.each do |option| %>
+      <label class="causes__option">
+        <%= radio_button_tag :cause_id, option.id, option.id.to_s == marked, autofocus: option == focused %>
+        <span><%= option.description %></span>
+      </label>
+    <% end %>
+  <% end %>
+  <% if investigation.week_over? %>
+    <%= render "ui/button", label: "Dar o diagnóstico" %>
+  <% else %>
+    <%= tag.p class: "diagnosis__note", tabindex: (-1 if focus), autofocus: focus do %>
+      <% if guess %><strong>Seu palpite: <%= guess.description %>.</strong> Dá para trocar até domingo.<% else %>É um palpite: dá para trocar até domingo.<% end %>
+      A causa real sai na <%= l investigation.revealed_on, format: :long_day %>.
+    <% end %>
+    <%= render "ui/button", label: guess ? "Trocar palpite" : "Dar palpite" %>
+  <% end %>
+<% end %>

@@ -8,4 +8,5 @@ pt-BR:
     states:
       not_started: Não começou
       investigating: Investigando
+      guessed: Palpite dado
       diagnosed: Concluído

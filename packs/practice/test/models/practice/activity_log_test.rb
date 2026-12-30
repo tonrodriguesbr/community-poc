@@ -21,26 +21,35 @@ class Practice::ActivityLogTest < ActiveSupport::TestCase
     assert_equal [ Practice::Activity.new(kind: :investigated_incident, incident_id: @incident.id, title: "Checkout lento") ], list(thursday)
   end
 
-  test "clues and diagnosis in the same day count once, as a diagnosis" do
+  test "clues and guess in the same day count once, as a diagnosis" do
     open_clue(ANA, @incident.clues.first)
-    diagnose(ANA, @incident, @incident.causes.first)
+    guess(ANA, @incident, @incident.causes.first)
 
     assert_equal({ MONDAY => 1 }, counts)
     assert_equal [ :diagnosed_incident ], list(MONDAY).map(&:kind)
   end
 
-  test "clues in one day and diagnosis in the next count one in each, in São Paulo" do
+  test "clues in one day and the guess in the next count one in each, in São Paulo" do
     travel_to(at(MONDAY, 23, 59)) { open_clue(ANA, @incident.clues.first) }
-    travel_to(at(TUESDAY, 0, 1)) { diagnose(ANA, @incident, @incident.causes.first) }
+    travel_to(at(TUESDAY, 0, 1)) { guess(ANA, @incident, @incident.causes.first) }
 
     assert_equal({ MONDAY => 1, TUESDAY => 1 }, counts)
     assert_equal %i[ investigated_incident diagnosed_incident ], [ MONDAY, TUESDAY ].flat_map { list(it) }.map(&:kind)
   end
 
-  test "a diagnosis without any clue counts" do
-    diagnose(ANA, @incident, @incident.causes.first)
+  test "a guess without any clue counts" do
+    guess(ANA, @incident, @incident.causes.first)
 
     assert_equal({ MONDAY => 1 }, counts)
+  end
+
+  test "a clue opened after the guess counts in its day, and changing the guess does not" do
+    guess(ANA, @incident, @incident.causes.first)
+    travel_to(at(TUESDAY, 10)) { open_clue(ANA, @incident.clues.first) }
+    travel_to(at(MONDAY + 3, 10)) { guess(ANA, @incident, @incident.causes.second) }
+
+    assert_equal({ MONDAY => 1, TUESDAY => 1 }, counts)
+    assert_equal %i[ diagnosed_incident investigated_incident ], [ MONDAY, TUESDAY ].flat_map { list(it) }.map(&:kind)
   end
 
   test "each incident of the day counts, as it was worked on" do
@@ -66,7 +75,7 @@ class Practice::ActivityLogTest < ActiveSupport::TestCase
 
   test "each person has only their own" do
     open_clue(ANA, @incident.clues.first)
-    diagnose(BETO, @incident, @incident.causes.first)
+    guess(BETO, @incident, @incident.causes.first)
 
     assert_equal [ [ :investigated_incident ], [ :diagnosed_incident ], [] ], [ ANA, BETO, 99 ].map { |id| list(MONDAY, user_id: id).map(&:kind) }
     assert_equal [ { MONDAY => 1 }, { MONDAY => 1 }, {} ], [ ANA, BETO, 99 ].map { counts(it) }

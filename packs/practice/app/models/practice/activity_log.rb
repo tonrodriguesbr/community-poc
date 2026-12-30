@@ -1,6 +1,6 @@
 module Practice
   # Os incidentes em que uma pessoa trabalhou em alguns dias, no fuso do app: cada um conta uma vez por dia
-  # em que ela abriu uma pista ou deu o diagnóstico. A contagem e a lista saem das mesmas entradas.
+  # em que ela abriu uma pista ou respondeu: o primeiro palpite ou o diagnóstico. A contagem e a lista saem das mesmas entradas.
   class ActivityLog
     Entry = Data.define(:kind, :incident_id, :date)
 
@@ -20,7 +20,7 @@ module Practice
     end
 
     private
-      # No dia do diagnóstico, as pistas fazem parte dele.
+      # No dia do primeiro palpite ou do diagnóstico, as pistas fazem parte dele. Trocar o palpite não conta.
       def entries
         @entries ||= begin
           diagnosed = entries_of(:diagnosed_incident, investigations.where(diagnosed_at: @period).order(:diagnosed_at).pluck(:incident_id, :diagnosed_at))

@@ -340,7 +340,7 @@ Entra entre o M5 e o M6.
 
 Entra entre a página da aula e o M6. Os fluxos em `docs/fluxos` mudam junto com o código.
 
-Hoje todas as pistas saem de uma vez, e cada pessoa vê a causa real logo depois do próprio diagnóstico. Com uma pista por dia, todos têm a mesma informação ao mesmo tempo, e os membros podem se ajudar durante a semana.
+Até aqui, todas as pistas saíam de uma vez, e cada pessoa via a causa real logo depois do próprio diagnóstico. Com uma pista por dia, todos têm a mesma informação ao mesmo tempo, e os membros podem se ajudar durante a semana.
 
 **1. Pistas por dia**
 
@@ -350,10 +350,10 @@ Hoje todas as pistas saem de uma vez, e cada pessoa vê a causa real logo depois
 
 **2. Palpite e causa real na segunda-feira**
 
-- [ ] Durante a semana, o diagnóstico é um palpite, que a pessoa pode trocar até domingo
-- [ ] Na segunda-feira seguinte, os palpites travam, e quem participou vê a causa real, a explicação e quantas pessoas mudaram de palpite
+- [x] Durante a semana, o diagnóstico é um palpite, que a pessoa pode trocar até domingo
+- [x] Na segunda-feira seguinte, os palpites travam, e quem participou vê a causa real, a explicação e quantas pessoas mudaram de palpite
 - [ ] O Início avisa quem participou que a causa saiu
-- [ ] Quem não deu palpite a tempo investiga o caso como hoje: todas as pistas, um diagnóstico definitivo e a resposta na hora
+- [x] Quem não deu palpite a tempo investiga o caso como hoje: todas as pistas, um diagnóstico definitivo e a resposta na hora
 
 **3. Quadro de evidências**
 

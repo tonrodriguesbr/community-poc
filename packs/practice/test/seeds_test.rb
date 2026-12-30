@@ -58,12 +58,12 @@ class Practice::SeedsTest < ActiveSupport::TestCase
     members = MEMBERS.map { Identity.profile_by_email(it).id }
 
     assert_equal members.sort, Practice::Investigation.distinct.pluck(:user_id).sort
-    Practice::Incident.find_each { assert_operator it.investigations.diagnosed.count, :>=, 5 }
+    Practice::Incident.find_each { assert_operator it.investigations.answered.count, :>=, 5 }
   end
 
   test "running again, this week or later, changes nothing" do
     person = 1_000_000
-    incident = Practice::Incident.first
+    incident = Practice::Incident.order(:published_on).first
     Practice::Investigation.diagnose(incident.id, user_id: person, cause_id: incident.causes.first.id)
     before = snapshot
 

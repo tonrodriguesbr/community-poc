@@ -184,9 +184,23 @@ label.causes__option:has(:checked) {
   background: var(--blue);
 }
 
-.incident__alone {
-  margin-bottom: 16px;
+.incident__note,
+.diagnosis__note {
   font-size: 15px;
+}
+
+.incident__heading + .incident__note {
+  margin-bottom: 16px;
+}
+
+.choices + .incident__note,
+.causes + .incident__note {
+  margin-top: 16px;
+}
+
+.diagnosis__note strong {
+  color: var(--paper);
+  font-weight: 600;
 }
 
 .actual-cause {
