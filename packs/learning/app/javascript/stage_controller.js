@@ -22,6 +22,9 @@ export default class extends Controller {
     // O aviso de sessão aparece, e a página muda de largura, sem nenhum evento de janela.
     this.resizes = new ResizeObserver(() => this.update())
     for (const target of [ ...this.placeTargets, this.noticeTarget ]) this.resizes.observe(target)
+
+    // Ao voltar pelo navegador, o Turbo mostra a página guardada, talvez de antes da última escolha.
+    if (this.hasToggleTarget) this.hideLessons(document.cookie.includes(`${HIDDEN_COOKIE}=1`))
   }
 
   disconnect() {
@@ -39,13 +42,18 @@ export default class extends Controller {
 
   // "Esconder aulas" e "Mostrar aulas". Se o navegador não guarda cookies, vale só nesta página.
   toggleLessons() {
-    const hidden = this.element.classList.toggle("lesson--wide")
-    this.toggleTarget.textContent = hidden ? "Mostrar aulas" : "Esconder aulas"
-    this.toggleTarget.ariaExpanded = !hidden
+    const hidden = !this.element.classList.contains("lesson--wide")
+    this.hideLessons(hidden)
     document.cookie = `${HIDDEN_COOKIE}=1; path=/; samesite=lax; max-age=${hidden ? YEAR : 0}`
 
     window.scrollTo({ top: 0 })
     this.update()
+  }
+
+  hideLessons(hidden) {
+    this.element.classList.toggle("lesson--wide", hidden)
+    this.toggleTarget.textContent = hidden ? "Mostrar aulas" : "Esconder aulas"
+    this.toggleTarget.ariaExpanded = !hidden
   }
 
   // "Voltar ao vídeo grande".
