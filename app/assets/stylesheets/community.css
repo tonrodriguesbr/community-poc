@@ -25,13 +25,6 @@
   }
 }
 
-.community__list {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
-  align-content: start;
-}
-
 .community__title {
   color: var(--paper);
   font-size: 21px;
@@ -100,11 +93,6 @@
 
 .questions__item:hover {
   background: var(--ink-3);
-}
-
-.questions__item:has([aria-current]) {
-  background: var(--blue);
-  color: var(--paper);
 }
 
 .questions__meta,
@@ -199,10 +187,6 @@
   border: 1px solid var(--mist-2);
 }
 
-.questions__item:has([aria-current]) :is(.person__initials, .person__instructor) {
-  border-color: currentColor;
-}
-
 /* A discussão na página da aula. */
 .discussion {
   display: grid;
@@ -221,34 +205,97 @@
   letter-spacing: -.02em;
 }
 
-/* O bloco que se atualiza e o formulário. */
+/* Os blocos que se atualizam e o formulário. */
 .live {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
 }
 
+/* A página de uma conversa. */
 .conversation {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
-  align-content: start;
-  align-self: start;
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.conversation__back {
+  display: inline-flex;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.conversation__block {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+
+.conversation__block:empty {
+  display: none;
+}
+
+/* O que a pessoa publicou: em um bloco e com o texto maior, para não parecer uma resposta. */
+.conversation__question {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
   padding: 24px 20px;
   border: var(--border-dark);
   background: var(--ink-2);
 }
 
-.conversation__block,
-.conversation__answers {
+.conversation__question .message {
+  gap: 20px;
+}
+
+.conversation__question .markdown {
+  gap: 20px;
+  font-size: 19px;
+  line-height: 1.5;
+}
+
+/* Com letra maior, a largura do bloco já fica abaixo de 72 letras por linha. */
+.conversation__question .markdown > :not(pre) {
+  max-width: none;
+}
+
+/* O código não cresce com o texto. */
+.conversation__question .markdown pre {
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.conversation__about {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  font-size: 14px;
+}
+
+/* Começa baixo, para as respostas ficarem perto, e cresce com o texto. */
+.reply,
+.reply .field {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
+  gap: 8px;
+}
+
+.reply .field__input {
+  min-height: 76px;
+  field-sizing: content;
+}
+
+.reply .button {
+  justify-self: start;
+  margin-top: 4px;
 }
 
 .conversation__answers {
-  padding-top: 24px;
-  border-top: var(--border-dark);
+  padding-top: 16px;
 }
 
 .conversation__heading {
@@ -258,10 +305,12 @@
   line-height: 1.4;
 }
 
+.conversation__answers .conversation__heading {
+  padding-bottom: 16px;
+  border-bottom: var(--border-dark);
+}
+
 .answers {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 24px;
   padding: 0;
   list-style: none;
 }
@@ -279,7 +328,7 @@
 }
 
 .answers__item .controls {
-  margin-top: 16px;
+  margin-top: 12px;
 }
 
 .controls__accepted {
@@ -288,9 +337,57 @@
   color: var(--paper);
 }
 
+/* Uma resposta: sem bloco, com as iniciais menores e o texto recuado para depois delas. */
 .answers__item {
-  padding-bottom: 24px;
+  --indent: 44px;
+  padding: 20px 0;
   border-bottom: var(--border-dark);
+}
+
+/* Sem bloco, o contorno encostaria no texto. */
+.answers__item:focus-visible {
+  outline-offset: 8px;
+}
+
+.answers__item .message {
+  gap: 8px;
+}
+
+.answers__item .message__header {
+  display: grid;
+  gap: 0;
+}
+
+.answers__item :is(.message__header > .label, .markdown, .controls) {
+  margin-left: var(--indent);
+}
+
+.answers__item .person {
+  align-items: start;
+}
+
+.answers__item .person__initials {
+  width: 32px;
+  height: 32px;
+  font-size: 12px;
+}
+
+/* Nome e o que a pessoa faz em uma linha só. */
+.answers__item .person__lines {
+  display: block;
+}
+
+.answers__item .person__headline::before {
+  content: "· ";
+}
+
+/* Aqui o fundo já é o da página. */
+.answers__item .markdown code {
+  background: var(--ink-2);
+}
+
+.answers__item .markdown pre {
+  background: var(--ink-2);
 }
 
 .conversation__title {
@@ -298,13 +395,6 @@
   font-size: 21px;
   line-height: 1.2;
   letter-spacing: -.02em;
-}
-
-.conversation__top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
 }
 
 /* O minuto do vídeo: em uma pergunta, e no formulário dela. A etiqueta está em ui.css. */
@@ -328,12 +418,6 @@
 .minute__old .minute__label {
   border-color: var(--mist-2);
   color: var(--mist);
-}
-
-/* Na conversa aberta, sobre o bloco azul, o cinza não teria contraste. */
-.questions__item:has([aria-current]) :is(.minute__old, .minute__old .minute__label) {
-  border-color: currentColor;
-  color: inherit;
 }
 
 .message {
@@ -385,19 +469,45 @@
   gap: 16px;
 }
 
-@media (min-width: 1000px) {
-  .community--open {
-    grid-template-columns: minmax(0, 400px) minmax(0, 1fr);
-    gap: 48px;
+@media (min-width: 800px) {
+  .conversation__question {
+    padding: 32px;
   }
 
-  /* A conversa vem antes no HTML, e aqui fica à direita. */
-  .community--open .conversation {
-    grid-area: 1 / 2;
-    padding: 28px 24px;
+  .conversation__question .markdown {
+    font-size: 22px;
+    line-height: 1.45;
   }
 
-  .community--open .community__list {
-    grid-area: 1 / 1;
+  /* A dica e o botão dividem a linha abaixo do campo. */
+  .reply {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 24px;
+  }
+
+  .reply .field {
+    display: contents;
+  }
+
+  .reply .field > :not(.field__hint) {
+    grid-column: 1 / -1;
+  }
+
+  .reply .button {
+    margin-top: 0;
+  }
+
+  .answers__item {
+    --indent: 48px;
+    padding: 24px 0;
+  }
+
+  .answers__item .person {
+    gap: 16px;
+    align-items: center;
+  }
+
+  .answers__item .message__header {
+    display: flex;
   }
 }

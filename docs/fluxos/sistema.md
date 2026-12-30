@@ -385,7 +385,7 @@ sequenceDiagram
         C-->>B: Resposta publicada
         C-->>A: Aviso de que algo mudou, sem conteúdo
         A->>C: Busca as respostas com a própria sessão
-        C-->>A: Só o bloco das respostas
+        C-->>A: Só os blocos da pergunta e das respostas
     else Community falha
         C-->>A: Aviso: discussão indisponível
         Note over A,L: O vídeo e o progresso continuam
@@ -411,13 +411,13 @@ No espaço geral, a página é de `Community`, sem Turbo Frame nem chamada a `co
 **Tempo real:**
 
 - **Conexão:** `ApplicationCable::Connection`, na aplicação, só aceita quem tem sessão. O canal é o `Turbo::StreamsChannel`, do `turbo-rails`, com nome assinado pelo servidor.
-- **Aviso:** sai depois do commit de qualquer mudança: resposta nova, texto editado, resposta aceita ou algo apagado. Leva só o ID do bloco a atualizar. Se o envio falhar, a resposta continua gravada, e o erro vai para o log.
-- **Busca:** a página pede o bloco quando recebe o aviso, quando a conexão abre, cai ou é recusada e quando a aba volta a ficar visível, porque o canal não guarda o que saiu enquanto ela estava fora. O formulário fica fora do bloco, para o texto e o foco não mudarem.
+- **Aviso:** sai depois do commit de qualquer mudança: resposta nova, texto editado, resposta aceita ou algo apagado. Leva só o ID da conversa. Se o envio falhar, a resposta continua gravada, e o erro vai para o log.
+- **Busca:** a página pede os blocos quando recebe o aviso, quando a conexão abre, cai ou é recusada e quando a aba volta a ficar visível, porque o canal não guarda o que saiu enquanto ela estava fora. São dois, o da conversa e o das respostas, cada um com o próprio pedido. O formulário fica entre eles, fora de ambos, para o texto e o foco não mudarem.
 - **Ordem das travas:** quem aceita ou apaga uma resposta trava antes a conversa, como quem a apaga. Em ordens diferentes, duas ações ao mesmo tempo ficariam uma à espera da outra. Quem chega depois de a conversa ser apagada recebe 404.
 - **Na aula:** a lista de perguntas assina o canal da aula, e a pergunta aberta, o dela. Toda mudança em uma pergunta avisa os dois.
 - **Erro na busca:** o que estava à vista fica. Na abertura da aula, ou em um clique, o espaço da discussão mostra "A discussão não está disponível agora."
 - **Acesso perdido com a discussão aberta:** a busca responde 403 com o aviso, no lugar das perguntas e das respostas.
-- **Conversa apagada:** a busca responde 404 com o aviso, que entra no lugar do bloco.
+- **Conversa apagada:** a busca responde 404 com o aviso, que entra no lugar da conversa. O bloco das respostas fica vazio.
 - **Sessão:** nem a busca nem a conexão renovam os 7 dias. Sem sessão, a página mantém as respostas e o texto e mostra um aviso.
 - **Cookies trocados com a página aberta:** com sessão válida, um envio recusado pelo código do formulário volta com um código novo, e a página envia de novo, sem perder o texto.
 - **Um só processo:** o adaptador é o `async`, em memória.

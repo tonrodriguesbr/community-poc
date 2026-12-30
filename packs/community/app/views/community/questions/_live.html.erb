@@ -1,6 +1,6 @@
 <%# locals: (stream:, url:) -%>
-<%# A parte da página que acompanha o que muda no servidor: um bloco, que se busca de novo no endereço url
-    quando o canal stream avisa, e um formulário, que fica fora dele. -%>
+<%# A parte da página que acompanha o que muda no servidor: os blocos, que se buscam de novo no endereço url
+    quando o canal stream avisa, e um formulário, que fica fora deles. -%>
 <%= tag.div class: "live", data: {
       controller: "community--conversation",
       community__conversation_focus_value: flash[:focus],

@@ -1,0 +1,16 @@
+<%# locals: (question:, authors:, focus: nil, toggled: nil) -%>
+<%# O foco vai para a resposta focus ou para o botão da resposta toggled. -%>
+<section class="conversation__answers" aria-labelledby="answers_title">
+  <%= content_tag in_lesson? ? :h4 : :h2, id: "answers_title", class: "conversation__heading" do %>
+    <%= question.answers.empty? ? "Ninguém respondeu ainda" : t("community.answers", count: question.answers.size) %>
+  <% end %>
+  <%# O leitor de tela anuncia só o que entra na lista. %>
+  <ol id="answers" class="answers" aria-live="polite">
+    <% question.answers.each do |answer| %>
+      <%= tag.li id: answer.dom_id, class: "answers__item", tabindex: -1, autofocus: answer == focus do %>
+        <%= render "community/questions/message", message: answer, question:, author: authors[answer.user_id] %>
+        <%= render "community/answers/controls", question:, answer:, focus: answer == toggled %>
+      <% end %>
+    <% end %>
+  </ol>
+</section>

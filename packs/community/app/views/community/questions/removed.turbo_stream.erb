@@ -1,3 +1,4 @@
 <%= turbo_stream.update conversation_block_id do %>
   <%= render "community/questions/removed", focus: true, answer: @removed_answer %>
 <% end %>
+<%= turbo_stream.remove answers_block_id %>

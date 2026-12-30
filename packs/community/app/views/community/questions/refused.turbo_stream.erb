@@ -1,3 +1,4 @@
 <%= turbo_stream.update @lesson ? lesson_list_block_id : conversation_block_id do %>
   <%= render "community/questions/refused", focus: true %>
 <% end %>
+<%= turbo_stream.remove answers_block_id unless @lesson %>

@@ -1,0 +1,4 @@
+<%# locals: (question:, authors:) -%>
+<%= render layout: "community/questions/block", locals: { id: answers_block_id(question) } do %>
+  <%= render "community/answers/list", question:, authors: %>
+<% end %>
