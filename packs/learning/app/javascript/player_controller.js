@@ -511,20 +511,21 @@ export default class extends Controller {
     return this.element.closest(".lesson--small") !== null
   }
 
-  // Com o vídeo pequeno, o que muda abaixo do lugar do grande está acima do que a pessoa lê.
-  steady(change) {
-    const read = this.small && !this.holding && this.readElement
+  // Com o vídeo pequeno, o que muda abaixo do lugar do grande está acima do que a pessoa lê. O que não pode sair do
+  // lugar é `kept` ou, sem ele, o que está no meio da tela.
+  steady(change, kept) {
+    const read = this.small && !this.holding && (kept ?? this.readElement)
     if (!read) return change()
 
     this.holding = true
     this.keepInPlace(read, change, () => { this.holding = false })
   }
 
-  // O que está no meio da tela, na coluna da aula.
+  // O que está no meio da tela, na coluna da aula. "Pular" some ao ser usado, e não serve de referência.
   get readElement() {
     const { left, width } = this.bigVideo.getBoundingClientRect()
     const element = document.elementFromPoint(left + width / 3, window.innerHeight / 2)
-    return element?.closest(".lesson__content *")
+    return element?.closest(".lesson__content *:not(.decision__resume)")
   }
 
   // As decisões: o vídeo para nas pendentes, e a pergunta abre logo abaixo dele. Com o vídeo pequeno, ela fica onde
@@ -551,7 +552,7 @@ export default class extends Controller {
     this.passing.resume()
     this.watching = setInterval(() => this.watch(), WATCH_EVERY)
     // A pessoa tocou o vídeo pelo player, com a pergunta aberta.
-    if (this.stopped) this.stopAtNext(this.putBack())
+    if (this.stopped) this.stopAtNext(this.putBack(this.shownItem))
   }
 
   watch() {
@@ -601,8 +602,10 @@ export default class extends Controller {
 
     if (this.small) {
       stopped.item = decision.element.closest(".decisions__item")
-      stopped.item.classList.add("decisions__item--stopped")
-      this.showStopped()
+      this.steady(() => {
+        stopped.item.classList.add("decisions__item--stopped")
+        this.showStopped()
+      }, this.shownItem)
       if (document.fullscreenElement) await document.exitFullscreen().catch(() => {})
       return
     }
@@ -652,7 +655,7 @@ export default class extends Controller {
 
   // "Pular" e "Continuar". Nenhum fala com o servidor.
   resume() {
-    if (!this.stopped || this.stopAtNext(this.putBack())) return
+    if (!this.stopped || this.stopAtNext(this.putBack(this.shownItem))) return
 
     if (!this.small) this.bigVideo.scrollIntoView({ block: "nearest" })
     this.player.playVideo()
@@ -660,8 +663,16 @@ export default class extends Controller {
     this.playing = setTimeout(() => this.askForTouch(this.moment), PLAY_LIMIT)
   }
 
+  // A decisão em que o vídeo pequeno parou, se alguma parte dela está na tela.
+  get shownItem() {
+    const { item } = this.stopped
+    const { top, bottom } = item?.getBoundingClientRect() ?? {}
+    return top < window.innerHeight && bottom > 0 ? item : undefined
+  }
+
   // A pergunta, ou a divisão que entrou no lugar dela, volta para a lista, se saiu de lá. Devolve o segundo dela.
-  putBack() {
+  // `kept` fica onde está na tela.
+  putBack(kept) {
     const { second, item } = this.stopped
     const element = this.questionTarget.firstElementChild
     // Na lista, só o botão de seguir some.
@@ -674,7 +685,7 @@ export default class extends Controller {
       else this.placeTargets.find(({ dataset }) => dataset.decision === element.id).append(element)
       this.questionTarget.hidden = true
       this.showStopped()
-    })
+    }, kept)
     this.announcementTarget.textContent = ""
     if (hadFocus) this.player.getIframe().focus({ preventScroll: true })
     return second
