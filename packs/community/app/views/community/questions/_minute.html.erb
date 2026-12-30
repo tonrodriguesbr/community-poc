@@ -10,6 +10,7 @@
   <% elsif in_lesson? %>
     <%= tag.button minute, type: "button", class: "label minute__label", aria: { label: "#{minute}, ver este trecho do vídeo" },
           data: { action: "community--discussion#seek", community__discussion_seconds_param: question.video_second,
+                  community__discussion_question_param: question.id,
                   video: question.external_video_id } %>
   <% else %>
     <%= link_to minute, lesson_path(lesson.id, segundo: question.video_second), class: "label minute__label",

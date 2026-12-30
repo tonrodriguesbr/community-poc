@@ -6,7 +6,8 @@
       action: "turbo:before-fetch-response->community--discussion#answer
                turbo:fetch-request-error->community--discussion#fail
                turbo:frame-missing->community--discussion#miss
-               turbo:frame-load->community--discussion#arrive".squish } do %>
+               turbo:frame-load->community--discussion#arrive
+               video:back@document->community--discussion#comeBack".squish } do %>
   <%# O total e o botão são da discussão: só aparecem quando ela os traz. %>
   <header class="discussion__header">
     <div class="discussion__heading">

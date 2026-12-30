@@ -8,6 +8,7 @@
       learning__player_save_url_value: (lesson_position_path(lesson) if enrolled),
       learning__player_complete_url_value: (lesson_completion_path(lesson) if enrolled),
       action: "video:time@document->learning--player#tellTime video:seek@document->learning--player#seek " \
+              "video:moved-on@document->learning--player#forgetBack learning--stage:away@document->learning--player#pause " \
               "turbo:before-visit@document->learning--player#save visibilitychange@document->learning--player#save " \
               "pagehide@window->learning--player#leave pageshow@window->learning--player#restore"
     } do %>
@@ -28,6 +29,10 @@
       <%= render "ui/notice", message: safe_join([ "Não foi possível carregar o vídeo aqui. ",
             link_to("Ver no YouTube", lesson.video_url, target: "_blank", rel: "noopener") ]) %>
     </div>
+
+    <%# O caminho até quem pediu o trecho, com o texto que ele mandou. %>
+    <%= tag.button type: "button", hidden: true, class: "button button--secondary player__back",
+          data: { learning__player_target: "back", action: "learning--player#returnToAsker" } %>
 
     <div class="player__messages" data-learning--stage-target="messages">
       <%= render "learning/lessons/video_messages", lesson:, enrolled: %>

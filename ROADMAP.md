@@ -126,7 +126,8 @@ community-poc/
     │                                # weekly_picks (as do Início),
     │                                # activity_log (o que conta no mapa),
     │                                # no_access. Em javascript/, a conversa
-    │                                # aberta, a discussão da aula, o minuto da
+    │                                # aberta, a discussão da aula e o botão que
+    │                                # pergunta sobre um minuto, o minuto da
     │                                # pergunta e os blocos do fórum
     └── practice/                    # mesma forma: incident, clue, cause,
                                      # investigation, clue_opening, activity_log
@@ -328,7 +329,7 @@ Entra entre o M5 e o M6.
 
 - [x] As perguntas vêm antes do formulário, que só abre para quem vai perguntar
 - [x] No computador, o vídeo fica pequeno ao lado de quem lê e responde
-- [ ] Perguntar a partir do vídeo, com o minuto marcado, e voltar à pergunta depois de ver um trecho
+- [x] Perguntar a partir do vídeo, com o minuto marcado, e voltar à pergunta depois de ver um trecho
 - [ ] Esconder a lista de aulas para aumentar o vídeo
 - [ ] Os textos da discussão seguem as medidas do `DESIGN.md`
 
@@ -531,6 +532,7 @@ Nada aqui está comprometido. Uma ideia só entra em um marco se outra sair ou s
 | 2026-12-30 | Na aula, o vídeo fica pequeno ao lado de quem rola a página, no lugar da lista de aulas. O player nunca sai do lugar no HTML: só o CSS muda, porque mover o `iframe` o recarregaria |
 | 2026-12-30 | A pergunta aberta na aula fica diferente das conversas do fórum e do espaço geral: sem bloco, e com o campo de resposta depois das respostas |
 | 2026-12-30 | Com o vídeo pequeno, a decisão em que ele para fica na lista, com um aviso abaixo do vídeo, para não tirar do lugar quem está lendo |
+| 2026-12-30 | Em tela estreita, o vídeo pausa quando um botão da página leva a pessoa dele para a discussão: tocando fora da tela, ele poderia concluir a aula sem ninguém assistir |
 
 ## Em aberto
 

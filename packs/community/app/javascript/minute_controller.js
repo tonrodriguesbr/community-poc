@@ -15,9 +15,18 @@ export default class extends Controller {
   }
 
   mark() {
-    const { seconds, label, videoId } = this.ask()
-    if (seconds === undefined) return this.refresh()
+    const time = this.ask()
+    if (time.seconds === undefined) return this.refresh()
 
+    this.choose(time)
+  }
+
+  // O minuto que a pessoa viu em "Perguntar sobre".
+  take({ detail }) {
+    this.choose(detail)
+  }
+
+  choose({ seconds, label, videoId }) {
     this.secondTarget.value = seconds
     this.videoTarget.value = videoId
     this.labelTarget.textContent = label

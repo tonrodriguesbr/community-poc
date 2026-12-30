@@ -285,7 +285,11 @@ flowchart TD
 - **Texto não publicado:** "Cancelar" fecha o formulário e guarda o texto e o minuto. Abrir uma pergunta também: na volta à lista, o formulário está como a pessoa o deixou. Recarregar ou sair da aula apaga o texto.
 - **Tudo o mais é como no [espaço geral](#9-conversar-no-espaço-geral-m3):** texto, ordem, tempo real, resposta aceita, editar e apagar.
 - **Marcar o minuto:** um botão pega o segundo em que o vídeo está, com "Tirar" para desfazer, no lugar do botão. O vídeo continua, e o minuto marcado não muda. Depois do fim, vale 2 segundos antes dele. Sem vídeo, o botão não aparece.
+- **Perguntar a partir do vídeo:** "Perguntar sobre 6:34", junto de "Concluir aula", acompanha o vídeo e leva ao formulário aberto, com esse minuto marcado. Se havia um minuto, ele muda, e o texto fica. Com uma pergunta aberta, a lista volta. Sem vídeo ou sem a discussão, o botão não aparece.
+- **Resposta ou edição não enviada:** "Perguntar sobre" não a apaga. A página vai até ela e pede para enviar ou apagar o texto antes.
 - **Clicar em `12:34`:** o vídeo toca daquele ponto e fica à vista. Com o vídeo pequeno, a página não se move, e os avisos do player aparecem abaixo dele. Vale como avançar à mão: a posição passa a ser salva dali.
+- **Voltar à pergunta:** se a página precisou rolar até o vídeo, um botão abaixo dele leva de volta à pergunta ou, se o minuto era da lista, à mesma pergunta nela. O botão some depois de usado, ou quando a pessoa abre outra coisa na discussão. O minuto de uma decisão não o oferece.
+- **O vídeo pausa se for sair da tela:** com "Perguntar sobre" e "Voltar à pergunta", ele só continua se ficar pequeno ao lado. Pausado, não salva um ponto novo nem conclui a aula.
 - **Voltar para onde estava:** abaixo do vídeo aparece "Você estava em 40:00", com "Voltar para lá", enquanto a página está aberta. Quem sai sem voltar retoma do trecho que viu. Um salto de menos de 30 segundos não mostra o atalho.
 - **Vídeo que termina logo depois de um salto:** com menos de 1 minuto assistido, não conclui a aula nem volta a posição ao início. A conta continua se a pessoa sair e voltar à aula no mesmo navegador.
 - **O navegador não deixou tocar:** depois de 3 segundos, a página pede um toque no vídeo, que abre no mesmo minuto.

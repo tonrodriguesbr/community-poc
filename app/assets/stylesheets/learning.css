@@ -383,6 +383,14 @@
   gap: 16px 24px;
 }
 
+/* "Concluir aula" e o que vem junto dela. */
+.lesson__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+
 .lesson {
   /* Da borda da tela até o conteúdo da página. */
   --page-edge: max(var(--page-gutter), (100% - var(--page-max)) / 2 + var(--page-gutter));
@@ -580,7 +588,6 @@
 .player__credit {
   margin-top: 24px;
   font-size: 14px;
-  line-height: 1.4;
 }
 
 .player__credit a {
@@ -594,6 +601,14 @@
 .player__message {
   margin-top: 12px;
   font-size: 14px;
+}
+
+.button.player__back {
+  width: 100%;
+  height: 48px;
+  margin-top: 24px;
+  border-color: var(--mist-2);
+  background: var(--ink-2);
 }
 
 .player__return:not([hidden]) {
@@ -633,6 +648,11 @@
     border-top: var(--border-dark);
   }
 
+  .player__messages .player__message {
+    margin-top: 24px;
+  }
+
+  .lesson__actions > div,
   .completion form,
   .completion .button--primary {
     justify-content: center;
@@ -679,7 +699,7 @@
   }
 
   /* O que se lê e se escreve abaixo do vídeo não chega à linha da coluna ao lado. */
-  .lesson :is(.player__messages, .completion, .decisions, .discussion) {
+  .lesson :is(.player__messages, .lesson__actions, .completion, .decisions, .discussion) {
     max-width: var(--lesson-reading);
   }
 

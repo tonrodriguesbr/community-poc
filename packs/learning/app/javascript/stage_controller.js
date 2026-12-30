@@ -41,6 +41,11 @@ export default class extends Controller {
     this.playerTarget.querySelector("iframe")?.focus({ preventScroll: true })
   }
 
+  // A página vai para longe do vídeo. Se ele não couber ao lado, tocaria fora da vista.
+  leave() {
+    if (!this.canShrink) this.dispatch("away")
+  }
+
   // Os avisos do vídeo existem duas vezes: abaixo do lugar dele e no painel. Só um dos dois fica à vista, e trocar
   // de um para o outro não move a página.
   resize(small) {

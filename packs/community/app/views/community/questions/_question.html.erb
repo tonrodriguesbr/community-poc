@@ -4,7 +4,7 @@
 <article class="conversation__question">
   <% if in_lesson? %>
     <div class="conversation__about">
-      <h3 class="discussion__title">Pergunta</h3>
+      <h3 class="discussion__title" tabindex="-1">Pergunta</h3>
       <%= render "community/questions/minute", question: %>
       <% if question.solved? %><span class="label">Resolvida</span><% end %>
     </div>

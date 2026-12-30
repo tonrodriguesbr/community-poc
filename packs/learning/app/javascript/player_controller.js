@@ -47,7 +47,7 @@ const watchedStore = {
 // é decisão do servidor. Uma falha no envio nunca chega ao player.
 export default class extends Controller {
   static targets = [ "frame", "unavailable", "resumed", "return", "origin", "blocked", "blockedAt", "changed",
-    "question", "decision", "place", "announcement", "stopped" ]
+    "question", "decision", "place", "announcement", "stopped", "back" ]
   // Sem saveUrl, nada é enviado: quem ensina e não é matriculado só assiste.
   // saved é o ponto salvo. asked, só para quem vem de uma pergunta, é o trecho dela, onde o vídeo abre.
   static values = { videoId: String, saved: Number, asked: Number, saveUrl: String, completeUrl: String }
@@ -223,8 +223,11 @@ export default class extends Controller {
     detail.label = clock(detail.seconds)
   }
 
-  // Alguém na página pediu um trecho do vídeo. Em uma página antiga, pode ser um trecho do vídeo novo.
-  seek({ detail: { seconds, videoId } }) {
+  // Alguém na página pediu um trecho do vídeo. Em uma página antiga, pode ser um trecho do vídeo novo. back é o
+  // texto do caminho até quem pediu, que só faz falta se a página saiu de lá.
+  seek({ detail: { seconds, videoId, back } }) {
+    this.forgetBack()
+
     if (videoId !== this.videoIdValue) {
       this.showChanged()
       if (!this.small) this.changedTarget.scrollIntoView({ block: "center" })
@@ -236,9 +239,36 @@ export default class extends Controller {
       return
     }
 
-    if (!this.small) this.bigVideo.scrollIntoView({ block: "nearest" })
+    if (!this.small) this.showFor(back)
     if (this.ready) this.moveTo(seconds)
     else this.wanted = seconds
+  }
+
+  showFor(back) {
+    const from = window.scrollY
+    this.bigVideo.scrollIntoView({ block: "nearest" })
+    if (!back || window.scrollY === from) return
+
+    this.backTarget.textContent = back
+    this.backTarget.hidden = false
+  }
+
+  forgetBack() {
+    this.backTarget.hidden = true
+  }
+
+  // "Voltar à pergunta". Quem pediu o trecho traz a página de volta.
+  returnToAsker() {
+    this.forgetBack()
+    this.dispatch("leave", { prefix: "video", target: document })
+    this.dispatch("back", { prefix: "video", target: document })
+  }
+
+  // A página foi para longe do vídeo, e ele não cabe ao lado. Um trecho que ainda esperava para tocar também para.
+  pause() {
+    this.wanted = undefined
+    clearTimeout(this.playing)
+    if (this.ready) this.player.pauseVideo()
   }
 
   // O minuto de uma decisão na lista: vai até lá, sem parar nela.

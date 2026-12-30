@@ -6,7 +6,8 @@ const LOAD_LIMIT = 10_000 // ms
 // fica, com o que a pessoa escreveu. O bloco de dentro, que se atualiza sozinho, falha sem aviso: ele
 // tenta de novo na próxima mudança.
 export default class extends Controller {
-  static targets = [ "frame", "unavailable", "removed", "arrival", "total", "count", "opener", "form", "closed" ]
+  static targets = [ "frame", "unavailable", "removed", "arrival", "total", "count", "opener", "form", "closed",
+    "minute" ]
   static values = { url: String }
 
   connect() {
@@ -84,9 +85,75 @@ export default class extends Controller {
     this.openerTarget.hidden = this.hasClosedTarget || !this.hasFormTarget || !this.formTarget.hidden
   }
 
-  // Quem leva o vídeo até lá é o player, que é de outro módulo.
-  seek({ params: { seconds }, currentTarget }) {
-    this.dispatch("seek", { prefix: "video", target: document, detail: { seconds, videoId: currentTarget.dataset.video } })
+  // Com a discussão carregada e o acesso valendo.
+  get canAsk() {
+    return this.arrived === true && !this.hasClosedTarget
+  }
+
+  // "Perguntar sobre 6:34": abre o formulário com esse minuto, sem apagar o que a pessoa escreve em outro lugar daqui.
+  async ask(time) {
+    this.tellVideo("leave")
+
+    const { unsentField } = this
+    if (unsentField) return this.protect(unsentField)
+
+    if (!this.hasFormTarget) {
+      this.frameTarget.src = this.urlValue
+      await this.frameTarget.loaded
+    }
+    // Não carregou, e o aviso está no lugar da discussão.
+    if (!this.hasFormTarget) return this.bringTo(this.titleElement)
+
+    this.openForm()
+    if (this.hasMinuteTarget) this.dispatch("mark", { target: this.minuteTarget, detail: time })
+    this.bringTo(this.formTarget, this.formTarget.elements.body)
+  }
+
+  // Uma resposta, ou a edição de um texto. A pergunta não conta: ela fica guardada.
+  get unsentField() {
+    return [ ...this.element.querySelectorAll("textarea") ].find(field =>
+      !(this.hasFormTarget && field.form === this.formTarget) &&
+      (field.value.trim() !== field.defaultValue.trim() || (field.ariaInvalid === "true" && field.value.trim() !== "")))
+  }
+
+  protect(field) {
+    if (!field.form.querySelector("[data-unsent]")) {
+      const warning = document.createElement("p")
+      warning.className = "field__error"
+      warning.role = "alert"
+      warning.dataset.unsent = ""
+      warning.textContent = "Envie ou apague este texto antes de fazer outra pergunta"
+      field.closest(".field").append(warning)
+      field.addEventListener("input", () => warning.remove(), { once: true })
+    }
+    this.bringTo(field.closest(".field"), field)
+  }
+
+  bringTo(place, focused = place) {
+    place.scrollIntoView({ block: "start" })
+    focused.focus({ preventScroll: true })
+  }
+
+  // Quem leva o vídeo até lá é o player, que é de outro módulo. Se a página sair daqui, ele oferece a volta.
+  seek({ params: { seconds, question }, currentTarget }) {
+    this.origin = question
+    const back = currentTarget.closest(".conversation__question") ? "Voltar à pergunta" : "Voltar à discussão"
+    this.tellVideo("seek", { seconds, videoId: currentTarget.dataset.video, back })
+  }
+
+  // De volta à pergunta aberta ou, na lista, à mesma pergunta. Se ela não está mais aqui, ao título.
+  comeBack() {
+    const minute = this.element.querySelector(`[data-community--discussion-question-param="${this.origin}"]`)
+    const open = minute?.closest(".conversation__question")
+    const listed = minute?.closest(".questions__item")
+
+    if (open) this.bringTo(open, open.querySelector("h3"))
+    else if (listed) this.bringTo(listed, listed.querySelector(".questions__link"))
+    else this.bringTo(this.titleElement)
+  }
+
+  tellVideo(name, detail = {}) {
+    this.dispatch(name, { prefix: "video", target: document, detail })
   }
 
   // Sem resposta do servidor.
@@ -110,6 +177,8 @@ export default class extends Controller {
     clearTimeout(this.loading)
     this.frameTarget.hidden = false
     this.hideNotices()
+    // O que está aqui já não é o que pediu o trecho.
+    this.tellVideo("moved-on")
 
     const arrived = this.arrived
     this.arrived = true

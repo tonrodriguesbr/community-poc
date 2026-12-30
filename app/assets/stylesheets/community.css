@@ -218,6 +218,11 @@
   height: 48px;
 }
 
+/* Junto de "Concluir aula", com a mesma altura. */
+.button.lesson-ask {
+  height: 48px;
+}
+
 .asking .button--text {
   height: 44px;
 }
@@ -542,6 +547,11 @@
   gap: 16px;
 }
 
+/* Aonde um botão perto do vídeo leva a página. */
+.discussion :is(.discussion__title, .asking, .conversation__question, .questions__item, .field) {
+  scroll-margin-top: 24px;
+}
+
 /* O formulário de perguntar, no lugar do botão que o abriu. */
 .asking {
   gap: 20px;
@@ -556,6 +566,12 @@
 
 .asking .writing__actions {
   gap: 20px;
+}
+
+@media (max-width: 999px) {
+  .lesson-ask {
+    width: 100%;
+  }
 }
 
 @media (min-width: 800px) {

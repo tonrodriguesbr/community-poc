@@ -5,7 +5,7 @@
       controller: "learning--stage",
       action: "scroll@window->learning--stage#update:passive resize@window->learning--stage#update
                fullscreenchange@document->learning--stage#update video:availability@document->learning--stage#update
-               focusin->learning--stage#update".squish
+               focusin->learning--stage#update video:leave@document->learning--stage#leave".squish
     } do %>
   <%# Sem sessão, a página fica: a pessoa pode estar escrevendo na discussão. %>
   <%= tag.article class: "lesson__content", data: {
@@ -19,7 +19,10 @@
 
     <% if @lesson.video? %>
       <%= render layout: "learning/lessons/video", locals: { lesson: @lesson, position: @position, asked: @asked, enrolled: @enrollment.present? } do %>
-        <%= render "learning/lessons/completion_status", lesson: @lesson, enrollment: @enrollment %>
+        <div class="lesson__actions">
+          <%= render "learning/lessons/completion_status", lesson: @lesson, enrollment: @enrollment %>
+          <%= render "slots/lesson_ask" %>
+        </div>
         <%= render "learning/decisions/list", decisions: @lesson.current_decisions %>
       <% end %>
     <% else %>
